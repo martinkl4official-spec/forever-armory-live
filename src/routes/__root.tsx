@@ -80,7 +80,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { title: "WoW Forever Armory" },
       { name: "description", content: "Look up World of Warcraft Forever characters in 3D." },
       { property: "og:title", content: "WoW Forever Armory" },
-      { property: "og:description", content: "Look up World of Warcraft Forever characters in 3D." },
+      {
+        property: "og:description",
+        content: "Look up World of Warcraft Forever characters in 3D.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],

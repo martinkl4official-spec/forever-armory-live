@@ -1,11 +1,15 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
-import { fetchCharacter, fetchRealms, getAccessToken } from "./blizzard.server";
-import { SAMPLE_REALMS, findSampleCharacter } from "./sample-characters";
+import { resolveCharacterLookup } from "./character-lookup.server";
+import { fetchRealms, getAccessToken } from "./blizzard.server";
+import { SAMPLE_REALMS } from "./sample-characters";
 import type { LookupResult, Realm } from "./wow-types";
 
-const namePart = z.string().trim().regex(/^\p{L}{2,12}$/u, "Each name is 2–12 letters");
+const namePart = z
+  .string()
+  .trim()
+  .regex(/^\p{L}{2,12}$/u, "Each name is 2–12 letters");
 
 const lookupSchema = z.object({
   firstName: namePart,
@@ -32,25 +36,6 @@ export const getRealms = createServerFn({ method: "GET" }).handler(async (): Pro
 
 export const lookupCharacter = createServerFn({ method: "GET" })
   .validator((input) => lookupSchema.parse(input))
-  .handler(async ({ data }): Promise<LookupResult> => {
-    const id = process.env["BLIZZARD_CLIENT_ID"];
-    const secret = process.env["BLIZZARD_CLIENT_SECRET"];
-
-    if (!id || !secret) {
-      const character = findSampleCharacter(data.firstName, data.lastName);
-      return character
-        ? { status: "ok", source: "sample", character }
-        : { status: "not_found", source: "sample" };
-    }
-
-    try {
-      const token = await getAccessToken(id, secret);
-      const character = await fetchCharacter(data.firstName, data.lastName, token);
-      return character
-        ? { status: "ok", source: "blizzard", character }
-        : { status: "not_found", source: "blizzard" };
-    } catch (e) {
-      console.error("Character lookup failed", e);
-      return { status: "error", message: "The armory is not answering right now. Try again in a moment." };
-    }
-  });
+  .handler(async ({ data }): Promise<LookupResult> =>
+    resolveCharacterLookup(data.firstName, data.lastName),
+  );

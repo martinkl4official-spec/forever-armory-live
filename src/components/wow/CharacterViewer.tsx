@@ -1,6 +1,13 @@
 import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Canvas } from "@react-three/fiber";
-import { ContactShadows, Environment, Lightformer, OrbitControls, useAnimations, useGLTF } from "@react-three/drei";
+import {
+  ContactShadows,
+  Environment,
+  Lightformer,
+  OrbitControls,
+  useAnimations,
+  useGLTF,
+} from "@react-three/drei";
 import { SkeletonUtils } from "three-stdlib";
 import * as THREE from "three";
 
@@ -25,7 +32,10 @@ const PROPS = {
 // Tuning: figure size and where props sit in each hand (arm-local units, pre-scale).
 const FIGURE_HEIGHT = 2.1;
 const HAND_OFFSET = new THREE.Vector3(0, -0.13, 0.02);
-const PROP_POSE: Record<"sword" | "shield" | "bow", { rot: [number, number, number]; scale: number; offset?: [number, number, number] }> = {
+const PROP_POSE: Record<
+  "sword" | "shield" | "bow",
+  { rot: [number, number, number]; scale: number; offset?: [number, number, number] }
+> = {
   sword: { rot: [Math.PI / 2, 0, 0], scale: 0.9 },
   shield: { rot: [0, Math.PI / 2, 0], scale: 0.8, offset: [0.05, 0, 0] },
   bow: { rot: [Math.PI / 2, 0, Math.PI / 2], scale: 0.9 },
@@ -46,7 +56,13 @@ function useCloned(url: string) {
   return { cloned, animations };
 }
 
-function Prop({ kind, parent }: { kind: "sword" | "shield" | "bow"; parent: THREE.Object3D | null }) {
+function Prop({
+  kind,
+  parent,
+}: {
+  kind: "sword" | "shield" | "bow";
+  parent: THREE.Object3D | null;
+}) {
   const { cloned } = useCloned(PROPS[kind]);
   useLayoutEffect(() => {
     if (!parent) return;
@@ -63,11 +79,24 @@ function Prop({ kind, parent }: { kind: "sword" | "shield" | "bow"; parent: THRE
   return null;
 }
 
-function Figure({ model, right, left, onReady }: { model: ModelKey; right: HandItem; left: HandItem; onReady: () => void }) {
+function Figure({
+  model,
+  right,
+  left,
+  onReady,
+}: {
+  model: ModelKey;
+  right: HandItem;
+  left: HandItem;
+  onReady: () => void;
+}) {
   const { cloned, animations } = useCloned(MODELS[model]);
   const group = useRef<THREE.Group>(null);
   const { actions, names } = useAnimations(animations, group);
-  const [arms, setArms] = useState<{ r: THREE.Object3D | null; l: THREE.Object3D | null }>({ r: null, l: null });
+  const [arms, setArms] = useState<{ r: THREE.Object3D | null; l: THREE.Object3D | null }>({
+    r: null,
+    l: null,
+  });
 
   const fit = useMemo(() => {
     const box = new THREE.Box3().setFromObject(cloned);
@@ -78,11 +107,15 @@ function Figure({ model, right, left, onReady }: { model: ModelKey; right: HandI
   }, [cloned]);
 
   useLayoutEffect(() => {
-    setArms({ r: cloned.getObjectByName("arm-right") ?? null, l: cloned.getObjectByName("arm-left") ?? null });
+    setArms({
+      r: cloned.getObjectByName("arm-right") ?? null,
+      l: cloned.getObjectByName("arm-left") ?? null,
+    });
   }, [cloned]);
 
   useEffect(() => {
-    const clip = right && left ? "holding-both" : right ? "holding-right" : left ? "holding-left" : "idle";
+    const clip =
+      right && left ? "holding-both" : right ? "holding-right" : left ? "holding-left" : "idle";
     const name = names.includes(clip) ? clip : names.includes("idle") ? "idle" : names[0];
     const action = name ? actions[name] : undefined;
     action?.reset().fadeIn(0.3).play();
@@ -101,82 +134,40 @@ function Figure({ model, right, left, onReady }: { model: ModelKey; right: HandI
   );
 }
 
-function Pedestal() {
-  const texture = useMemo(() => {
-    const size = 512;
-    const canvas = document.createElement("canvas");
-    canvas.width = canvas.height = size;
-    const ctx = canvas.getContext("2d")!;
-    const g = ctx.createRadialGradient(size / 2, size / 2, 20, size / 2, size / 2, size / 2);
-    g.addColorStop(0, "#3a3a44");
-    g.addColorStop(1, "#22232b");
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, size, size);
-    ctx.strokeStyle = "#c9a14a";
-    ctx.globalAlpha = 0.55;
-    ctx.lineWidth = 6;
-    ctx.beginPath();
-    ctx.arc(size / 2, size / 2, size * 0.42, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.arc(size / 2, size / 2, size * 0.36, 0, Math.PI * 2);
-    ctx.stroke();
-    for (let i = 0; i < 24; i++) {
-      const a = (i / 24) * Math.PI * 2;
-      ctx.save();
-      ctx.translate(size / 2 + Math.cos(a) * size * 0.39, size / 2 + Math.sin(a) * size * 0.39);
-      ctx.rotate(a);
-      ctx.fillStyle = "#c9a14a";
-      ctx.fillRect(-3, -8, 6, 16);
-      ctx.restore();
-    }
-    const t = new THREE.CanvasTexture(canvas);
-    t.colorSpace = THREE.SRGBColorSpace;
-    return t;
-  }, []);
-
-  return (
-    <group>
-      <mesh receiveShadow position={[0, -0.08, 0]}>
-        <cylinderGeometry args={[1.35, 1.45, 0.16, 64]} />
-        <meshStandardMaterial color="#2a2b33" roughness={0.8} metalness={0.2} />
-      </mesh>
-      <mesh receiveShadow rotation-x={-Math.PI / 2} position={[0, 0.002, 0]}>
-        <circleGeometry args={[1.35, 64]} />
-        <meshStandardMaterial map={texture} roughness={0.7} metalness={0.25} />
-      </mesh>
-      <mesh position={[0, -0.08, 0]}>
-        <torusGeometry args={[1.4, 0.025, 12, 96]} />
-        <meshStandardMaterial color="#d4a94f" metalness={0.9} roughness={0.3} />
-      </mesh>
-    </group>
-  );
-}
-
 export default function CharacterViewer({
   model,
   right,
   left,
+  faction = "NEUTRAL",
 }: {
   model: ModelKey;
   right: HandItem;
   left: HandItem;
+  faction?: "ALLIANCE" | "HORDE" | "NEUTRAL";
 }) {
   const [ready, setReady] = useState(false);
   const onReady = useMemo(() => () => setReady(true), []);
+  const isHorde = faction === "HORDE";
 
   useEffect(() => setReady(false), [model]);
 
   return (
-    <div className="absolute inset-0" data-scene-ready={ready ? "true" : undefined}>
-      <Canvas shadows dpr={[1, 2]} camera={{ position: [0, 1.7, 5.2], fov: 32 }} gl={{ alpha: true, antialias: true }}>
-        <hemisphereLight args={["#fff1d6", "#1b2030", 0.55]} />
+    <div className="absolute inset-0 z-10" data-scene-ready={ready ? "true" : undefined}>
+      <Canvas
+        shadows
+        dpr={[1, 2]}
+        camera={{ position: [0, 1.55, 5.0], fov: 32 }}
+        gl={{ alpha: true, antialias: true }}
+        style={{ background: "transparent" }}
+      >
+        <hemisphereLight
+          args={isHorde ? ["#ffd4a8", "#2a1208", 0.5] : ["#e8fff8", "#0e1a1c", 0.52]}
+        />
         <directionalLight
           castShadow
-          position={[3, 6, 4]}
-          intensity={2.2}
-          color="#ffe2b0"
+          position={isHorde ? [3.2, 5.5, 3.5] : [2.8, 6, 4]}
+          intensity={isHorde ? 2.0 : 2.15}
+          color={isHorde ? "#ffb070" : "#ffe2b0"}
           shadow-mapSize={[1024, 1024]}
           shadow-radius={8}
           shadow-bias={-0.0005}
@@ -185,22 +176,50 @@ export default function CharacterViewer({
           shadow-camera-top={4}
           shadow-camera-bottom={-1}
         />
-        <directionalLight position={[-4, 3, -3]} intensity={1.1} color="#7fd0dc" />
+        <directionalLight
+          position={isHorde ? [-3.5, 2.5, -2.5] : [-4, 3, -3]}
+          intensity={isHorde ? 0.95 : 1.15}
+          color={isHorde ? "#ff6a30" : "#7fd0dc"}
+        />
         <Environment resolution={128}>
-          <Lightformer intensity={1.6} position={[0, 5, 0]} scale={[10, 10, 1]} rotation-x={Math.PI / 2} />
-          <Lightformer intensity={0.8} color="#f2c66d" position={[-5, 1, -1]} rotation-y={Math.PI / 2} scale={[20, 1, 1]} />
-          <Lightformer intensity={0.6} color="#88c8d0" position={[5, 1, 1]} rotation-y={-Math.PI / 2} scale={[20, 1, 1]} />
+          <Lightformer
+            intensity={1.4}
+            position={[0, 5, 0]}
+            scale={[10, 10, 1]}
+            rotation-x={Math.PI / 2}
+          />
+          <Lightformer
+            intensity={0.85}
+            color={isHorde ? "#ff8a40" : "#f2c66d"}
+            position={[-5, 1, -1]}
+            rotation-y={Math.PI / 2}
+            scale={[20, 1, 1]}
+          />
+          <Lightformer
+            intensity={0.55}
+            color={isHorde ? "#c45a20" : "#88c8d0"}
+            position={[5, 1, 1]}
+            rotation-y={-Math.PI / 2}
+            scale={[20, 1, 1]}
+          />
         </Environment>
 
-        <Pedestal />
-        <ContactShadows position={[0, 0.005, 0]} opacity={0.55} scale={4} blur={2.6} far={2.5} />
+        {/* Soft foot contact only — wallpaper is the ground */}
+        <ContactShadows
+          position={[0, 0.005, 0]}
+          opacity={0.62}
+          scale={4.2}
+          blur={2.8}
+          far={2.5}
+          color="#000000"
+        />
 
         <Suspense fallback={null}>
           <Figure key={model} model={model} right={right} left={left} onReady={onReady} />
         </Suspense>
 
         <OrbitControls
-          target={[0, 1.05, 0]}
+          target={[0, 1.0, 0]}
           enablePan={false}
           minDistance={3.2}
           maxDistance={7}
@@ -219,6 +238,5 @@ export default function CharacterViewer({
     </div>
   );
 }
-
 
 Object.values(PROPS).forEach((u) => useGLTF.preload(u));

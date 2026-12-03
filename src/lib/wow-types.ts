@@ -1,9 +1,26 @@
-export type Quality = "POOR" | "COMMON" | "UNCOMMON" | "RARE" | "EPIC" | "LEGENDARY" | "ARTIFACT" | "HEIRLOOM";
+export type Quality =
+  "POOR" | "COMMON" | "UNCOMMON" | "RARE" | "EPIC" | "LEGENDARY" | "ARTIFACT" | "HEIRLOOM";
 
 export type SlotType =
-  | "HEAD" | "NECK" | "SHOULDER" | "BACK" | "CHEST" | "SHIRT" | "TABARD" | "WRIST"
-  | "HANDS" | "WAIST" | "LEGS" | "FEET" | "FINGER_1" | "FINGER_2" | "TRINKET_1" | "TRINKET_2"
-  | "MAIN_HAND" | "OFF_HAND" | "RANGED";
+  | "HEAD"
+  | "NECK"
+  | "SHOULDER"
+  | "BACK"
+  | "CHEST"
+  | "SHIRT"
+  | "TABARD"
+  | "WRIST"
+  | "HANDS"
+  | "WAIST"
+  | "LEGS"
+  | "FEET"
+  | "FINGER_1"
+  | "FINGER_2"
+  | "TRINKET_1"
+  | "TRINKET_2"
+  | "MAIN_HAND"
+  | "OFF_HAND"
+  | "RANGED";
 
 export interface EquippedItem {
   id: number;
@@ -52,13 +69,46 @@ export interface Realm {
   slug: string;
 }
 
-export const LEFT_SLOTS: SlotType[] = ["HEAD", "NECK", "SHOULDER", "BACK", "CHEST", "SHIRT", "TABARD", "WRIST"];
-export const RIGHT_SLOTS: SlotType[] = ["HANDS", "WAIST", "LEGS", "FEET", "FINGER_1", "FINGER_2", "TRINKET_1", "TRINKET_2"];
+export const LEFT_SLOTS: SlotType[] = [
+  "HEAD",
+  "NECK",
+  "SHOULDER",
+  "BACK",
+  "CHEST",
+  "SHIRT",
+  "TABARD",
+  "WRIST",
+];
+export const RIGHT_SLOTS: SlotType[] = [
+  "HANDS",
+  "WAIST",
+  "LEGS",
+  "FEET",
+  "FINGER_1",
+  "FINGER_2",
+  "TRINKET_1",
+  "TRINKET_2",
+];
 export const WEAPON_SLOTS: SlotType[] = ["MAIN_HAND", "OFF_HAND", "RANGED"];
 
 export const SLOT_LABELS: Record<SlotType, string> = {
-  HEAD: "Head", NECK: "Neck", SHOULDER: "Shoulders", BACK: "Back", CHEST: "Chest", SHIRT: "Shirt",
-  TABARD: "Tabard", WRIST: "Wrists", HANDS: "Hands", WAIST: "Waist", LEGS: "Legs", FEET: "Feet",
-  FINGER_1: "Ring", FINGER_2: "Ring", TRINKET_1: "Trinket", TRINKET_2: "Trinket",
-  MAIN_HAND: "Main Hand", OFF_HAND: "Off Hand", RANGED: "Ranged",
+  HEAD: "Head",
+  NECK: "Neck",
+  SHOULDER: "Shoulders",
+  BACK: "Back",
+  CHEST: "Chest",
+  SHIRT: "Shirt",
+  TABARD: "Tabard",
+  WRIST: "Wrists",
+  HANDS: "Hands",
+  WAIST: "Waist",
+  LEGS: "Legs",
+  FEET: "Feet",
+  FINGER_1: "Ring",
+  FINGER_2: "Ring",
+  TRINKET_1: "Trinket",
+  TRINKET_2: "Trinket",
+  MAIN_HAND: "Main Hand",
+  OFF_HAND: "Off Hand",
+  RANGED: "Ranged",
 };

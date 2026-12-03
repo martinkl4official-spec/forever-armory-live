@@ -1,6 +1,7 @@
 import type { Character } from "./wow-types";
 
-export type ModelKey = "knight" | "raider" | "soldier" | "undead" | "caster" | "dwarf" | "orc" | "human";
+export type ModelKey =
+  "knight" | "raider" | "soldier" | "undead" | "caster" | "dwarf" | "orc" | "human";
 export type HandItem = "sword" | "shield" | "bow" | null;
 
 /** Picks which 3D figure represents a character: race first, then class. */
@@ -18,7 +19,10 @@ export function chooseModel(race: string, className: string): ModelKey {
 }
 
 /** What the 3D figure holds, based on the equipped weapons. */
-export function chooseHands(character: Pick<Character, "items" | "className">): { right: HandItem; left: HandItem } {
+export function chooseHands(character: Pick<Character, "items" | "className">): {
+  right: HandItem;
+  left: HandItem;
+} {
   const main = character.items.find((i) => i.slot === "MAIN_HAND");
   const off = character.items.find((i) => i.slot === "OFF_HAND");
   const ranged = character.items.find((i) => i.slot === "RANGED");
@@ -27,6 +31,7 @@ export function chooseHands(character: Pick<Character, "items" | "className">): 
   const right: HandItem = main ? "sword" : null;
   let left: HandItem = null;
   if (off && /shield/i.test(off.subclass ?? "")) left = "shield";
-  else if (character.className.toLowerCase() === "hunter" && ranged && isBow(ranged.subclass)) left = "bow";
+  else if (character.className.toLowerCase() === "hunter" && ranged && isBow(ranged.subclass))
+    left = "bow";
   return { right, left };
 }

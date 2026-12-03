@@ -1,0 +1,354 @@
+import { useEffect, useState } from "react";
+import { Link, createFileRoute, useNavigate, useRouter } from "@tanstack/react-router";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { Check, Loader2, Pencil, Plus, Sparkles, Trash2, X } from "lucide-react";
+import { z } from "zod";
+
+import { AppTabs } from "@/components/journey/AppTabs";
+import { JourneyTopBar } from "@/components/journey/JourneyTopBar";
+import { Button } from "@/components/ui/button";
+import { CharacterArmory } from "@/components/wow/CharacterArmory";
+import { listMyHeroes, refreshHero, removeHero } from "@/lib/heroes.functions";
+import { guardJourney } from "@/lib/journey-guard";
+import type { Hero } from "@/lib/journey-types";
+import { cn } from "@/lib/utils";
+
+const searchSchema = z.object({
+  hero: z.string().uuid().optional(),
+});
+
+export const Route = createFileRoute("/app/heroes")({
+  validateSearch: searchSchema,
+  beforeLoad: () => guardJourney(["app"]),
+  head: () => ({ meta: [{ title: "My Heroes — WoW Forever" }] }),
+  component: MyHeroes,
+});
+
+function MyHeroes() {
+  const { journey } = Route.useRouteContext();
+  const { hero: heroParam } = Route.useSearch();
+  const navigate = useNavigate({ from: "/app/heroes" });
+  const router = useRouter();
+  const queryClient = useQueryClient();
+
+  const list = useServerFn(listMyHeroes);
+  const runRemove = useServerFn(removeHero);
+  const runRefresh = useServerFn(refreshHero);
+
+  const [editing, setEditing] = useState(false);
+  const [removingId, setRemovingId] = useState<string | null>(null);
+  const [confirmId, setConfirmId] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
+
+  const rosterQuery = useQuery({
+    queryKey: ["my-heroes"],
+    queryFn: () => list(),
+    staleTime: 1000 * 30,
+  });
+
+  const roster = rosterQuery.data ?? [];
+  const selected =
+    roster.find((h) => h.id === heroParam) ?? roster.find((h) => h.isPrimary) ?? roster[0] ?? null;
+
+  useEffect(() => {
+    if (!rosterQuery.isSuccess || roster.length === 0) return;
+    if (selected && selected.id !== heroParam) {
+      navigate({ search: { hero: selected.id }, replace: true });
+    }
+  }, [rosterQuery.isSuccess, roster.length, selected, heroParam, navigate]);
+
+  const armoryQuery = useQuery({
+    queryKey: ["hero-armory", selected?.id],
+    queryFn: () => runRefresh({ data: { heroId: selected!.id } }),
+    enabled: !!selected && !editing,
+    staleTime: 1000 * 60 * 2,
+    retry: false,
+  });
+
+  function selectHero(hero: Hero) {
+    setConfirmId(null);
+    setActionError(null);
+    navigate({ search: { hero: hero.id }, replace: true });
+  }
+
+  async function handleRemove(hero: Hero) {
+    if (confirmId !== hero.id) {
+      setConfirmId(hero.id);
+      return;
+    }
+
+    setRemovingId(hero.id);
+    setActionError(null);
+    try {
+      const result = await runRemove({ data: { heroId: hero.id } });
+      if (!result.ok) {
+        setActionError(result.message);
+        return;
+      }
+
+      setConfirmId(null);
+      await queryClient.invalidateQueries({ queryKey: ["my-heroes"] });
+      await router.invalidate();
+
+      if (result.remainingCount === 0) {
+        await navigate({ to: "/onboarding/hero", viewTransition: true });
+        return;
+      }
+
+      const next = roster.find((h) => h.id !== hero.id);
+      if (next) {
+        await navigate({ search: { hero: next.id }, replace: true });
+      }
+    } catch (error) {
+      console.error("Remove hero failed", error);
+      setActionError("Could not remove that hero. Try again.");
+    } finally {
+      setRemovingId(null);
+    }
+  }
+
+  const armory = armoryQuery.data?.ok ? armoryQuery.data : null;
+
+  return (
+    <main className="flex h-dvh max-h-dvh w-full flex-col overflow-hidden bg-background">
+      <JourneyTopBar profile={journey.profile} />
+      <AppTabs active="heroes" />
+
+      <div className="relative z-20 flex shrink-0 items-center gap-2 border-b border-border/50 bg-card/80 px-2 py-1.5 backdrop-blur-md sm:px-3">
+        <div className="min-w-0 flex-1 overflow-x-auto">
+          <div className="flex w-max items-center gap-1.5 pr-1">
+            {rosterQuery.isLoading && (
+              <span className="px-2 text-xs text-muted-foreground">Loading roster…</span>
+            )}
+            {roster.map((hero) => (
+              <HeroChip
+                key={hero.id}
+                hero={hero}
+                selected={selected?.id === hero.id}
+                editing={editing}
+                confirming={confirmId === hero.id}
+                busy={removingId === hero.id}
+                onSelect={() => selectHero(hero)}
+                onRemove={() => handleRemove(hero)}
+                onCancelConfirm={() => setConfirmId(null)}
+              />
+            ))}
+            {!rosterQuery.isLoading && roster.length === 0 && (
+              <span className="px-2 text-xs text-muted-foreground">No heroes yet</span>
+            )}
+          </div>
+        </div>
+
+        <div className="flex shrink-0 items-center gap-1">
+          <Button
+            type="button"
+            variant={editing ? "secondary" : "ghost"}
+            size="sm"
+            className="h-8 px-2"
+            aria-pressed={editing}
+            aria-label={editing ? "Done editing" : "Edit roster"}
+            onClick={() => {
+              setEditing((v) => !v);
+              setConfirmId(null);
+              setActionError(null);
+            }}
+          >
+            {editing ? <Check className="size-3.5" /> : <Pencil className="size-3.5" />}
+            <span className="hidden sm:inline">{editing ? "Done" : "Edit"}</span>
+          </Button>
+          <Button
+            asChild
+            variant="ghost"
+            size="sm"
+            className="h-8 px-2"
+            aria-label="Add another hero"
+          >
+            <Link to="/onboarding/hero" viewTransition>
+              <Plus className="size-3.5" />
+              <span className="hidden sm:inline">Add</span>
+            </Link>
+          </Button>
+        </div>
+      </div>
+
+      <div aria-live="polite" className="empty:hidden">
+        {actionError && (
+          <p className="border-b border-destructive/30 bg-destructive/10 px-3 py-1.5 text-center text-xs text-destructive">
+            {actionError}
+          </p>
+        )}
+      </div>
+
+      <div className="relative min-h-0 flex-1 overflow-hidden px-1.5 py-1.5 sm:px-3 sm:py-2">
+        {editing && (
+          <div className="panel mx-auto flex max-w-md flex-col items-center gap-2 px-4 py-6 text-center">
+            <Pencil className="size-5 text-primary" aria-hidden />
+            <p className="text-sm font-medium text-foreground">Editing your roster</p>
+            <p className="text-xs text-muted-foreground">
+              Tap the trash icon on a hero to remove them. Tap Done when finished.
+            </p>
+          </div>
+        )}
+
+        {!editing && !selected && !rosterQuery.isLoading && (
+          <div className="panel mx-auto mt-8 flex max-w-md flex-col items-center gap-3 px-5 py-8 text-center">
+            <Sparkles className="size-6 text-primary" aria-hidden />
+            <p className="text-sm font-medium">No heroes on your journey yet</p>
+            <Button asChild variant="hero" size="sm">
+              <Link to="/onboarding/hero" viewTransition>
+                <Plus />
+                Choose Your Hero
+              </Link>
+            </Button>
+          </div>
+        )}
+
+        {!editing && selected && armoryQuery.isFetching && !armory && <ArmoryLoading />}
+
+        {!editing &&
+          selected &&
+          armoryQuery.isFetched &&
+          armoryQuery.data &&
+          !armoryQuery.data.ok && (
+            <div className="panel mx-auto mt-8 max-w-md px-5 py-6 text-center text-sm text-destructive">
+              {armoryQuery.data.message}
+            </div>
+          )}
+
+        {!editing && armory && (
+          <CharacterArmory character={armory.character} source={armory.source} />
+        )}
+      </div>
+    </main>
+  );
+}
+
+function HeroChip({
+  hero,
+  selected,
+  editing,
+  confirming,
+  busy,
+  onSelect,
+  onRemove,
+  onCancelConfirm,
+}: {
+  hero: Hero;
+  selected: boolean;
+  editing: boolean;
+  confirming: boolean;
+  busy: boolean;
+  onSelect: () => void;
+  onRemove: () => void;
+  onCancelConfirm: () => void;
+}) {
+  return (
+    <div
+      className={cn(
+        "flex items-center gap-1 rounded-xl border px-1 py-1 transition-colors",
+        selected && !editing
+          ? "border-primary/70 bg-primary/10 shadow-glow"
+          : "border-border/60 bg-background/60",
+        confirming && "border-destructive/60 bg-destructive/10",
+      )}
+    >
+      <button
+        type="button"
+        onClick={onSelect}
+        disabled={editing && confirming}
+        className="flex min-w-0 items-center gap-2 rounded-lg px-1.5 py-0.5 text-left"
+        aria-current={selected ? "true" : undefined}
+      >
+        <span
+          className={cn(
+            "flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border/50 bg-background/70",
+            hero.faction === "HORDE" && "border-destructive/40",
+            hero.faction === "ALLIANCE" && "border-accent/40",
+          )}
+        >
+          {hero.avatarUrl || hero.renderUrl ? (
+            <img
+              src={hero.avatarUrl ?? hero.renderUrl!}
+              alt=""
+              className="size-full object-cover object-top"
+              draggable={false}
+            />
+          ) : (
+            <Sparkles className="size-3.5 text-primary" aria-hidden />
+          )}
+        </span>
+        <span className="min-w-0">
+          <span className="block max-w-[7rem] truncate text-xs font-semibold text-foreground sm:max-w-[9rem]">
+            {hero.firstName}
+          </span>
+          <span className="block max-w-[7rem] truncate text-[10px] text-muted-foreground sm:max-w-[9rem]">
+            {hero.className ?? hero.lastName}
+          </span>
+        </span>
+      </button>
+
+      {editing && (
+        <div className="flex items-center gap-0.5 pr-0.5">
+          {confirming ? (
+            <>
+              <button
+                type="button"
+                onClick={onRemove}
+                disabled={busy}
+                aria-label={`Confirm remove ${hero.firstName}`}
+                className="flex size-7 items-center justify-center rounded-md bg-destructive text-destructive-foreground"
+              >
+                {busy ? (
+                  <Loader2 className="size-3.5 animate-spin" />
+                ) : (
+                  <Trash2 className="size-3.5" />
+                )}
+              </button>
+              <button
+                type="button"
+                onClick={onCancelConfirm}
+                disabled={busy}
+                aria-label="Cancel remove"
+                className="flex size-7 items-center justify-center rounded-md text-muted-foreground hover:bg-background/80"
+              >
+                <X className="size-3.5" />
+              </button>
+            </>
+          ) : (
+            <button
+              type="button"
+              onClick={onRemove}
+              aria-label={`Remove ${hero.firstName}`}
+              className="flex size-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-destructive/15 hover:text-destructive"
+            >
+              <Trash2 className="size-3.5" />
+            </button>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function ArmoryLoading() {
+  return (
+    <div className="flex h-full min-h-0 flex-col gap-1.5" aria-busy="true">
+      <div className="h-12 shrink-0 animate-pulse rounded-xl bg-surface sm:h-14" />
+      <div className="grid min-h-0 flex-1 grid-cols-[auto_1fr_auto] gap-1.5">
+        <div className="flex w-9 flex-col justify-between gap-1 sm:w-11">
+          {Array.from({ length: 8 }).map((_, i) => (
+            <div key={i} className="aspect-square animate-pulse rounded-md bg-surface" />
+          ))}
+        </div>
+        <div className="min-h-0 animate-pulse rounded-xl bg-surface" />
+        <div className="flex w-9 flex-col justify-between gap-1 sm:w-11">
+          {Array.from({ length: 8 }).map((_, i) => (
+            <div key={i} className="aspect-square animate-pulse rounded-md bg-surface" />
+          ))}
+        </div>
+      </div>
+      <div className="mx-auto h-9 w-36 shrink-0 animate-pulse rounded-md bg-surface" />
+    </div>
+  );
+}

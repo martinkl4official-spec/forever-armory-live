@@ -1,4 +1,11 @@
-import { SLOT_LABELS, type Character, type EquippedItem, type Quality, type Realm, type SlotType } from "./wow-types";
+import {
+  SLOT_LABELS,
+  type Character,
+  type EquippedItem,
+  type Quality,
+  type Realm,
+  type SlotType,
+} from "./wow-types";
 
 const API = "https://eu.api.blizzard.com";
 const LOCALE = "en_GB";
@@ -29,7 +36,11 @@ export async function getAccessToken(clientId: string, clientSecret: string): Pr
   return json.access_token;
 }
 
-async function bnet<T>(path: string, namespace: string, token: string): Promise<{ status: number; data?: T }> {
+async function bnet<T>(
+  path: string,
+  namespace: string,
+  token: string,
+): Promise<{ status: number; data?: T }> {
   const sep = path.includes("?") ? "&" : "?";
   const res = await fetch(`${API}${path}${sep}namespace=${namespace}&locale=${LOCALE}`, {
     headers: { Authorization: `Bearer ${token}` },
@@ -38,7 +49,10 @@ async function bnet<T>(path: string, namespace: string, token: string): Promise<
   return { status: res.status, data: (await res.json()) as T };
 }
 
-interface BnetName { name: string; type?: string }
+interface BnetName {
+  name: string;
+  type?: string;
+}
 interface BnetProfile {
   name: string;
   surname?: string;
@@ -71,7 +85,9 @@ interface BnetEquipment {
     media?: { id: number };
   }>;
 }
-interface BnetMedia { assets?: Array<{ key: string; value: string }> }
+interface BnetMedia {
+  assets?: Array<{ key: string; value: string }>;
+}
 
 async function itemIcon(mediaId: number, token: string): Promise<string | undefined> {
   const r = await bnet<BnetMedia>(`/data/wow/media/item/${mediaId}`, NAMESPACES.static, token);
@@ -87,7 +103,10 @@ interface BnetCharacterMedia {
   assets?: Array<{ key: string; value: string }>;
 }
 
-function pickMediaAsset(assets: Array<{ key: string; value: string }> | undefined, keys: string[]): string | undefined {
+function pickMediaAsset(
+  assets: Array<{ key: string; value: string }> | undefined,
+  keys: string[],
+): string | undefined {
   if (!assets?.length) return undefined;
   for (const key of keys) {
     const hit = assets.find((a) => a.key === key)?.value;
@@ -136,7 +155,8 @@ export async function fetchCharacter(
       }),
   );
 
-  const faction = p.faction?.type === "HORDE" ? "HORDE" : p.faction?.type === "ALLIANCE" ? "ALLIANCE" : "NEUTRAL";
+  const faction =
+    p.faction?.type === "HORDE" ? "HORDE" : p.faction?.type === "ALLIANCE" ? "ALLIANCE" : "NEUTRAL";
   const rulesetOrRealm = p.ruleset?.name ?? p.realm?.name ?? "Forever";
   const rulesetOrRealmSlug = p.realm?.slug ?? rulesetOrRealm.toLowerCase().replace(/\s+/g, "-");
   const assets = media.data?.assets;

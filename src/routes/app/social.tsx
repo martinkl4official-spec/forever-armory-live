@@ -1,0 +1,555 @@
+import { useState, type FormEvent, type ReactNode } from "react";
+import { createFileRoute } from "@tanstack/react-router";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { Check, Clock3, Loader2, Swords, UserPlus, UserRound, Users, X } from "lucide-react";
+
+import { AppTabs } from "@/components/journey/AppTabs";
+import { JourneyTopBar } from "@/components/journey/JourneyTopBar";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { guardJourney } from "@/lib/journey-guard";
+import { formatPlayerId } from "@/lib/player-id";
+import {
+  cancelPlayInvite,
+  getSocialSnapshot,
+  removeFriendship,
+  respondToFriendRequest,
+  respondToPlayInvite,
+  sendFriendRequest,
+  sendPlayInvite,
+  type FriendCard,
+  type FriendRequestCard,
+} from "@/lib/social.functions";
+import { cn } from "@/lib/utils";
+
+export const Route = createFileRoute("/app/social")({
+  beforeLoad: () => guardJourney(["app"]),
+  head: () => ({ meta: [{ title: "Social — WoW Forever" }] }),
+  component: SocialPage,
+});
+
+function SocialPage() {
+  const { journey } = Route.useRouteContext();
+  const queryClient = useQueryClient();
+
+  const loadSocial = useServerFn(getSocialSnapshot);
+  const runSendFriend = useServerFn(sendFriendRequest);
+  const runRespondFriend = useServerFn(respondToFriendRequest);
+  const runRemoveFriendship = useServerFn(removeFriendship);
+  const runSendInvite = useServerFn(sendPlayInvite);
+  const runRespondInvite = useServerFn(respondToPlayInvite);
+  const runCancelInvite = useServerFn(cancelPlayInvite);
+
+  const [playerIdInput, setPlayerIdInput] = useState("");
+  const [busyKey, setBusyKey] = useState<string | null>(null);
+  const [message, setMessage] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  const social = useQuery({
+    queryKey: ["social-snapshot"],
+    queryFn: () => loadSocial(),
+    staleTime: 1000 * 15,
+  });
+
+  async function refresh() {
+    await queryClient.invalidateQueries({ queryKey: ["social-snapshot"] });
+  }
+
+  async function runAction(
+    key: string,
+    action: () => Promise<{ ok: boolean; message?: string }>,
+    okMsg?: string,
+  ): Promise<boolean> {
+    setBusyKey(key);
+    setError(null);
+    setMessage(null);
+    try {
+      const result = await action();
+      if (!result.ok) {
+        setError(result.message ?? "Something went wrong.");
+        return false;
+      }
+      if (okMsg) setMessage(okMsg);
+      await refresh();
+      return true;
+    } catch (err) {
+      console.error("Social action failed", err);
+      setError("Something went wrong. Please try again.");
+      return false;
+    } finally {
+      setBusyKey(null);
+    }
+  }
+
+  async function onAddFriend(e: FormEvent) {
+    e.preventDefault();
+    const ok = await runAction(
+      "add-friend",
+      () => runSendFriend({ data: { playerId: playerIdInput } }),
+      "Friend request sent.",
+    );
+    if (ok) setPlayerIdInput("");
+  }
+
+  const snapshot = social.data;
+  const incoming = snapshot?.requests.filter((r) => r.direction === "incoming") ?? [];
+  const outgoing = snapshot?.requests.filter((r) => r.direction === "outgoing") ?? [];
+  const friends = snapshot?.friends ?? [];
+  const incomingInvites = snapshot?.incomingInvites ?? [];
+
+  return (
+    <main className="relative flex h-dvh max-h-dvh w-full flex-col overflow-hidden bg-background">
+      <JourneyTopBar profile={journey.profile} />
+      <AppTabs active="social" />
+
+      <div className="relative min-h-0 flex-1 overflow-y-auto px-3 py-4 sm:px-5">
+        <div className="mx-auto flex w-full max-w-lg flex-col gap-5 pb-8">
+          <header className="text-center">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-accent">
+              Companions
+            </p>
+            <h1 className="mt-1 text-2xl font-bold text-gold sm:text-3xl">Social</h1>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Find friends by Player ID and send a Let&apos;s Play.
+            </p>
+          </header>
+
+          <form onSubmit={onAddFriend} className="panel flex flex-col gap-3 p-4 shadow-float">
+            <label className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+              Add by Player ID
+            </label>
+            <div className="flex gap-2">
+              <Input
+                value={playerIdInput}
+                onChange={(e) => setPlayerIdInput(e.target.value)}
+                placeholder="ABCD-EFGH-JK23"
+                autoComplete="off"
+                spellCheck={false}
+                maxLength={14}
+                className="h-10 font-mono tracking-wider"
+              />
+              <Button
+                type="submit"
+                variant="hero"
+                disabled={busyKey === "add-friend" || !playerIdInput.trim()}
+                className="h-10 shrink-0"
+              >
+                {busyKey === "add-friend" ? <Loader2 className="animate-spin" /> : <UserPlus />}
+                Add
+              </Button>
+            </div>
+            {journey.profile && (
+              <p className="text-[11px] text-muted-foreground">
+                Your ID:{" "}
+                <span className="font-mono tracking-wider text-foreground">
+                  {formatPlayerId(journey.profile.playerId)}
+                </span>
+              </p>
+            )}
+          </form>
+
+          <div aria-live="polite" className="empty:hidden space-y-2">
+            {error && (
+              <p className="rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-xs text-destructive">
+                {error}
+              </p>
+            )}
+            {message && (
+              <p className="rounded-lg border border-primary/40 bg-primary/10 px-3 py-2 text-xs text-foreground">
+                {message}
+              </p>
+            )}
+          </div>
+
+          {social.isLoading && (
+            <p className="flex items-center justify-center gap-2 py-8 text-sm text-muted-foreground">
+              <Loader2 className="size-4 animate-spin text-primary" />
+              Gathering companions…
+            </p>
+          )}
+
+          {incomingInvites.length > 0 && (
+            <Section title="Let's Play" icon={Swords}>
+              {incomingInvites.map(({ invite, from }) => (
+                <div
+                  key={invite.id}
+                  className="panel flex flex-col gap-3 p-3 sm:flex-row sm:items-center"
+                >
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate font-semibold text-foreground">{from.username}</p>
+                    <p className="font-mono text-[10px] tracking-wider text-muted-foreground">
+                      {formatPlayerId(from.playerId)}
+                    </p>
+                    <p className="mt-1 text-xs text-muted-foreground">wants to play now</p>
+                  </div>
+                  <div className="flex gap-2">
+                    <Button
+                      size="sm"
+                      variant="hero"
+                      disabled={busyKey === `invite-ready-${invite.id}`}
+                      onClick={() =>
+                        runAction(`invite-ready-${invite.id}`, () =>
+                          runRespondInvite({ data: { inviteId: invite.id, ready: true } }),
+                        )
+                      }
+                    >
+                      {busyKey === `invite-ready-${invite.id}` ? (
+                        <Loader2 className="animate-spin" />
+                      ) : (
+                        <Check />
+                      )}
+                      Ready
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      disabled={busyKey === `invite-later-${invite.id}`}
+                      onClick={() =>
+                        runAction(`invite-later-${invite.id}`, () =>
+                          runRespondInvite({ data: { inviteId: invite.id, ready: false } }),
+                        )
+                      }
+                    >
+                      Maybe later
+                    </Button>
+                  </div>
+                </div>
+              ))}
+            </Section>
+          )}
+
+          {incoming.length > 0 && (
+            <Section title="Friend requests" icon={UserPlus}>
+              {incoming.map((req) => (
+                <RequestRow
+                  key={req.friendshipId}
+                  request={req}
+                  busyKey={busyKey}
+                  onAccept={() =>
+                    runAction(`friend-accept-${req.friendshipId}`, () =>
+                      runRespondFriend({ data: { friendshipId: req.friendshipId, accept: true } }),
+                    )
+                  }
+                  onDecline={() =>
+                    runAction(`friend-decline-${req.friendshipId}`, () =>
+                      runRespondFriend({ data: { friendshipId: req.friendshipId, accept: false } }),
+                    )
+                  }
+                />
+              ))}
+            </Section>
+          )}
+
+          {outgoing.length > 0 && (
+            <Section title="Outgoing requests" icon={Clock3}>
+              {outgoing.map((req) => (
+                <div key={req.friendshipId} className="panel flex items-center gap-3 p-3">
+                  <AvatarMark name={req.profile.username} />
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate font-semibold">{req.profile.username}</p>
+                    <p className="font-mono text-[10px] tracking-wider text-muted-foreground">
+                      {formatPlayerId(req.profile.playerId)}
+                    </p>
+                    <p className="text-[11px] text-muted-foreground">Waiting for answer…</p>
+                  </div>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    disabled={busyKey === `friend-cancel-${req.friendshipId}`}
+                    onClick={() =>
+                      runAction(`friend-cancel-${req.friendshipId}`, () =>
+                        runRemoveFriendship({ data: { friendshipId: req.friendshipId } }),
+                      )
+                    }
+                  >
+                    {busyKey === `friend-cancel-${req.friendshipId}` ? (
+                      <Loader2 className="animate-spin" />
+                    ) : (
+                      <X />
+                    )}
+                    Cancel
+                  </Button>
+                </div>
+              ))}
+            </Section>
+          )}
+
+          <Section title="Friends" icon={Users}>
+            {!social.isLoading && friends.length === 0 && (
+              <div className="panel flex items-center gap-3 px-4 py-5 text-sm text-muted-foreground">
+                <Users className="size-4 shrink-0 text-primary" aria-hidden />
+                No friends yet. Share your Player ID or add theirs above.
+              </div>
+            )}
+            {friends.map((friend) => (
+              <FriendRow
+                key={friend.friendshipId}
+                friend={friend}
+                selfId={journey.user?.id}
+                busyKey={busyKey}
+                onPlay={() =>
+                  runAction(`play-${friend.profile.id}`, () =>
+                    runSendInvite({ data: { toUserId: friend.profile.id } }),
+                  )
+                }
+                onCancelInvite={() =>
+                  friend.invite
+                    ? runAction(`cancel-play-${friend.invite.id}`, () =>
+                        runCancelInvite({ data: { inviteId: friend.invite!.id } }),
+                      )
+                    : Promise.resolve()
+                }
+                onRespondInvite={(ready) =>
+                  friend.invite
+                    ? runAction(`respond-play-${friend.invite.id}`, () =>
+                        runRespondInvite({ data: { inviteId: friend.invite!.id, ready } }),
+                      )
+                    : Promise.resolve()
+                }
+                onRemove={() =>
+                  runAction(`unfriend-${friend.friendshipId}`, () =>
+                    runRemoveFriendship({ data: { friendshipId: friend.friendshipId } }),
+                  )
+                }
+              />
+            ))}
+          </Section>
+        </div>
+      </div>
+    </main>
+  );
+}
+
+function Section({
+  title,
+  icon: Icon,
+  children,
+}: {
+  title: string;
+  icon: typeof Users;
+  children: ReactNode;
+}) {
+  return (
+    <section className="flex flex-col gap-2.5">
+      <h2 className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+        <Icon className="size-3.5 text-primary" aria-hidden />
+        {title}
+      </h2>
+      {children}
+    </section>
+  );
+}
+
+function AvatarMark({ name }: { name: string }) {
+  return (
+    <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-border/60 bg-background/70 text-sm font-semibold text-primary">
+      {name.slice(0, 1).toUpperCase() || <UserRound className="size-4" />}
+    </span>
+  );
+}
+
+function RequestRow({
+  request,
+  busyKey,
+  onAccept,
+  onDecline,
+}: {
+  request: FriendRequestCard;
+  busyKey: string | null;
+  onAccept: () => void;
+  onDecline: () => void;
+}) {
+  return (
+    <div className="panel flex flex-col gap-3 p-3 sm:flex-row sm:items-center">
+      <div className="flex min-w-0 flex-1 items-center gap-3">
+        <AvatarMark name={request.profile.username} />
+        <div className="min-w-0">
+          <p className="truncate font-semibold">{request.profile.username}</p>
+          <p className="font-mono text-[10px] tracking-wider text-muted-foreground">
+            {formatPlayerId(request.profile.playerId)}
+          </p>
+        </div>
+      </div>
+      <div className="flex gap-2">
+        <Button
+          size="sm"
+          variant="hero"
+          disabled={busyKey === `friend-accept-${request.friendshipId}`}
+          onClick={onAccept}
+        >
+          {busyKey === `friend-accept-${request.friendshipId}` ? (
+            <Loader2 className="animate-spin" />
+          ) : (
+            <Check />
+          )}
+          Accept
+        </Button>
+        <Button
+          size="sm"
+          variant="outline"
+          disabled={busyKey === `friend-decline-${request.friendshipId}`}
+          onClick={onDecline}
+        >
+          Decline
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+function InviteBadge({
+  status,
+  outbound,
+}: {
+  status: NonNullable<FriendCard["invite"]>["status"];
+  outbound: boolean;
+}) {
+  const label =
+    status === "sent"
+      ? outbound
+        ? "Invite sent"
+        : "Invite received"
+      : status === "ready"
+        ? "Ready"
+        : "Maybe later";
+
+  return (
+    <span
+      className={cn(
+        "rounded-md px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider",
+        status === "ready" && "bg-primary/15 text-primary",
+        status === "sent" && "bg-accent/15 text-accent",
+        status === "maybe_later" && "bg-muted text-muted-foreground",
+      )}
+    >
+      {label}
+    </span>
+  );
+}
+
+function FriendRow({
+  friend,
+  selfId,
+  busyKey,
+  onPlay,
+  onCancelInvite,
+  onRespondInvite,
+  onRemove,
+}: {
+  friend: FriendCard;
+  selfId: string | undefined;
+  busyKey: string | null;
+  onPlay: () => void;
+  onCancelInvite: () => void;
+  onRespondInvite: (ready: boolean) => void;
+  onRemove: () => void;
+}) {
+  const invite = friend.invite;
+  const outbound = !!invite && invite.fromUser === selfId;
+  const inboundOpen = !!invite && invite.toUser === selfId && invite.status === "sent";
+  const canSend = invite?.status !== "sent";
+
+  const primary = friend.heroes.find((h) => h.isPrimary) ?? friend.heroes[0];
+
+  return (
+    <div className="panel flex flex-col gap-3 p-3">
+      <div className="flex items-start gap-3">
+        <span className="flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-border/60 bg-background/70">
+          {primary?.avatarUrl ? (
+            <img
+              src={primary.avatarUrl}
+              alt=""
+              className="size-full object-cover object-top"
+              draggable={false}
+            />
+          ) : (
+            <span className="text-sm font-semibold text-primary">
+              {friend.profile.username.slice(0, 1).toUpperCase()}
+            </span>
+          )}
+        </span>
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <p className="truncate font-semibold text-foreground">{friend.profile.username}</p>
+            {invite && <InviteBadge status={invite.status} outbound={outbound} />}
+          </div>
+          <p className="font-mono text-[10px] tracking-wider text-muted-foreground">
+            {formatPlayerId(friend.profile.playerId)}
+          </p>
+          {primary ? (
+            <p className="mt-1 truncate text-xs text-muted-foreground">
+              {primary.level != null ? `Level ${primary.level}` : "Level —"}{" "}
+              {primary.className ?? `${primary.firstName} ${primary.lastName}`}
+              {friend.heroes.length > 1 ? ` · +${friend.heroes.length - 1} more` : ""}
+            </p>
+          ) : (
+            <p className="mt-1 text-xs text-muted-foreground">No heroes shared yet</p>
+          )}
+        </div>
+      </div>
+
+      <div className="flex flex-wrap gap-2">
+        {inboundOpen ? (
+          <>
+            <Button
+              size="sm"
+              variant="hero"
+              disabled={busyKey === `respond-play-${invite!.id}`}
+              onClick={() => onRespondInvite(true)}
+            >
+              Ready
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={busyKey === `respond-play-${invite!.id}`}
+              onClick={() => onRespondInvite(false)}
+            >
+              Maybe later
+            </Button>
+          </>
+        ) : outbound && invite?.status === "sent" ? (
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={busyKey === `cancel-play-${invite.id}`}
+            onClick={onCancelInvite}
+          >
+            {busyKey === `cancel-play-${invite.id}` ? <Loader2 className="animate-spin" /> : null}
+            Cancel invite
+          </Button>
+        ) : (
+          <Button
+            size="sm"
+            variant="hero"
+            disabled={!canSend || busyKey === `play-${friend.profile.id}`}
+            onClick={onPlay}
+          >
+            {busyKey === `play-${friend.profile.id}` ? (
+              <Loader2 className="animate-spin" />
+            ) : (
+              <Swords />
+            )}
+            Let&apos;s Play
+          </Button>
+        )}
+
+        <Button
+          size="sm"
+          variant="ghost"
+          disabled={busyKey === `unfriend-${friend.friendshipId}`}
+          onClick={onRemove}
+          className="ml-auto text-muted-foreground"
+        >
+          {busyKey === `unfriend-${friend.friendshipId}` ? (
+            <Loader2 className="animate-spin" />
+          ) : (
+            <X />
+          )}
+          Remove
+        </Button>
+      </div>
+    </div>
+  );
+}

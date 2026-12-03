@@ -148,10 +148,13 @@
   }
 
   html {
+    height: 100%;
     scroll-behavior: smooth;
   }
 
   body {
+    height: 100%;
+    overflow: hidden;
     background-color: var(--color-background);
     color: var(--color-foreground);
     font-family: var(--font-sans);
@@ -228,4 +231,43 @@
 
 @utility animate-rise-in {
   animation: rise-in 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes backdrop-drift {
+  from {
+    transform: scale(1.06);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+/* Stagger with `[--delay:120ms]`. */
+@utility animate-fade-up {
+  animation: rise-in 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) var(--delay, 0ms) both;
+}
+
+@utility animate-backdrop-drift {
+  animation: backdrop-drift 2.4s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 420ms;
+  animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+
+  .animate-fade-up,
+  .animate-backdrop-drift,
+  .animate-float-slow,
+  .animate-rise-in {
+    animation: none !important;
+  }
 }

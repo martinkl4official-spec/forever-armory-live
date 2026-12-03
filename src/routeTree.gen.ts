@@ -10,33 +10,128 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuthRouteImport } from './routes/auth'
+import { Route as LookupRouteImport } from './routes/lookup'
+import { Route as WelcomeRouteImport } from './routes/welcome'
+import { Route as AppIndexRouteImport } from './routes/app/index'
+import { Route as AppHeroesRouteImport } from './routes/app/heroes'
+import { Route as AppSocialRouteImport } from './routes/app/social'
+import { Route as OnboardingHeroRouteImport } from './routes/onboarding/hero'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LookupRoute = LookupRouteImport.update({
+  id: '/lookup',
+  path: '/lookup',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WelcomeRoute = WelcomeRouteImport.update({
+  id: '/welcome',
+  path: '/welcome',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AppIndexRoute = AppIndexRouteImport.update({
+  id: '/app/',
+  path: '/app/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AppHeroesRoute = AppHeroesRouteImport.update({
+  id: '/app/heroes',
+  path: '/app/heroes',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AppSocialRoute = AppSocialRouteImport.update({
+  id: '/app/social',
+  path: '/app/social',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OnboardingHeroRoute = OnboardingHeroRouteImport.update({
+  id: '/onboarding/hero',
+  path: '/onboarding/hero',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
+  '/lookup': typeof LookupRoute
+  '/welcome': typeof WelcomeRoute
+  '/app/heroes': typeof AppHeroesRoute
+  '/app/social': typeof AppSocialRoute
+  '/onboarding/hero': typeof OnboardingHeroRoute
+  '/app/': typeof AppIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
+  '/lookup': typeof LookupRoute
+  '/welcome': typeof WelcomeRoute
+  '/app/heroes': typeof AppHeroesRoute
+  '/app/social': typeof AppSocialRoute
+  '/onboarding/hero': typeof OnboardingHeroRoute
+  '/app': typeof AppIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
+  '/lookup': typeof LookupRoute
+  '/welcome': typeof WelcomeRoute
+  '/app/heroes': typeof AppHeroesRoute
+  '/app/social': typeof AppSocialRoute
+  '/onboarding/hero': typeof OnboardingHeroRoute
+  '/app/': typeof AppIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/auth'
+    | '/lookup'
+    | '/welcome'
+    | '/app/heroes'
+    | '/app/social'
+    | '/onboarding/hero'
+    | '/app/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/auth'
+    | '/lookup'
+    | '/welcome'
+    | '/app/heroes'
+    | '/app/social'
+    | '/onboarding/hero'
+    | '/app'
+  id:
+    | '__root__'
+    | '/'
+    | '/auth'
+    | '/lookup'
+    | '/welcome'
+    | '/app/heroes'
+    | '/app/social'
+    | '/onboarding/hero'
+    | '/app/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AuthRoute: typeof AuthRoute
+  LookupRoute: typeof LookupRoute
+  WelcomeRoute: typeof WelcomeRoute
+  AppHeroesRoute: typeof AppHeroesRoute
+  AppSocialRoute: typeof AppSocialRoute
+  OnboardingHeroRoute: typeof OnboardingHeroRoute
+  AppIndexRoute: typeof AppIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +143,67 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/lookup': {
+      id: '/lookup'
+      path: '/lookup'
+      fullPath: '/lookup'
+      preLoaderRoute: typeof LookupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/welcome': {
+      id: '/welcome'
+      path: '/welcome'
+      fullPath: '/welcome'
+      preLoaderRoute: typeof WelcomeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/app/': {
+      id: '/app/'
+      path: '/app'
+      fullPath: '/app/'
+      preLoaderRoute: typeof AppIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/app/heroes': {
+      id: '/app/heroes'
+      path: '/app/heroes'
+      fullPath: '/app/heroes'
+      preLoaderRoute: typeof AppHeroesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/app/social': {
+      id: '/app/social'
+      path: '/app/social'
+      fullPath: '/app/social'
+      preLoaderRoute: typeof AppSocialRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/onboarding/hero': {
+      id: '/onboarding/hero'
+      path: '/onboarding/hero'
+      fullPath: '/onboarding/hero'
+      preLoaderRoute: typeof OnboardingHeroRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AuthRoute: AuthRoute,
+  LookupRoute: LookupRoute,
+  WelcomeRoute: WelcomeRoute,
+  AppHeroesRoute: AppHeroesRoute,
+  AppSocialRoute: AppSocialRoute,
+  OnboardingHeroRoute: OnboardingHeroRoute,
+  AppIndexRoute: AppIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
