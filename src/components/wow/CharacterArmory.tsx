@@ -348,6 +348,7 @@ export function CharacterArmory({
                 </Button>
               </DialogTrigger>
               <DialogContent
+                variant="sheet"
                 className="item-details item-inspect-dialog"
                 style={
                   {
