@@ -103,37 +103,39 @@ function SocialPage() {
       <JourneyTopBar profile={journey.profile} />
       <AppTabs active="social" />
 
-      <div className="relative min-h-0 flex-1 overflow-y-auto px-3 py-4 sm:px-5">
-        <div className="mx-auto flex w-full max-w-lg flex-col gap-5 pb-8">
+      <div className="armory-scroll relative min-h-0 flex-1 overflow-y-auto pt-6 sm:pt-10">
+        <div className="animate-fade-up mx-auto flex w-full max-w-lg flex-col gap-5 pb-2 sm:gap-6">
           <header className="text-center">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-accent">
-              Companions
-            </p>
-            <h1 className="mt-1 text-2xl font-bold text-gold sm:text-3xl">Social</h1>
-            <p className="mt-1 text-sm text-muted-foreground">
+            <div className="armory-rule mx-auto mb-4" aria-hidden />
+            <h1 className="text-3xl font-bold text-gold sm:text-3xl">Social</h1>
+            <p className="mt-2 text-sm text-muted-foreground sm:text-base">
               Find friends by Player ID and send a Let&apos;s Play.
             </p>
           </header>
 
-          <form onSubmit={onAddFriend} className="panel flex flex-col gap-3 p-4 shadow-float">
-            <label className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+          <form
+            onSubmit={onAddFriend}
+            className="panel edge-lit flex flex-col gap-3 p-4 shadow-float sm:p-5"
+          >
+            <label htmlFor="social-player-id" className="armory-kicker">
               Add by Player ID
             </label>
             <div className="flex gap-2">
               <Input
+                id="social-player-id"
                 value={playerIdInput}
                 onChange={(e) => setPlayerIdInput(e.target.value)}
                 placeholder="ABCD-EFGH-JK23"
                 autoComplete="off"
                 spellCheck={false}
                 maxLength={14}
-                className="h-10 font-mono tracking-wider"
+                className="h-11 min-w-0 bg-background/65 font-mono text-base tracking-wider"
               />
               <Button
                 type="submit"
                 variant="hero"
                 disabled={busyKey === "add-friend" || !playerIdInput.trim()}
-                className="h-10 shrink-0"
+                className="h-11 shrink-0"
               >
                 {busyKey === "add-friend" ? <Loader2 className="animate-spin" /> : <UserPlus />}
                 Add
@@ -151,24 +153,32 @@ function SocialPage() {
 
           <div aria-live="polite" className="empty:hidden space-y-2">
             {error && (
-              <p className="rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-xs text-destructive">
+              <p className="animate-rise-in rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2.5 text-sm text-destructive">
                 {error}
               </p>
             )}
             {message && (
-              <p className="rounded-lg border border-primary/40 bg-primary/10 px-3 py-2 text-xs text-foreground">
+              <p className="animate-rise-in rounded-lg border border-primary/40 bg-primary/10 px-3 py-2.5 text-sm text-foreground">
                 {message}
               </p>
             )}
           </div>
 
           {social.isLoading && (
-            <p className="flex items-center justify-center gap-2 py-8 text-sm text-muted-foreground">
+            <p
+              role="status"
+              className="panel flex items-center justify-center gap-2 py-8 text-sm text-muted-foreground"
+            >
               <Loader2 className="size-4 animate-spin text-primary" />
               Gathering companions…
             </p>
           )}
 
+          {social.isError && !snapshot && (
+            <p role="status" className="panel px-4 py-4 text-sm text-destructive">
+              Your friends and invitations couldn&apos;t load. Try reopening Social.
+            </p>
+          )}
           {incomingInvites.length > 0 && (
             <Section title="Let's Play" icon={Swords}>
               {incomingInvites.map(({ invite, from }) => (
@@ -276,7 +286,7 @@ function SocialPage() {
           )}
 
           <Section title="Friends" icon={Users}>
-            {!social.isLoading && friends.length === 0 && (
+            {!social.isLoading && (snapshot || !social.isError) && friends.length === 0 && (
               <div className="panel flex items-center gap-3 px-4 py-5 text-sm text-muted-foreground">
                 <Users className="size-4 shrink-0 text-primary" aria-hidden />
                 No friends yet. Share your Player ID or add theirs above.
@@ -331,9 +341,9 @@ function Section({
   children: ReactNode;
 }) {
   return (
-    <section className="flex flex-col gap-2.5">
-      <h2 className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
-        <Icon className="size-3.5 text-primary" aria-hidden />
+    <section className="flex flex-col gap-3 [&_button]:min-h-11">
+      <h2 className="flex items-center gap-2 text-lg font-semibold text-foreground">
+        <Icon className="size-4 text-primary" aria-hidden />
         {title}
       </h2>
       {children}

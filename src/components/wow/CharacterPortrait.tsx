@@ -17,7 +17,6 @@ export function CharacterPortrait({ character }: { character: Character }) {
   const [ready, setReady] = useState(false);
   const src = character.renderUrl;
   const label = characterFullName(character);
-  const isHorde = character.faction === "HORDE";
 
   useEffect(() => {
     setReady(false);
@@ -62,34 +61,13 @@ export function CharacterPortrait({ character }: { character: Character }) {
         alt=""
         draggable={false}
         decoding="async"
-        className="pointer-events-none absolute left-1/2 z-10 max-w-none -translate-x-1/2"
+        className="pointer-events-none absolute left-1/2 z-10 max-w-none -translate-x-1/2 transition-opacity duration-300"
         style={{
           bottom: PORTRAIT_BOTTOM,
           height: PORTRAIT_HEIGHT,
           width: "auto",
           opacity: ready ? 1 : 0,
-          transformOrigin: "50% 100%",
-          // Warm/cool grade + multi-layer grounded shadow for AAA integration
-          filter: isHorde
-            ? [
-                "drop-shadow(0 22px 28px rgba(0,0,0,0.78))",
-                "drop-shadow(0 4px 10px rgba(0,0,0,0.55))",
-                "drop-shadow(-6px 0 14px rgba(255,110,40,0.18))",
-                "drop-shadow(8px 0 16px rgba(255,160,60,0.12))",
-                "contrast(1.06)",
-                "saturate(1.1)",
-                "brightness(1.03)",
-              ].join(" ")
-            : [
-                "drop-shadow(0 22px 28px rgba(0,0,0,0.75))",
-                "drop-shadow(0 4px 10px rgba(0,0,0,0.5))",
-                "drop-shadow(-8px 0 16px rgba(120,210,200,0.16))",
-                "drop-shadow(8px 0 14px rgba(255,190,110,0.14))",
-                "contrast(1.05)",
-                "saturate(1.06)",
-                "brightness(1.04)",
-              ].join(" "),
-          transition: "opacity 280ms ease-out",
+          filter: "drop-shadow(0 12px 14px rgb(0 0 0 / 0.7))",
         }}
         onLoad={() => setReady(true)}
         onError={() => setFailed(true)}

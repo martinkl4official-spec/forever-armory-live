@@ -1,7 +1,23 @@
-import { Component, lazy, Suspense, useState, type ErrorInfo, type ReactNode } from "react";
+import {
+  Component,
+  lazy,
+  Suspense,
+  useState,
+  type ErrorInfo,
+  type PointerEvent,
+  type ReactNode,
+} from "react";
 import { ClientOnly } from "@tanstack/react-router";
-import { Crown, Clock, Sparkles, Swords, UserRound } from "lucide-react";
+import { Crown, Clock, Info, Sparkles, Swords, UserRound } from "lucide-react";
 
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import { chooseHands, chooseModel } from "@/lib/character-model";
 import { cn } from "@/lib/utils";
 import {
@@ -19,10 +35,48 @@ import { ItemCard, SlotIcon } from "./ItemCard";
 
 const CharacterViewer = lazy(() => import("./CharacterViewer"));
 
+function moveStageLight(event: PointerEvent<HTMLDivElement>) {
+  if (
+    event.pointerType !== "mouse" ||
+    !window.matchMedia(
+      "(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)",
+    ).matches
+  )
+    return;
+  const stage = event.currentTarget;
+  const bounds = stage.getBoundingClientRect();
+  stage.style.setProperty("--light-x", `${((event.clientX - bounds.left) / bounds.width) * 100}%`);
+  stage.style.setProperty("--light-y", `${((event.clientY - bounds.top) / bounds.height) * 100}%`);
+}
+
 function Stage() {
   return (
-    <div className="flex h-full items-center justify-center">
+    <div className="flex h-full items-center justify-center" role="status">
+      <span className="sr-only">Loading character</span>
       <div className="size-8 animate-spin rounded-full border-2 border-primary/30 border-t-primary" />
+    </div>
+  );
+}
+
+export function ArmoryLoading() {
+  return (
+    <div className="flex h-full min-h-56 flex-col gap-2.5" role="status" aria-busy="true">
+      <span className="sr-only">Loading the armory</span>
+      <div className="h-14 shrink-0 animate-pulse rounded-xl bg-surface sm:h-16" />
+      <div className="grid min-h-0 flex-1 grid-cols-[auto_1fr_auto] gap-2">
+        <div className="flex w-11 flex-col justify-between gap-1">
+          {LEFT_SLOTS.map((slot) => (
+            <div key={slot} className="aspect-square animate-pulse rounded-lg bg-surface" />
+          ))}
+        </div>
+        <div className="min-h-0 animate-pulse rounded-xl bg-surface" />
+        <div className="flex w-11 flex-col justify-between gap-1">
+          {RIGHT_SLOTS.map((slot) => (
+            <div key={slot} className="aspect-square animate-pulse rounded-lg bg-surface" />
+          ))}
+        </div>
+      </div>
+      <div className="h-11 shrink-0 animate-pulse rounded-xl bg-surface" />
     </div>
   );
 }
@@ -73,16 +127,19 @@ function SlotColumn({
 }) {
   return (
     <div className="flex h-full min-h-0 flex-col items-center justify-between gap-0.5 py-0.5">
-      {slots.map((slot, i) => (
-        <SlotIcon
-          key={slot}
-          slotLabel={SLOT_LABELS[slot]}
-          item={character.items.find((it) => it.slot === slot)}
-          selected={selected === slot}
-          delay={(offset + i) * 20}
-          onSelect={() => onSelect(slot)}
-        />
-      ))}
+      {slots.map((slot, i) => {
+        const item = character.items.find((it) => it.slot === slot);
+        return (
+          <SlotIcon
+            key={`${slot}-${item?.iconUrl ?? ""}`}
+            slotLabel={SLOT_LABELS[slot]}
+            item={item}
+            selected={selected === slot}
+            delay={(offset + i) * 20}
+            onSelect={() => onSelect(slot)}
+          />
+        );
+      })}
     </div>
   );
 }
@@ -118,10 +175,10 @@ export function CharacterArmory({
   return (
     <section
       aria-label={`${displayName} armory`}
-      className="flex h-full min-h-0 flex-col gap-1.5 animate-rise-in"
+      className="animate-rise-in flex h-full min-h-fit flex-col gap-2 sm:gap-3"
     >
       {/* Compact identity strip */}
-      <div className="panel flex shrink-0 items-center gap-2 px-2.5 py-1.5 sm:gap-3 sm:px-3 sm:py-2">
+      <div className="panel edge-lit flex shrink-0 items-center gap-2 px-2.5 py-1.5 sm:gap-3 sm:px-3 sm:py-2">
         <div
           className={cn(
             "flex size-9 shrink-0 items-center justify-center rounded-lg font-display text-sm font-bold ring-2 sm:size-11 sm:text-lg",
@@ -134,7 +191,9 @@ export function CharacterArmory({
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0">
-            <h2 className="truncate text-base font-bold text-gold sm:text-xl">{displayName}</h2>
+            <h2 className="max-w-full break-words text-base font-bold text-gold sm:text-2xl">
+              {displayName}
+            </h2>
             {character.guild && (
               <span className="truncate text-[10px] text-accent sm:text-xs">
                 &lt;{character.guild}&gt;
@@ -146,7 +205,7 @@ export function CharacterArmory({
               </span>
             )}
           </div>
-          <p className="truncate text-[10px] text-muted-foreground sm:text-xs">
+          <p className="text-[11px] text-muted-foreground sm:text-sm">
             {character.race}{" "}
             <span className="font-semibold text-foreground">
               {character.spec ? `${character.spec} ` : ""}
@@ -184,8 +243,8 @@ export function CharacterArmory({
       </div>
 
       {/* Paperdoll fills remaining height */}
-      <div className="panel flex min-h-0 flex-1 flex-col overflow-hidden p-1 sm:p-1.5">
-        <div className="grid min-h-0 flex-1 grid-cols-[auto_minmax(0,1fr)_auto] items-stretch gap-1 sm:gap-1.5">
+      <div className="panel flex min-h-fit flex-1 flex-col p-1 sm:p-1.5">
+        <div className="grid min-h-[max(15rem,34dvh)] flex-1 grid-cols-[auto_minmax(0,1fr)_auto] items-stretch gap-1 sm:gap-1.5">
           <SlotColumn
             slots={LEFT_SLOTS}
             character={character}
@@ -194,7 +253,11 @@ export function CharacterArmory({
             offset={0}
           />
 
-          <div className="relative min-h-0 overflow-hidden rounded-xl border border-border/40 shadow-float">
+          <div
+            className="portrait-stage relative min-h-0 overflow-hidden rounded-xl border border-border/60 shadow-float"
+            data-class={character.className.toLowerCase()}
+            onPointerMove={moveStageLight}
+          >
             <div className="absolute left-1.5 top-1.5 z-20 flex items-center gap-1 rounded-full bg-background/65 px-2 py-0.5 text-[9px] text-muted-foreground backdrop-blur sm:left-2 sm:top-2 sm:text-[10px]">
               <Crown
                 className={cn("size-2.5 sm:size-3", isHorde ? "text-horde" : "text-alliance")}
@@ -207,8 +270,8 @@ export function CharacterArmory({
             ) : (
               <>
                 <FactionBackdrop faction={character.faction} />
-                <p className="absolute bottom-2 left-1/2 z-20 max-w-[90%] -translate-x-1/2 truncate rounded-full bg-background/65 px-2 py-0.5 text-center text-[9px] text-muted-foreground backdrop-blur sm:text-[10px]">
-                  Drag to rotate · scroll to zoom
+                <p className="pointer-events-none absolute bottom-2 inset-x-1.5 z-20 mx-auto w-fit rounded-full bg-background/85 px-2 py-1 text-center text-[10px] text-foreground/90">
+                  Drag to rotate <span className="pointer-coarse:hidden">· scroll to zoom</span>
                 </p>
                 <ClientOnly fallback={<Stage />}>
                   <ViewerErrorBoundary>
@@ -236,29 +299,64 @@ export function CharacterArmory({
         </div>
 
         <div className="mt-1 flex shrink-0 items-center justify-center gap-1 sm:mt-1.5 sm:gap-1.5">
-          {WEAPON_SLOTS.map((slot, i) => (
-            <SlotIcon
-              key={slot}
-              slotLabel={SLOT_LABELS[slot]}
-              item={character.items.find((it) => it.slot === slot)}
-              selected={selectedSlot === slot}
-              delay={(16 + i) * 20}
-              onSelect={() => selectSlot(slot)}
-            />
-          ))}
+          {WEAPON_SLOTS.map((slot, i) => {
+            const item = character.items.find((it) => it.slot === slot);
+            return (
+              <SlotIcon
+                key={`${slot}-${item?.iconUrl ?? ""}`}
+                slotLabel={SLOT_LABELS[slot]}
+                item={item}
+                selected={selectedSlot === slot}
+                delay={(16 + i) * 20}
+                onSelect={() => selectSlot(slot)}
+              />
+            );
+          })}
         </div>
       </div>
 
       {/* Selected item — single compact inspect row */}
       {selectedSlot && (
-        <div className="shrink-0">
-          <ItemCard
-            key={selectedSlot}
-            slotLabel={SLOT_LABELS[selectedSlot]}
-            item={selectedItem}
-            delay={0}
-            compact
-          />
+        <div className="flex shrink-0 items-center gap-2">
+          <div className="min-w-0 flex-1">
+            <ItemCard
+              key={`${selectedSlot}-${selectedItem?.iconUrl ?? ""}`}
+              slotLabel={SLOT_LABELS[selectedSlot]}
+              item={selectedItem}
+              delay={0}
+              compact
+            />
+          </div>
+          {selectedItem && (
+            <Dialog>
+              <DialogTrigger asChild>
+                <Button
+                  variant="outline"
+                  aria-label="View item details"
+                  className="h-11 min-w-11 px-2.5 sm:px-4"
+                >
+                  <Info aria-hidden />
+                  <span>Details</span>
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="item-details">
+                <DialogTitle className="pr-10 leading-snug text-gold">
+                  {selectedItem.name}
+                </DialogTitle>
+                <DialogDescription>
+                  {SLOT_LABELS[selectedSlot]}
+                  {selectedItem.itemLevel != null ? ` · Item level ${selectedItem.itemLevel}` : ""}
+                </DialogDescription>
+                {selectedItem.stats.length > 0 && (
+                  <ul className="mt-1 grid gap-2 border-t border-border/60 pt-4 text-sm">
+                    {selectedItem.stats.map((stat, index) => (
+                      <li key={`${stat}-${index}`}>{stat}</li>
+                    ))}
+                  </ul>
+                )}
+              </DialogContent>
+            </Dialog>
+          )}
         </div>
       )}
     </section>

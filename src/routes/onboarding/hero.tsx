@@ -102,12 +102,12 @@ function ChooseHero() {
       <div className="relative z-10 flex min-h-full flex-col">
         <JourneyTopBar profile={journey.profile} />
 
-        <section className="flex flex-1 flex-col items-center px-4 pb-8 pt-2 sm:px-6">
+        <section className="armory-scroll flex flex-1 flex-col items-center pt-6 sm:pt-10">
           <div className="w-full max-w-md text-center">
-            <p className="animate-fade-up text-[11px] font-semibold uppercase tracking-[0.32em] text-accent">
+            <p className="armory-kicker animate-fade-up break-words">
               {journey.profile ? `Greetings, ${journey.profile.username}` : "Greetings, adventurer"}
             </p>
-            <h1 className="animate-fade-up mt-2 text-3xl font-bold text-gold sm:text-4xl [--delay:80ms]">
+            <h1 className="animate-fade-up mt-2 text-3xl font-bold text-gold sm:text-5xl [--delay:80ms]">
               Choose Your Hero
             </h1>
             <p className="animate-fade-up mt-2 text-sm text-foreground/85 [--delay:140ms]">
@@ -134,14 +134,16 @@ function ChooseHero() {
               {!connected && (
                 <div className="flex flex-wrap gap-2">
                   {samples.map((sample) => (
-                    <button
+                    <Button
                       key={`${sample.name}-${sample.surname}`}
                       type="button"
+                      variant="chip"
+                      size="sm"
                       onClick={() => search(sample.name, sample.surname!)}
-                      className="rounded-lg border border-border/60 bg-background/55 px-2.5 py-1.5 text-xs text-foreground transition-colors hover:border-primary/60 hover:text-primary"
+                      className="h-11 px-3"
                     >
                       {characterFullName(sample)}
-                    </button>
+                    </Button>
                   ))}
                 </div>
               )}
@@ -150,7 +152,10 @@ function ChooseHero() {
 
           <div className="mt-6 flex w-full max-w-md flex-1 flex-col items-center">
             {hasName && result.isFetching && (
-              <div className="flex flex-col items-center gap-3 py-10 text-muted-foreground">
+              <div
+                role="status"
+                className="panel flex w-full flex-col items-center gap-3 py-10 text-muted-foreground"
+              >
                 <Loader2 className="size-8 animate-spin text-primary" />
                 <p className="text-sm">Searching the Forever armory…</p>
               </div>
@@ -166,11 +171,18 @@ function ChooseHero() {
               </div>
             )}
 
-            {hasName && !result.isFetching && result.data?.status === "error" && (
-              <div className="panel w-full px-5 py-6 text-center text-sm text-destructive">
-                {result.data.message}
-              </div>
-            )}
+            {hasName &&
+              !result.isFetching &&
+              (result.isError || result.data?.status === "error") && (
+                <div
+                  role="status"
+                  className="panel w-full px-5 py-6 text-center text-sm text-destructive"
+                >
+                  {result.data?.status === "error"
+                    ? result.data.message
+                    : "The armory didn't answer. Please try again."}
+                </div>
+              )}
 
             {character && !result.isFetching && (
               <div className="animate-fade-up flex w-full flex-col items-center gap-4">

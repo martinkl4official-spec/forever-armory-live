@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { ArrowRight, Loader2, ScrollText } from "lucide-react";
+import { ArrowRight, Loader2, LogIn, ScrollText } from "lucide-react";
 
 import { JourneyBackdrop } from "@/components/journey/JourneyBackdrop";
 import { JourneyEmblem } from "@/components/journey/JourneyEmblem";
@@ -38,64 +38,60 @@ function Welcome() {
   }
 
   return (
-    <main className="relative h-dvh w-full overflow-y-auto overflow-x-hidden bg-background px-5">
+    <main className="armory-scroll relative h-dvh w-full overflow-y-auto overflow-x-hidden bg-background pt-(--safe-top)">
       <JourneyBackdrop />
 
-      <div
-        className={cn(
-          "relative z-10 mx-auto flex min-h-full w-full max-w-xl flex-col items-center justify-center py-8 text-center transition-all duration-500 ease-out",
-          leaving && "scale-[1.03] opacity-0 blur-[2px]",
-        )}
-      >
-        <JourneyEmblem className="w-20 shrink-0 sm:w-28" />
+      <div className="relative z-10 mx-auto flex min-h-full max-w-xl flex-col justify-center py-7">
+        <header className="flex flex-col items-center gap-3">
+          <JourneyEmblem className="w-20 shrink-0 sm:w-24" />
+          <span className="font-display text-sm font-bold tracking-wide text-foreground sm:text-base">
+            Forever Armory
+          </span>
+        </header>
 
-        <p className="animate-fade-up mt-5 text-[11px] font-semibold uppercase tracking-[0.32em] text-accent [--delay:120ms]">
-          The Forever Armory
-        </p>
-        <h1 className="animate-fade-up mt-2 text-[1.75rem] font-bold leading-tight text-gold sm:text-5xl [--delay:200ms]">
-          Welcome to Your Journey
-        </h1>
-        <p className="animate-fade-up mt-3 max-w-md text-sm text-foreground/85 sm:text-base [--delay:300ms]">
-          Every legend begins with a hero. Your adventure starts here.
-        </p>
-
-        <div className="animate-fade-up mt-5 flex min-h-[3.25rem] w-full max-w-md items-center gap-3 rounded-xl border border-border/50 bg-background/55 px-4 py-2.5 text-left backdrop-blur-md [--delay:400ms]">
-          <ScrollText className="size-4 shrink-0 text-primary" aria-hidden />
-          <p className="text-xs text-muted-foreground sm:text-sm">
-            <span className="font-semibold text-foreground">Tip: </span>
-            <span
-              className={cn("transition-opacity duration-500", tip ? "opacity-100" : "opacity-0")}
-            >
-              {tip ?? "\u00a0"}
-            </span>
-          </p>
-        </div>
-
-        <Button
-          variant="hero"
-          size="xl"
-          onClick={start}
-          disabled={leaving}
-          className="animate-fade-up group mt-7 px-10 [--delay:520ms]"
-        >
-          {leaving ? <Loader2 className="animate-spin" /> : null}
-          Start Journey
-          {!leaving && (
-            <ArrowRight className="transition-transform duration-300 group-hover:translate-x-1" />
+        <section
+          className={cn(
+            "relative mx-auto flex flex-col items-center gap-5 py-5 text-center transition-opacity",
+            leaving && "opacity-60",
           )}
-        </Button>
+        >
+          <div className="animate-fade-up">
+            <h1 className="text-3xl font-bold leading-tight text-gold sm:text-5xl">
+              Welcome to Your Journey
+            </h1>
+            <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-foreground/85 sm:text-base">
+              Every legend begins with a hero. Your adventure starts here.
+            </p>
+          </div>
 
-        <p className="animate-fade-up mt-5 text-xs text-muted-foreground [--delay:620ms]">
-          Already on a journey?{" "}
-          <Link
-            to="/auth"
-            search={{ mode: "login" }}
-            viewTransition
-            className="font-semibold text-primary hover:underline"
-          >
-            Log in
-          </Link>
-        </p>
+          <div className="animate-fade-up flex flex-wrap items-center gap-2.5 sm:gap-3 [--delay:75ms]">
+            <Button
+              variant="hero"
+              size="lg"
+              onClick={start}
+              disabled={leaving}
+              className="h-12 px-4 sm:h-13 sm:px-6"
+            >
+              {leaving ? <Loader2 className="animate-spin" /> : null}
+              Start Journey
+              {!leaving && <ArrowRight aria-hidden />}
+            </Button>
+            <Button asChild variant="outline" className="h-12 px-4 sm:h-13 sm:px-6">
+              <Link to="/auth" search={{ mode: "login" }} viewTransition>
+                <LogIn aria-hidden />
+                Log in
+              </Link>
+            </Button>
+          </div>
+        </section>
+
+        <aside className="panel animate-fade-up relative z-10 mx-auto flex w-full max-w-md items-start gap-3 px-4 py-3 [--delay:140ms] sm:px-5 sm:py-4">
+          <ScrollText className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
+          <p className="min-h-8 max-w-2xl text-xs leading-relaxed text-muted-foreground sm:min-h-5 sm:text-sm">
+            <span className="font-semibold text-foreground">Tip: </span>
+            {tip ?? "\u00a0"}
+          </p>
+        </aside>
       </div>
     </main>
   );

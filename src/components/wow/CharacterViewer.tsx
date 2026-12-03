@@ -1,4 +1,12 @@
-import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import {
+  Suspense,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { Canvas } from "@react-three/fiber";
 import {
   ContactShadows,
@@ -31,6 +39,18 @@ const PROPS = {
 
 // Tuning: figure size and where props sit in each hand (arm-local units, pre-scale).
 const FIGURE_HEIGHT = 2.1;
+const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
+
+function subscribeToMotion(callback: () => void) {
+  const media = window.matchMedia(REDUCED_MOTION);
+  media.addEventListener("change", callback);
+  return () => media.removeEventListener("change", callback);
+}
+
+function prefersReducedMotion() {
+  return window.matchMedia(REDUCED_MOTION).matches;
+}
+
 const HAND_OFFSET = new THREE.Vector3(0, -0.13, 0.02);
 const PROP_POSE: Record<
   "sword" | "shield" | "bow",
@@ -83,11 +103,13 @@ function Figure({
   model,
   right,
   left,
+  reducedMotion,
   onReady,
 }: {
   model: ModelKey;
   right: HandItem;
   left: HandItem;
+  reducedMotion: boolean;
   onReady: () => void;
 }) {
   const { cloned, animations } = useCloned(MODELS[model]);
@@ -118,12 +140,16 @@ function Figure({
       right && left ? "holding-both" : right ? "holding-right" : left ? "holding-left" : "idle";
     const name = names.includes(clip) ? clip : names.includes("idle") ? "idle" : names[0];
     const action = name ? actions[name] : undefined;
-    action?.reset().fadeIn(0.3).play();
+    action?.reset().play();
+    if (action) {
+      action.paused = reducedMotion;
+      if (!reducedMotion) action.fadeIn(0.3);
+    }
     onReady();
     return () => {
-      action?.fadeOut(0.2);
+      action?.stop();
     };
-  }, [actions, names, right, left, onReady]);
+  }, [actions, names, right, left, onReady, reducedMotion]);
 
   return (
     <group ref={group} scale={fit.s} position={fit.pos}>
@@ -148,6 +174,7 @@ export default function CharacterViewer({
   const [ready, setReady] = useState(false);
   const onReady = useMemo(() => () => setReady(true), []);
   const isHorde = faction === "HORDE";
+  const reducedMotion = useSyncExternalStore(subscribeToMotion, prefersReducedMotion, () => false);
 
   useEffect(() => setReady(false), [model]);
 
@@ -155,7 +182,8 @@ export default function CharacterViewer({
     <div className="absolute inset-0 z-10" data-scene-ready={ready ? "true" : undefined}>
       <Canvas
         shadows
-        dpr={[1, 2]}
+        dpr={[1, 1.5]}
+        frameloop={reducedMotion ? "demand" : "always"}
         camera={{ position: [0, 1.55, 5.0], fov: 32 }}
         gl={{ alpha: true, antialias: true }}
         style={{ background: "transparent" }}
@@ -206,6 +234,7 @@ export default function CharacterViewer({
 
         {/* Soft foot contact only — wallpaper is the ground */}
         <ContactShadows
+          resolution={256}
           position={[0, 0.005, 0]}
           opacity={0.62}
           scale={4.2}
@@ -215,7 +244,14 @@ export default function CharacterViewer({
         />
 
         <Suspense fallback={null}>
-          <Figure key={model} model={model} right={right} left={left} onReady={onReady} />
+          <Figure
+            key={model}
+            model={model}
+            right={right}
+            left={left}
+            onReady={onReady}
+            reducedMotion={reducedMotion}
+          />
         </Suspense>
 
         <OrbitControls
@@ -225,9 +261,9 @@ export default function CharacterViewer({
           maxDistance={7}
           minPolarAngle={Math.PI / 4}
           maxPolarAngle={Math.PI / 2.05}
-          autoRotate
+          autoRotate={!reducedMotion}
           autoRotateSpeed={0.8}
-          enableDamping
+          enableDamping={!reducedMotion}
         />
       </Canvas>
       {!ready && (
@@ -238,5 +274,3 @@ export default function CharacterViewer({
     </div>
   );
 }
-
-Object.values(PROPS).forEach((u) => useGLTF.preload(u));

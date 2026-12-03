@@ -69,40 +69,44 @@ export function SlotIcon({
       onClick={onSelect}
       style={{ animationDelay: `${delay}ms` }}
       className={cn(
-        // Fluid size so 8-slot columns fit inside the viewport height
-        "group animate-rise-in relative shrink-0 overflow-hidden rounded-md bg-[#0c0d12] ring-2 transition-all duration-200",
-        "h-[clamp(1.55rem,3.6dvh,2.55rem)] w-[clamp(1.55rem,3.6dvh,2.55rem)]",
-        "focus-visible:outline-none focus-visible:ring-offset-1 focus-visible:ring-offset-background",
-        item ? QUALITY_RING[quality] : "ring-border/50",
-        item && QUALITY_GLOW[quality],
-        selected && "scale-105 ring-primary shadow-[0_0_18px_-4px_var(--primary)]",
-        !item && "border border-dashed border-border/40 opacity-70",
+        "pressable group grid size-[clamp(1.75rem,4dvh,2.65rem)] shrink-0 place-items-center rounded-lg border border-transparent bg-background/55 p-0.5",
+        selected
+          ? "border-primary/65 bg-primary/10"
+          : "hover:border-border hover:bg-surface-raised",
       )}
     >
-      {item?.iconUrl && !iconFailed ? (
-        <img
-          src={item.iconUrl}
-          alt=""
-          loading="lazy"
-          onError={() => setIconFailed(true)}
-          className="size-full object-cover"
-        />
-      ) : (
-        <span className="flex size-full items-center justify-center bg-background/40">
-          <Shield
-            className={cn(
-              "size-4 sm:size-5",
-              item ? QUALITY_TEXT[quality] : "text-muted-foreground/35",
-            )}
-            aria-hidden
+      <span
+        className={cn(
+          "relative block size-full overflow-hidden rounded-md bg-background ring-1",
+          item ? QUALITY_RING[quality] : "ring-border/55",
+          item && QUALITY_GLOW[quality],
+        )}
+      >
+        {item?.iconUrl && !iconFailed ? (
+          <img
+            src={item.iconUrl}
+            alt=""
+            loading="lazy"
+            onError={() => setIconFailed(true)}
+            className="size-full object-cover"
           />
-        </span>
-      )}
-      {item?.itemLevel != null && (
-        <span className="pointer-events-none absolute bottom-0 right-0 rounded-tl bg-black/75 px-0.5 text-[8px] font-semibold leading-tight text-foreground/90 sm:text-[9px]">
-          {item.itemLevel}
-        </span>
-      )}
+        ) : (
+          <span className="flex size-full items-center justify-center bg-background/40">
+            <Shield
+              className={cn(
+                "size-4 sm:size-5",
+                item ? QUALITY_TEXT[quality] : "text-muted-foreground/35",
+              )}
+              aria-hidden
+            />
+          </span>
+        )}
+        {item?.itemLevel != null && (
+          <span className="pointer-events-none absolute bottom-0 right-0 rounded-tl bg-black/75 px-0.5 text-[8px] font-semibold leading-tight text-foreground/90 sm:text-[9px]">
+            {item.itemLevel}
+          </span>
+        )}
+      </span>
     </button>
   );
 }
@@ -163,7 +167,7 @@ export function ItemCard({
       style={{ animationDelay: `${delay}ms` }}
       title={[item.name, ...item.stats].join("\n")}
       className={cn(
-        "group animate-rise-in flex items-center border border-border/60 bg-card/90 shadow-soft transition-all duration-300 hover:border-primary/40",
+        "panel group flex items-center",
         compact
           ? "gap-2 rounded-xl p-1.5"
           : "gap-3 rounded-2xl p-2.5 hover:-translate-y-0.5 hover:shadow-float",

@@ -16,7 +16,7 @@ const buttonVariants = cva(
         secondary: "bg-secondary text-secondary-foreground shadow-sm hover:bg-secondary/80",
         ghost: "hover:bg-accent hover:text-accent-foreground",
         link: "text-primary underline-offset-4 hover:underline",
-        hero: "bg-gold text-primary-foreground font-semibold rounded-xl shadow-glow hover:brightness-110 hover:-translate-y-px active:translate-y-0 transition-all",
+        hero: "bg-gold text-primary-foreground font-bold rounded-xl border border-primary-glow/70 shadow-glow",
         chip: "rounded-full border border-border/70 bg-surface/70 text-muted-foreground shadow-soft hover:border-primary/60 hover:text-foreground",
       },
       size: {
@@ -43,7 +43,12 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   ({ className, variant, size, asChild = false, ...props }, ref) => {
     const Comp = asChild ? Slot : "button";
     return (
-      <Comp className={cn(buttonVariants({ variant, size, className }))} ref={ref} {...props} />
+      <Comp
+        className={cn(buttonVariants({ variant, size, className: cn("pressable", className) }))}
+        data-variant={variant}
+        ref={ref}
+        {...props}
+      />
     );
   },
 );

@@ -34,10 +34,13 @@ export function PlayerBadge({ profile, className }: { profile: Profile; classNam
         type="button"
         onClick={copy}
         aria-label={copied ? "Player ID copied" : "Copy Player ID"}
-        className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-border/60 bg-background/60 text-muted-foreground transition-colors hover:border-primary/60 hover:text-primary"
+        className="pressable flex size-11 shrink-0 items-center justify-center rounded-lg border border-border/60 bg-background/60 text-muted-foreground hover:border-primary/60 hover:text-primary"
       >
         {copied ? <Check className="size-3.5 text-primary" /> : <Copy className="size-3.5" />}
       </button>
+      <span role="status" className="sr-only">
+        {copied ? "Player ID copied" : ""}
+      </span>
     </div>
   );
 }

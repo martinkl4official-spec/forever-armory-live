@@ -4,10 +4,10 @@ import { useServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { ScrollText, Search as SearchIcon, UserX } from "lucide-react";
 
-import logo from "@/assets/Gold W Emblem with Teal Circle.png";
-import heroImage from "@/assets/hero-landscape.webp";
+import { JourneyBackdrop } from "@/components/journey/JourneyBackdrop";
+import { JourneyEmblem } from "@/components/journey/JourneyEmblem";
 import { Button } from "@/components/ui/button";
-import { CharacterArmory } from "@/components/wow/CharacterArmory";
+import { ArmoryLoading, CharacterArmory } from "@/components/wow/CharacterArmory";
 import { SearchBar } from "@/components/wow/SearchBar";
 import { getArmoryStatus, lookupCharacter } from "@/lib/characters.functions";
 import { SAMPLE_CHARACTERS } from "@/lib/sample-characters";
@@ -71,72 +71,70 @@ function Index() {
 
   return (
     <main className="flex h-dvh max-h-dvh w-full flex-col overflow-hidden bg-background">
-      {/* Compact app chrome — logo + search always visible */}
-      <header className="relative z-30 flex shrink-0 items-center gap-2 border-b border-border/50 bg-card/80 px-2 py-1.5 backdrop-blur-md sm:gap-3 sm:px-3 sm:py-2">
-        <Link
-          to="/app"
-          viewTransition
-          aria-label="Go to Home"
-          className="flex shrink-0 items-center gap-2 rounded-lg outline-none transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:ring-ring/60"
-        >
-          <img
-            src={logo}
-            alt=""
-            className="logo-shadow h-9 w-auto object-contain sm:h-11"
-            width={128}
-            height={128}
-            draggable={false}
-          />
-          <div className="hidden min-w-0 sm:block">
-            <p className="truncate font-display text-sm font-semibold leading-tight text-gold">
+      <header className="armory-chrome relative shrink-0 pt-(--safe-top)">
+        <div className="mx-auto flex max-w-[var(--content-width)] items-center gap-2 py-2 sm:gap-6 sm:py-3">
+          <Link
+            to="/app"
+            viewTransition
+            aria-label="Go to Home"
+            className="flex shrink-0 items-center gap-2 rounded-lg outline-none transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:ring-ring/60"
+          >
+            <JourneyEmblem className="w-10 sm:w-12" />
+            <span className="hidden font-display text-base font-bold tracking-wide text-foreground sm:inline">
               Forever Armory
-            </p>
-            <p className="truncate text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
-              Character overview
-            </p>
-          </div>
-        </Link>
+            </span>
+          </Link>
 
-        <div className="min-w-0 flex-1">
-          <SearchBar
-            initialFirst={first}
-            initialLast={last}
-            loading={result.isFetching}
-            onSearch={search}
-            compact
-          />
+          <div className="ml-auto min-w-0 max-w-lg flex-1">
+            <SearchBar
+              initialFirst={first}
+              initialLast={last}
+              loading={result.isFetching}
+              onSearch={search}
+              compact
+            />
+          </div>
         </div>
       </header>
 
       <ClientOnly fallback={null}>
         {!connected ? (
-          <div className="flex shrink-0 flex-wrap items-center gap-1.5 border-b border-border/40 bg-background/60 px-2 py-1 sm:px-3">
-            <span className="text-[10px] text-muted-foreground sm:text-xs">Samples:</span>
-            {SAMPLE_CHARACTERS.map((c) => (
-              <Button
-                key={`${c.name}-${c.surname}`}
-                variant="chip"
-                size="sm"
-                className="h-6 px-2 text-[10px] sm:h-7 sm:text-xs"
-                onClick={() => search(c.name, c.surname!)}
-              >
-                {characterFullName(c)}
-              </Button>
-            ))}
+          <div className="armory-chrome relative shrink-0">
+            <div className="mx-auto flex max-w-[var(--content-width)] flex-col gap-1 py-1.5 sm:flex-row sm:items-center sm:gap-3">
+              <span className="text-xs text-muted-foreground">Samples</span>
+              <div className="grid grid-cols-3 gap-1 sm:flex sm:flex-wrap sm:gap-1.5">
+                {SAMPLE_CHARACTERS.map((c) => (
+                  <Button
+                    key={`${c.name}-${c.surname}`}
+                    variant="chip"
+                    size="sm"
+                    className="h-11 px-1 text-center text-[11px] leading-tight whitespace-normal sm:px-2.5 sm:text-xs"
+                    onClick={() => search(c.name, c.surname!)}
+                  >
+                    {characterFullName(c)}
+                  </Button>
+                ))}
+              </div>
+            </div>
           </div>
         ) : null}
       </ClientOnly>
 
-      {/* Main stage fills remaining viewport — no page scroll */}
       <div
         id="armory"
-        className="relative min-h-0 flex-1 overflow-hidden px-1.5 py-1.5 sm:px-3 sm:py-2"
+        className="armory-scroll relative min-h-0 flex-1 overflow-x-hidden overflow-y-auto pt-2 sm:pt-4"
       >
-        {!hasName && <EmptyState />}
-        {hasName && result.isPending && <LoadingState />}
-        {hasName && result.data?.status === "ok" && (
-          <CharacterArmory character={result.data.character} source={result.data.source} />
-        )}
+        <div className="mx-auto h-full max-w-[var(--content-width)]">
+          {!hasName && <EmptyState />}
+          {hasName && result.isPending && <ArmoryLoading />}
+          {hasName && result.data?.status === "ok" && (
+            <CharacterArmory
+              key={searchedLabel}
+              character={result.data.character}
+              source={result.data.source}
+            />
+          )}
+        </div>
         {hasName && result.data?.status === "not_found" && (
           <Message icon={UserX} title={`No hero named “${searchedLabel}”`}>
             {result.data.source === "sample"
@@ -164,28 +162,6 @@ function EmptyState() {
   );
 }
 
-function LoadingState() {
-  return (
-    <div className="flex h-full min-h-0 flex-col gap-1.5" aria-busy="true">
-      <div className="h-12 shrink-0 animate-pulse rounded-xl bg-surface sm:h-14" />
-      <div className="grid min-h-0 flex-1 grid-cols-[auto_1fr_auto] gap-1.5">
-        <div className="flex w-9 flex-col justify-between gap-1 sm:w-11">
-          {Array.from({ length: 8 }).map((_, i) => (
-            <div key={i} className="aspect-square animate-pulse rounded-md bg-surface" />
-          ))}
-        </div>
-        <div className="min-h-0 animate-pulse rounded-xl bg-surface" />
-        <div className="flex w-9 flex-col justify-between gap-1 sm:w-11">
-          {Array.from({ length: 8 }).map((_, i) => (
-            <div key={i} className="aspect-square animate-pulse rounded-md bg-surface" />
-          ))}
-        </div>
-      </div>
-      <div className="mx-auto h-9 w-36 shrink-0 animate-pulse rounded-md bg-surface" />
-    </div>
-  );
-}
-
 function Message({
   icon: Icon,
   title,
@@ -198,26 +174,18 @@ function Message({
   withHero?: boolean;
 }) {
   return (
-    <div className="relative flex h-full items-center justify-center overflow-hidden rounded-xl p-3">
-      {withHero && (
-        <div className="absolute inset-0" aria-hidden>
-          <img
-            src={heroImage}
-            alt=""
-            draggable={false}
-            className="absolute inset-0 size-full object-cover object-right"
-          />
-          <div className="absolute inset-0 bg-hero-fade" />
-          <div className="absolute inset-0 bg-bottom-fade" />
-          <div className="absolute inset-0 bg-background/40" />
-        </div>
-      )}
-      <div className="panel relative z-10 flex max-w-md flex-col items-center px-5 py-6 text-center shadow-float">
-        <div className="mb-3 flex size-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
+    <div className="panel relative flex min-h-full items-center overflow-hidden px-5 py-9 sm:px-12 lg:px-16">
+      {withHero && <JourneyBackdrop contained />}
+      <div className="animate-fade-up relative z-10 w-full max-w-xl">
+        <div className="mb-4 flex size-11 items-center justify-center rounded-xl border border-primary/30 bg-background/75 text-primary sm:mb-5">
           <Icon className="size-5" aria-hidden />
         </div>
-        <h2 className="text-base font-semibold text-foreground sm:text-lg">{title}</h2>
-        <p className="mt-1.5 text-xs text-muted-foreground sm:text-sm">{children}</p>
+        <h1 className="max-w-[14ch] text-3xl font-bold leading-tight break-words text-gold sm:text-5xl">
+          {title}
+        </h1>
+        <p className="mt-3 max-w-[32ch] text-sm leading-relaxed text-foreground/85 sm:text-base">
+          {children}
+        </p>
       </div>
     </div>
   );

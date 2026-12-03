@@ -1,4 +1,4 @@
-import logo from "@/assets/Gold W Emblem with Teal Circle.png";
+import logo from "@/assets/journey-emblem.webp";
 import { cn } from "@/lib/utils";
 
 export function JourneyEmblem({ className }: { className?: string }) {
@@ -6,8 +6,8 @@ export function JourneyEmblem({ className }: { className?: string }) {
     <img
       src={logo}
       alt="WoW Forever"
-      width={256}
-      height={256}
+      width={288}
+      height={288}
       draggable={false}
       className={cn("logo-shadow h-auto object-contain", className)}
     />

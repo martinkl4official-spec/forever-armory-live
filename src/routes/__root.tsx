@@ -14,9 +14,9 @@ import appCss from "../styles.css?url";
 
 function NotFoundComponent() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <div className="max-w-md text-center">
-        <h1 className="text-7xl font-bold text-foreground">404</h1>
+    <div className="armory-scroll grid h-dvh place-items-center overflow-auto bg-background pt-(--safe-top)">
+      <div className="panel edge-lit max-w-md p-6 text-center sm:p-9">
+        <h1 className="text-5xl font-bold text-gold">404</h1>
         <h2 className="mt-4 text-xl font-semibold text-foreground">Page not found</h2>
         <p className="mt-2 text-sm text-muted-foreground">
           The page you're looking for doesn't exist or has been moved.
@@ -24,7 +24,7 @@ function NotFoundComponent() {
         <div className="mt-6">
           <Link
             to="/"
-            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+            className="pressable bg-gold inline-flex min-h-11 items-center justify-center rounded-lg px-4 text-sm font-bold text-primary-foreground shadow-glow"
           >
             Go home
           </Link>
@@ -39,11 +39,9 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
   const router = useRouter();
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <div className="max-w-md text-center">
-        <h1 className="text-xl font-semibold tracking-tight text-foreground">
-          This page didn't load
-        </h1>
+    <div className="armory-scroll grid h-dvh place-items-center overflow-auto bg-background pt-(--safe-top)">
+      <div className="panel edge-lit max-w-md p-6 text-center sm:p-9">
+        <h1 className="text-xl font-semibold text-gold">This page didn't load</h1>
         <p className="mt-2 text-sm text-muted-foreground">
           Something went wrong on our end. You can try refreshing or head back home.
         </p>
@@ -53,13 +51,13 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
               router.invalidate();
               reset();
             }}
-            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+            className="pressable bg-gold inline-flex min-h-11 items-center justify-center rounded-lg px-4 text-sm font-bold text-primary-foreground"
           >
             Try again
           </button>
           <a
             href="/"
-            className="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent"
+            className="pressable inline-flex min-h-11 items-center justify-center rounded-lg border border-input bg-background px-4 text-sm font-semibold text-foreground hover:border-primary"
           >
             Go home
           </a>
@@ -76,7 +74,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     // twitter:image here: every page without its own would inherit the root's preview image.
     meta: [
       { charSet: "utf-8" },
-      { name: "viewport", content: "width=device-width, initial-scale=1" },
+      { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
+      { name: "theme-color", content: "#0b1216" },
       { title: "WoW Forever Armory" },
       { name: "description", content: "Look up World of Warcraft Forever characters in 3D." },
       { property: "og:title", content: "WoW Forever Armory" },

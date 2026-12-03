@@ -30,13 +30,16 @@ export function HeroSelectionCard({
       aria-pressed={selected}
       aria-label={`Select ${label}`}
       className={cn(
-        "group relative w-full max-w-sm overflow-hidden rounded-2xl border text-left transition-all duration-300",
+        "pressable group relative w-full max-w-sm overflow-hidden rounded-2xl border text-left",
         selected
-          ? "scale-[1.02] border-primary shadow-glow ring-2 ring-primary/70"
+          ? "border-primary shadow-glow ring-1 ring-primary/65"
           : "border-border/60 shadow-soft hover:border-primary/50 hover:shadow-glow",
       )}
     >
-      <div className="relative aspect-[4/5] w-full overflow-hidden bg-background sm:aspect-[3/4]">
+      <div
+        className="portrait-stage relative aspect-[5/4] w-full overflow-hidden sm:aspect-[4/3]"
+        data-class={character.className.toLowerCase()}
+      >
         {character.renderUrl ? (
           <CharacterPortrait character={character} />
         ) : (
@@ -50,11 +53,11 @@ export function HeroSelectionCard({
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-background via-background/80 to-transparent" />
       </div>
 
-      <div className="relative space-y-1.5 bg-card/90 px-4 py-3 backdrop-blur-sm">
+      <div className="edge-lit relative space-y-1.5 border-t px-4 py-3">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
-            <p className="truncate font-display text-lg font-semibold text-gold">{label}</p>
-            <p className="truncate text-xs text-muted-foreground">
+            <p className="break-words font-display text-lg font-semibold text-gold">{label}</p>
+            <p className="text-xs text-muted-foreground">
               Level {character.level} {character.race} {character.className}
               {character.spec ? ` · ${character.spec}` : ""}
             </p>

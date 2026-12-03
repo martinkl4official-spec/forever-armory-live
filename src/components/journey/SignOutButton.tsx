@@ -18,7 +18,6 @@ export function SignOutButton() {
       await run();
       await router.invalidate();
       await navigate({ to: "/welcome", viewTransition: true });
-
     } finally {
       setPending(false);
     }
@@ -31,6 +30,7 @@ export function SignOutButton() {
       onClick={handleClick}
       disabled={pending}
       aria-label="Sign out"
+      className="h-11 min-w-11"
     >
       {pending ? <Loader2 className="animate-spin" /> : <LogOut />}
       <span className="hidden sm:inline">Sign out</span>
