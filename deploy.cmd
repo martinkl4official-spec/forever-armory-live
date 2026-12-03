@@ -24,11 +24,29 @@ if /I "%~1"=="status" goto cli_status
 if /I "%~1"=="check" goto cli_check
 if /I "%~1"=="secrets" goto cli_secrets
 if /I "%~1"=="help" goto cli_help
+if /I "%~1"=="--cli" goto menu
+if /I "%~1"=="cli" goto menu
+
+rem Default: real-button WinForms console (Project Azeroth)
+if "%~1"=="" (
+  powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0ship-console.ps1"
+  exit /b %ERRORLEVEL%
+)
+if /I "%~1"=="--gui" (
+  powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0ship-console.ps1"
+  exit /b %ERRORLEVEL%
+)
+if /I "%~1"=="gui" (
+  powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0ship-console.ps1"
+  exit /b %ERRORLEVEL%
+)
 
 :menu
 call :banner
 call :load_context
 call :print_context
+echo.
+echo   Tip: run deploy.cmd with no args for the button UI.
 echo.
 echo   [1] Project and Release Status
 echo   [2] Commit Changes
@@ -657,11 +675,13 @@ exit /b 1
 
 :cli_help
 echo Forever Ship Console 2.0
-echo   deploy.cmd              Interactive menu
+echo   deploy.cmd              Button UI (WinForms)
+echo   deploy.cmd --gui        Button UI
+echo   deploy.cmd --cli        Classic text menu
 echo   deploy.cmd status       Repo / remote / vercel status
 echo   deploy.cmd check        Status + secret scan (no push/deploy/commit)
 echo   deploy.cmd secrets      Secret scan only
-echo   deploy.cmd --dry-run    Interactive menu; blocks push/deploy
+echo   deploy.cmd --dry-run    Text menu; blocks push/deploy
 exit /b 0
 
 :cli_status
