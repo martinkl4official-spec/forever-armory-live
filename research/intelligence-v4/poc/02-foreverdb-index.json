@@ -1,0 +1,7 @@
+{
+    "status":  "SUCCESS",
+    "experiment":  "foreverdb-api-index",
+    "http":  200,
+    "bytes":  21617,
+    "note":  "List of endpoints; BiS/items need API key"
+}

@@ -1,0 +1,36 @@
+{
+    "conclusion":  "Use official power.js + /forever/item=ID links; undocumented tip endpoints vary and are not a stable bulk API",
+    "experiment":  "wowhead-tooltip-endpoints",
+    "results":  [
+                    {
+                        "preview":  "{\"name\":\"Worn Shortsword\",\"quality\":1,\"icon\":\"inv_sword_04\",\"tooltip\":\"\u003ctable\u003e\u003ctr\u003e\u003ctd\u003e\u003c!--nstart--\u003e\u003cb class=\\\"q1\\\"\u003eWorn Shortsword\u003c/b\u003e\u003c!--nend--\u003e\u003c!--ndstart--\u003e\u003c!--ndend--\u003e\u003cspan cla",
+                        "status":  "SUCCESS",
+                        "url":  "https://nether.wowhead.com/tooltip/item/25?dataEnv=26",
+                        "http":  200
+                    },
+                    {
+                        "status":  "FAILED",
+                        "url":  "https://www.wowhead.com/tooltip/item/25?dataEnv=26",
+                        "error":  "The remote server returned an error: (404) Not Found.",
+                        "http":  404
+                    },
+                    {
+                        "status":  "FAILED",
+                        "url":  "https://www.wowhead.com/tooltip/item/25\u0026domain=forever",
+                        "error":  "The remote server returned an error: (404) Not Found.",
+                        "http":  404
+                    },
+                    {
+                        "preview":  "{\"name\":\"Worn Shortsword\",\"quality\":1,\"icon\":\"inv_sword_04\",\"tooltip\":\"\u003ctable\u003e\u003ctr\u003e\u003ctd\u003e\u003c!--nstart--\u003e\u003cb class=\\\"q1\\\"\u003eWorn Shortsword\u003c/b\u003e\u003c!--nend--\u003e\u003c!--ndstart--\u003e\u003c!--ndend--\u003e\u003cspan cla",
+                        "status":  "SUCCESS",
+                        "url":  "https://nether.wowhead.com/tooltip/item/25\u0026domain=forever",
+                        "http":  200
+                    },
+                    {
+                        "status":  "FAILED",
+                        "url":  "https://www.wowhead.com/forever/item=25",
+                        "error":  "The remote server returned an error: (403) Forbidden.",
+                        "http":  403
+                    }
+                ]
+}

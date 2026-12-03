@@ -1,0 +1,5 @@
+{
+    "status":  "CREDENTIALS_PRESENT_NOT_CALLED",
+    "experiment":  "blizzard-env-check",
+    "note":  "PoC will use documented namespace pattern only if we can obtain token without logging secrets"
+}

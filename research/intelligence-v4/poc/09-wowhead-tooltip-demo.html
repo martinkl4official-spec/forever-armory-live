@@ -1,0 +1,26 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Forever Armory — Wowhead Tooltip PoC (isolated)</title>
+  <script>const whTooltips = { colorLinks: true, iconizeLinks: true, renameLinks: true };</script>
+  <script src="https://wow.zamimg.com/widgets/power.js"></script>
+</head>
+<body style="background:#0c1016;color:#ece4d2;font:16px Segoe UI;padding:2rem">
+  <h1>Isolated Wowhead Forever tooltip PoC</h1>
+  <p>Not part of production. Open locally to verify hover tooltips.</p>
+  <p>
+    <a href="https://www.wowhead.com/forever/item=25" data-wowhead="item=25&domain=forever">Worn Cloak (id 25)</a>
+  </p>
+  <p>
+    <a href="https://www.wowhead.com/forever/spell=133" data-wowhead="spell=133&domain=forever">Fireball</a>
+  </p>
+  <script>
+    window.addEventListener('load', () => {
+      if (window.$WowheadPower && window.$WowheadPower.refreshLinks) {
+        window.$WowheadPower.refreshLinks();
+      }
+    });
+  </script>
+</body>
+</html>

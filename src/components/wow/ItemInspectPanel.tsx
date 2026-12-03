@@ -1,3 +1,4 @@
+import { WowheadItemLink } from "@/components/intelligence/WowheadItemLink";
 import { qualityLabel } from "@/lib/equipment";
 import { cn } from "@/lib/utils";
 import type { EquippedItem, ItemStatLine, Quality } from "@/lib/wow-types";
@@ -260,6 +261,10 @@ export function ItemInspectPanel({ item }: { item: EquippedItem }) {
           &ldquo;{item.description}&rdquo;
         </p>
       )}
+
+      <p className="mt-3 border-t border-border/40 pt-2 text-xs">
+        <WowheadItemLink itemId={item.id} name="Wowhead Forever" className="text-muted-foreground" />
+      </p>
     </div>
   );
 }

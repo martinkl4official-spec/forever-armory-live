@@ -1,0 +1,24 @@
+{
+    "experiment":  "talentsforever-mage-export",
+    "status":  "SUCCESS",
+    "http":  200,
+    "bytes":  207149,
+    "topKeys":  [
+                    "_readme",
+                    "generated",
+                    "class",
+                    "talents",
+                    "spellbook",
+                    "spell_desc",
+                    "races",
+                    "racials",
+                    "class_racials",
+                    "class_abilities",
+                    "legacy"
+                ],
+    "licenseHint":  "CC BY 4.0 per talentsforever.com/about",
+    "sample":  {
+                   "class":  "Mage"
+               },
+    "preview":  "{\n \"_readme\": \"talentsforever.com data export for the Mage. Fan-made WoW Forever talent calculator; talents, racials, Legacy perks and the class spellbooks come from the WoW Forever client\u0027s own data files (the site began as frame-by-frame reads of the BlizzCon 2026 demo), so numbers can lag live tuning. A class can carry the server\u0027s hotfixes over the build it was read from, where the client\u0027s files do not have them: that class\u0027s talents.source line says so and names the days, and a spell rank "
+}

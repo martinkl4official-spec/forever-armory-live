@@ -15,6 +15,7 @@ import { Route as LookupRouteImport } from './routes/lookup'
 import { Route as WelcomeRouteImport } from './routes/welcome'
 import { Route as AppIndexRouteImport } from './routes/app/index'
 import { Route as AppHeroesRouteImport } from './routes/app/heroes'
+import { Route as AppIntelligenceRouteImport } from './routes/app/intelligence'
 import { Route as AppSocialRouteImport } from './routes/app/social'
 import { Route as OnboardingHeroRouteImport } from './routes/onboarding/hero'
 
@@ -48,6 +49,11 @@ const AppHeroesRoute = AppHeroesRouteImport.update({
   path: '/app/heroes',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AppIntelligenceRoute = AppIntelligenceRouteImport.update({
+  id: '/app/intelligence',
+  path: '/app/intelligence',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AppSocialRoute = AppSocialRouteImport.update({
   id: '/app/social',
   path: '/app/social',
@@ -65,6 +71,7 @@ export interface FileRoutesByFullPath {
   '/lookup': typeof LookupRoute
   '/welcome': typeof WelcomeRoute
   '/app/heroes': typeof AppHeroesRoute
+  '/app/intelligence': typeof AppIntelligenceRoute
   '/app/social': typeof AppSocialRoute
   '/onboarding/hero': typeof OnboardingHeroRoute
   '/app/': typeof AppIndexRoute
@@ -75,6 +82,7 @@ export interface FileRoutesByTo {
   '/lookup': typeof LookupRoute
   '/welcome': typeof WelcomeRoute
   '/app/heroes': typeof AppHeroesRoute
+  '/app/intelligence': typeof AppIntelligenceRoute
   '/app/social': typeof AppSocialRoute
   '/onboarding/hero': typeof OnboardingHeroRoute
   '/app': typeof AppIndexRoute
@@ -86,6 +94,7 @@ export interface FileRoutesById {
   '/lookup': typeof LookupRoute
   '/welcome': typeof WelcomeRoute
   '/app/heroes': typeof AppHeroesRoute
+  '/app/intelligence': typeof AppIntelligenceRoute
   '/app/social': typeof AppSocialRoute
   '/onboarding/hero': typeof OnboardingHeroRoute
   '/app/': typeof AppIndexRoute
@@ -98,6 +107,7 @@ export interface FileRouteTypes {
     | '/lookup'
     | '/welcome'
     | '/app/heroes'
+    | '/app/intelligence'
     | '/app/social'
     | '/onboarding/hero'
     | '/app/'
@@ -108,6 +118,7 @@ export interface FileRouteTypes {
     | '/lookup'
     | '/welcome'
     | '/app/heroes'
+    | '/app/intelligence'
     | '/app/social'
     | '/onboarding/hero'
     | '/app'
@@ -118,6 +129,7 @@ export interface FileRouteTypes {
     | '/lookup'
     | '/welcome'
     | '/app/heroes'
+    | '/app/intelligence'
     | '/app/social'
     | '/onboarding/hero'
     | '/app/'
@@ -129,6 +141,7 @@ export interface RootRouteChildren {
   LookupRoute: typeof LookupRoute
   WelcomeRoute: typeof WelcomeRoute
   AppHeroesRoute: typeof AppHeroesRoute
+  AppIntelligenceRoute: typeof AppIntelligenceRoute
   AppSocialRoute: typeof AppSocialRoute
   OnboardingHeroRoute: typeof OnboardingHeroRoute
   AppIndexRoute: typeof AppIndexRoute
@@ -178,6 +191,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppHeroesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/app/intelligence': {
+      id: '/app/intelligence'
+      path: '/app/intelligence'
+      fullPath: '/app/intelligence'
+      preLoaderRoute: typeof AppIntelligenceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/app/social': {
       id: '/app/social'
       path: '/app/social'
@@ -201,6 +221,7 @@ const rootRouteChildren: RootRouteChildren = {
   LookupRoute: LookupRoute,
   WelcomeRoute: WelcomeRoute,
   AppHeroesRoute: AppHeroesRoute,
+  AppIntelligenceRoute: AppIntelligenceRoute,
   AppSocialRoute: AppSocialRoute,
   OnboardingHeroRoute: OnboardingHeroRoute,
   AppIndexRoute: AppIndexRoute,

@@ -1,0 +1,7 @@
+{
+    "status":  "EXPECTED_AUTH_REQUIRED",
+    "error":  "The remote server returned an error: (401) Unauthorized.",
+    "experiment":  "foreverdb-item-no-key",
+    "http":  401,
+    "note":  "Register free API key at foreverdb.net/developers"
+}

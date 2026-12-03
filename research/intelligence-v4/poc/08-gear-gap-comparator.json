@@ -1,0 +1,28 @@
+{
+    "status":  "SUCCESS",
+    "experiment":  "gear-gap-comparator-offline",
+    "note":  "Demonstrates comparison algorithm only. Target IDs are illustrative placeholders except MAIN_HAND match test; live BiS requires ForeverDB key or curated dataset.",
+    "gaps":  [
+                 {
+                     "slot":  "HEAD",
+                     "wornId":  10001,
+                     "targetId":  22418,
+                     "match":  false,
+                     "action":  "upgrade"
+                 },
+                 {
+                     "slot":  "CHEST",
+                     "wornId":  10002,
+                     "targetId":  22476,
+                     "match":  false,
+                     "action":  "upgrade"
+                 },
+                 {
+                     "slot":  "MAIN_HAND",
+                     "wornId":  19019,
+                     "targetId":  19019,
+                     "match":  true,
+                     "action":  "keep"
+                 }
+             ]
+}

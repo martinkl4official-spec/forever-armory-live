@@ -1,0 +1,47 @@
+[
+    {
+        "status":  "ok",
+        "bytes":  160327,
+        "class":  "warrior"
+    },
+    {
+        "status":  "ok",
+        "bytes":  194991,
+        "class":  "paladin"
+    },
+    {
+        "status":  "ok",
+        "bytes":  252321,
+        "class":  "hunter"
+    },
+    {
+        "status":  "ok",
+        "bytes":  175615,
+        "class":  "rogue"
+    },
+    {
+        "status":  "ok",
+        "bytes":  234491,
+        "class":  "priest"
+    },
+    {
+        "status":  "ok",
+        "bytes":  212678,
+        "class":  "shaman"
+    },
+    {
+        "status":  "ok",
+        "bytes":  207149,
+        "class":  "mage"
+    },
+    {
+        "status":  "ok",
+        "bytes":  243129,
+        "class":  "warlock"
+    },
+    {
+        "status":  "ok",
+        "bytes":  224952,
+        "class":  "druid"
+    }
+]

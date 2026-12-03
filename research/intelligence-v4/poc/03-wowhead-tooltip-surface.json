@@ -1,0 +1,30 @@
+{
+    "status":  "MIXED",
+    "experiment":  "wowhead-forever-tooltip-surface",
+    "note":  "Official power.js + domain=forever links are the permitted integration path; bulk DB dump not documented",
+    "results":  [
+                    {
+                        "contentType":  "text/html; charset=UTF-8",
+                        "status":  "SUCCESS",
+                        "url":  "https://www.wowhead.com/forever/item=19019",
+                        "http":  200
+                    },
+                    {
+                        "status":  "FAILED",
+                        "url":  "https://www.wowhead.com/forever/tooltip/item/19019",
+                        "error":  "The remote server returned an error: (404) Not Found.",
+                        "http":  404
+                    },
+                    {
+                        "contentType":  "text/javascript",
+                        "status":  "SUCCESS",
+                        "url":  "https://wow.zamimg.com/widgets/power.js",
+                        "http":  200
+                    },
+                    {
+                        "status":  "FAILED",
+                        "url":  "https://www.wowhead.com/forever/tooltip/item/25",
+                        "error":  "The remote server returned an error: (404) Not Found."
+                    }
+                ]
+}
