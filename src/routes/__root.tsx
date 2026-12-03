@@ -10,6 +10,7 @@ import {
 } from "@tanstack/react-router";
 import { type ReactNode } from "react";
 
+import { PwaShell } from "@/components/pwa/PwaShell";
 import appCss from "../styles.css?url";
 
 function NotFoundComponent() {
@@ -74,24 +75,40 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     // twitter:image here: every page without its own would inherit the root's preview image.
     meta: [
       { charSet: "utf-8" },
-      { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
+      {
+        name: "viewport",
+        content: "width=device-width, initial-scale=1, viewport-fit=cover",
+      },
       { name: "theme-color", content: "#0b1216" },
-      { title: "WoW Forever Armory" },
-      { name: "description", content: "Look up World of Warcraft Forever characters in 3D." },
-      { property: "og:title", content: "WoW Forever Armory" },
+      { name: "color-scheme", content: "dark" },
+      { name: "application-name", content: "Forever Armory" },
+      { name: "apple-mobile-web-app-capable", content: "yes" },
+      { name: "mobile-web-app-capable", content: "yes" },
+      { name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" },
+      { name: "apple-mobile-web-app-title", content: "Forever Armory" },
+      { name: "format-detection", content: "telephone=no" },
+      { title: "Forever Armory" },
+      {
+        name: "description",
+        content: "World of Warcraft Forever companion — heroes, equipment, and friends.",
+      },
+      { property: "og:title", content: "Forever Armory" },
       {
         property: "og:description",
-        content: "Look up World of Warcraft Forever characters in 3D.",
+        content: "World of Warcraft Forever companion — heroes, equipment, and friends.",
       },
       { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:card", content: "summary" },
     ],
     links: [
       {
         rel: "stylesheet",
         href: appCss,
       },
+      { rel: "manifest", href: "/manifest.webmanifest" },
       { rel: "icon", type: "image/png", href: "/favicon.png" },
+      { rel: "icon", type: "image/png", sizes: "32x32", href: "/icons/favicon-32.png" },
+      { rel: "apple-touch-icon", href: "/icons/apple-touch-icon.png" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
@@ -112,7 +129,7 @@ function RootShell({ children }: { children: ReactNode }) {
       <head>
         <HeadContent />
       </head>
-      <body>
+      <body className="fa-app-body">
         {children}
         <Scripts />
       </body>
@@ -125,8 +142,10 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <Outlet />
+      <PwaShell>
+        {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+        <Outlet />
+      </PwaShell>
     </QueryClientProvider>
   );
 }

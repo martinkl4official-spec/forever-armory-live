@@ -17,6 +17,7 @@ import {
 import { AppTabs } from "@/components/journey/AppTabs";
 import { JourneyBackdrop } from "@/components/journey/JourneyBackdrop";
 import { JourneyTopBar } from "@/components/journey/JourneyTopBar";
+import { IosInstallHint } from "@/components/pwa/IosInstallHint";
 import { Button } from "@/components/ui/button";
 import { listMyHeroes } from "@/lib/heroes.functions";
 import { guardJourney } from "@/lib/journey-guard";
@@ -143,6 +144,8 @@ function HomeHub() {
               <QuickAction to="/app/social" icon={UserPlus} label="Social" />
               <QuickAction to="/lookup" icon={Search} label="Lookup" />
             </section>
+
+            <IosInstallHint className="animate-fade-up [--delay:200ms]" />
 
             <div className="panel-ascended animate-fade-up flex items-start gap-3 px-4 py-3 [--delay:220ms]">
               <ScrollText className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />

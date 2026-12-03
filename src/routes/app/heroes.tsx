@@ -62,7 +62,9 @@ function MyHeroes() {
     queryKey: ["hero-armory", selected?.id],
     queryFn: () => runRefresh({ data: { heroId: selected!.id } }),
     enabled: !!selected && !editing,
-    staleTime: 1000 * 60 * 2,
+    // Keep armory sheets current after deploy / PWA resume; never invent stale gear.
+    staleTime: 1000 * 20,
+    refetchOnMount: "always",
     retry: false,
   });
 

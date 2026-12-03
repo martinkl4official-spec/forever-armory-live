@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0b1216" />
+    <title>Offline — Forever Armory</title>
+    <style>
+      :root {
+        color-scheme: dark;
+      }
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #0b1216;
+        color: #f0e6d2;
+        font-family: system-ui, -apple-system, Segoe UI, sans-serif;
+      }
+      main {
+        min-height: 100%;
+        display: grid;
+        place-items: center;
+        padding: max(1.5rem, env(safe-area-inset-top)) max(1.5rem, env(safe-area-inset-right))
+          max(1.5rem, env(safe-area-inset-bottom)) max(1.5rem, env(safe-area-inset-left));
+        text-align: center;
+      }
+      h1 {
+        margin: 0 0 0.5rem;
+        font-size: 1.4rem;
+        letter-spacing: 0.02em;
+        color: #d4af5f;
+      }
+      p {
+        margin: 0;
+        max-width: 28ch;
+        line-height: 1.5;
+        color: #a8b0b8;
+        font-size: 0.95rem;
+      }
+      button {
+        margin-top: 1.25rem;
+        min-height: 2.75rem;
+        padding: 0 1.1rem;
+        border: 0;
+        border-radius: 0.75rem;
+        background: linear-gradient(135deg, #f0d78c, #d4af5f 58%, #b8893d);
+        color: #1a1408;
+        font-weight: 700;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div>
+        <h1>You're offline</h1>
+        <p>Forever Armory needs a connection to load live heroes and equipment. Try again when you're back online.</p>
+        <button type="button" onclick="location.reload()">Try again</button>
+      </div>
+    </main>
+  </body>
+</html>

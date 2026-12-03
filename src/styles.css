@@ -162,16 +162,22 @@
 
   html {
     height: 100%;
+    height: 100dvh;
   }
 
   body {
     height: 100%;
+    height: 100dvh;
     overflow: hidden;
     background-color: var(--color-background);
     color: var(--color-foreground);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior: none;
+    touch-action: manipulation;
   }
+
 
   h1,
   h2,
@@ -183,6 +189,19 @@
   :where(button, a, summary):focus-visible {
     outline: 2px solid var(--ring);
     outline-offset: 3px;
+  }
+}
+
+/* Installed iPhone / Android PWA — edge-to-edge under translucent status bar */
+html.fa-standalone body {
+  min-height: 100dvh;
+  min-height: -webkit-fill-available;
+}
+
+@media (display-mode: standalone) {
+  body {
+    min-height: 100dvh;
+    min-height: -webkit-fill-available;
   }
 }
 
