@@ -112,9 +112,23 @@ export interface LiveTalentRank {
   treeName?: string | undefined;
 }
 
+export interface LiveTreeSummary {
+  name: string;
+  spentPoints: number;
+  talentCount: number;
+}
+
+/**
+ * loaded — talents present; empty — endpoint answered with zero spent points;
+ * unavailable — provider/endpoint failed or data missing (never treated as zero).
+ */
+export type LiveTalentState = "loaded" | "empty" | "unavailable";
+
 export interface LiveSpecializationSnapshot {
   available: boolean;
+  state: LiveTalentState;
   activeSpecName?: string | undefined;
+  trees: LiveTreeSummary[];
   talents: LiveTalentRank[];
   rawNote?: string | undefined;
   provenance: IntelProvenance;
@@ -136,7 +150,8 @@ export function wowheadForeverSpellUrl(spellId: number): string {
   return `https://www.wowhead.com/forever/spell=${spellId}`;
 }
 
-export function zamIconUrl(icon: string, size: "tiny" | "small" | "medium" | "large" = "medium"): string {
+/** zamimg sizes: tiny 15px, small 18px, medium 36px, large 56px (largest public original). */
+export function zamIconUrl(icon: string, size: "tiny" | "small" | "medium" | "large" = "large"): string {
   const clean = icon.replace(/\.(jpg|png)$/i, "");
   return `https://wow.zamimg.com/images/wow/icons/${size}/${clean}.jpg`;
 }

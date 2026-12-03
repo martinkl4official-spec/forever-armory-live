@@ -1,9 +1,30 @@
-# Intelligence V4 — Implementation Report
+# Intelligence V4 / V4.1 — Implementation Report
 
-**Branch:** `intelligence/v4`  
+**Branch:** `intelligence/v4.1`  
 **Date:** 2026-12-03  
 **Production deploy:** not performed  
 **ForeverDB live auth:** not verified (key pending)
+
+---
+
+## V4.1 Premium Experience Overhaul
+
+Intelligence-only visual and UX rewrite. Ascension Home / Heroes / Social untouched.
+
+| Area | Change |
+|---|---|
+| Design system | Scoped `src/styles/intelligence.css` under `.intel-root` |
+| Shell | Compact hero portrait context + refined internal tabs |
+| Scroll | Independent `.intel-scroll` content pane; chrome + AppTabs fixed |
+| Talent Calculator | 48px HD nodes (zamimg large 56px originals), prereq SVG links, mobile sheet |
+| Live talents | States `loaded` / `empty` / `unavailable`; no fake “0 ranks”; Load live + compare overlay |
+| Overview | Player command center; providers moved to Sources dialog |
+| Gear | Slot groups, rarity borders, factual compare, history via `capturedAt` |
+| Builds | Premium cards with tree distribution + share/delete |
+
+**Asset note:** Public zamimg max is 56px (`large`). Icons are rendered at ≤48 CSS px so they are never upscaled.
+
+**Build:** `tsc` clean · Intelligence vitest 8/8 · `vite build` OK
 
 ---
 
@@ -25,11 +46,11 @@ Ascension screens were not redesigned. The only existing-shell change is a fourt
 
 | Module | Status |
 |---|---|
-| Intelligence Overview | Done — provider status + hero context |
-| Talent Calculator | Done — allocate/remove/reset, tier + prereq validation |
+| Intelligence Overview | Done — player command center (V4.1); Sources dialog for providers |
+| Talent Calculator | Done — allocate/remove/reset, tier + prereq validation, AAA presentation |
 | Talent builds CRUD / share | Done — Supabase-backed when configured |
 | Live talent compare / load | Done — Blizzard `/specializations` when credentials work |
-| Gear overview | Done — equipped list from Blizzard refresh |
+| Gear overview | Done — slot-grouped equipped list from Blizzard refresh |
 | Gear compare | Done — factual id compare + Wowhead; no invented deltas |
 | Equipment history | Done — fingerprint-deduped snapshots |
 | Personal target gear sets | Done — explicitly not BiS claims |

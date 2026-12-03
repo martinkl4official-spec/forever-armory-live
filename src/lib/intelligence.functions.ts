@@ -39,6 +39,16 @@ const classSlugSchema = z.enum([
   "druid",
 ]);
 
+const STORAGE_MISSING = "Intelligence storage is not enabled on this server yet.";
+
+/** Missing `intel_*` tables (migration not applied) surface as a friendly state, not raw SQL. */
+function storageMessage(error: { code?: string; message: string }): string {
+  if (error.code === "42P01" || error.code === "PGRST205" || /does not exist|schema cache/i.test(error.message)) {
+    return STORAGE_MISSING;
+  }
+  return error.message;
+}
+
 function newShareToken(): string {
   const bytes = crypto.getRandomValues(new Uint8Array(16));
   return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
@@ -131,7 +141,7 @@ export const listMyTalentBuilds = createServerFn({ method: "GET" }).handler(asyn
     )
     .eq("user_id", user.id)
     .order("updated_at", { ascending: false });
-  if (error) return { ok: false as const, builds: [], message: error.message };
+  if (error) return { ok: false as const, builds: [], message: storageMessage(error) };
   return { ok: true as const, builds: (data ?? []).map((r) => mapTalentBuild(r)) };
 });
 
@@ -195,7 +205,7 @@ export const saveTalentBuild = createServerFn({ method: "POST" })
           "id, name, description, notes, activity, class_slug, level_cap, allocation, points_spent, hero_id, share_enabled, share_token, updated_at",
         )
         .maybeSingle();
-      if (error || !row) return { ok: false as const, message: error?.message ?? "Update failed." };
+      if (error || !row) return { ok: false as const, message: error ? storageMessage(error) : "Update failed." };
       return { ok: true as const, build: mapTalentBuild(row) };
     }
 
@@ -206,7 +216,7 @@ export const saveTalentBuild = createServerFn({ method: "POST" })
         "id, name, description, notes, activity, class_slug, level_cap, allocation, points_spent, hero_id, share_enabled, share_token, updated_at",
       )
       .maybeSingle();
-    if (error || !row) return { ok: false as const, message: error?.message ?? "Save failed." };
+    if (error || !row) return { ok: false as const, message: error ? storageMessage(error) : "Save failed." };
     return { ok: true as const, build: mapTalentBuild(row) };
   });
 
@@ -222,7 +232,7 @@ export const deleteTalentBuild = createServerFn({ method: "POST" })
       .delete()
       .eq("id", data.id)
       .eq("user_id", user.id);
-    if (error) return { ok: false as const, message: error.message };
+    if (error) return { ok: false as const, message: storageMessage(error) };
     return { ok: true as const };
   });
 
@@ -245,7 +255,7 @@ export const setTalentBuildShare = createServerFn({ method: "POST" })
         "id, name, description, notes, activity, class_slug, level_cap, allocation, points_spent, hero_id, share_enabled, share_token, updated_at",
       )
       .maybeSingle();
-    if (error || !row) return { ok: false as const, message: error?.message ?? "Share update failed." };
+    if (error || !row) return { ok: false as const, message: error ? storageMessage(error) : "Share update failed." };
     return { ok: true as const, build: mapTalentBuild(row) };
   });
 
@@ -263,8 +273,32 @@ export const getSharedTalentBuild = createServerFn({ method: "GET" })
       .eq("share_enabled", true)
       .maybeSingle();
     if (error || !row) return { ok: false as const, message: "Shared build not found." };
-    return { ok: true as const, build: mapTalentBuild(row) };
+    const build = mapTalentBuild(row);
+    return {
+      ok: true as const,
+      build: { ...build, id: "", notes: null, heroId: null, shareToken: null } satisfies TalentBuildDto,
+    };
   });
+
+/** Item as stored in intel_hero_equipment_snaps.items (older rows lack stats/slotName). */
+export type SnapshotItem = {
+  id: number;
+  slot: string;
+  slotName?: string;
+  name: string;
+  quality: string;
+  itemLevel: number | null;
+  iconUrl: string | null;
+  stats?: string[];
+  subclass?: string | null;
+};
+
+export type EquipmentSnapshotDto = {
+  id: string;
+  capturedAt: string;
+  itemLevel: number | null;
+  items: SnapshotItem[];
+};
 
 export const getHeroIntelligenceContext = createServerFn({ method: "GET" })
   .validator((input: { heroId: string }) => input)
@@ -295,13 +329,16 @@ export const getHeroIntelligenceContext = createServerFn({ method: "GET" })
     // Equipment snapshot (deduped by fingerprint)
     if (character) {
       const fp = fingerprintItems(character.items);
-      const slim = character.items.map((i) => ({
+      const slim: SnapshotItem[] = character.items.map((i) => ({
         id: i.id,
         slot: i.slot,
+        slotName: i.slotName,
         name: i.name,
         quality: i.quality,
         itemLevel: i.itemLevel ?? null,
         iconUrl: i.iconUrl ?? null,
+        stats: i.stats,
+        subclass: i.subclass ?? null,
       }));
       await supabase.from("intel_hero_equipment_snaps").upsert(
         {
@@ -316,7 +353,7 @@ export const getHeroIntelligenceContext = createServerFn({ method: "GET" })
       );
     }
 
-    if (liveTalents.available) {
+    if (liveTalents.state === "loaded") {
       const fp = JSON.stringify(
         liveTalents.talents.map((t) => `${t.name}:${t.rank}`).sort(),
       );
@@ -340,13 +377,20 @@ export const getHeroIntelligenceContext = createServerFn({ method: "GET" })
       .order("captured_at", { ascending: false })
       .limit(20);
 
+    const equipmentHistory: EquipmentSnapshotDto[] = (snaps ?? []).map((s) => ({
+      id: String(s.id),
+      capturedAt: String(s.captured_at),
+      itemLevel: typeof s.item_level === "number" ? s.item_level : null,
+      items: Array.isArray(s.items) ? (s.items as SnapshotItem[]) : [],
+    }));
+
     return {
       ok: true as const,
       hero,
       character,
       classSlug,
       liveTalents,
-      equipmentHistory: snaps ?? [],
+      equipmentHistory,
       providers: getIntelligenceProviderReport(),
     };
   });
@@ -385,7 +429,7 @@ export const listMyGearSets = createServerFn({ method: "GET" }).handler(async ()
     .select("id, name, description, notes, activity, slots, hero_id, updated_at")
     .eq("user_id", user.id)
     .order("updated_at", { ascending: false });
-  if (error) return { ok: false as const, sets: [], message: error.message };
+  if (error) return { ok: false as const, sets: [], message: storageMessage(error) };
   return { ok: true as const, sets: (data ?? []).map((r) => mapGearSet(r)) };
 });
 
@@ -437,7 +481,7 @@ export const saveGearSet = createServerFn({ method: "POST" })
         .eq("user_id", user.id)
         .select("id, name, description, notes, activity, slots, hero_id, updated_at")
         .maybeSingle();
-      if (error || !row) return { ok: false as const, message: error?.message ?? "Update failed." };
+      if (error || !row) return { ok: false as const, message: error ? storageMessage(error) : "Update failed." };
       return { ok: true as const, set: mapGearSet(row) };
     }
 
@@ -446,7 +490,7 @@ export const saveGearSet = createServerFn({ method: "POST" })
       .insert(payload)
       .select("id, name, description, notes, activity, slots, hero_id, updated_at")
       .maybeSingle();
-    if (error || !row) return { ok: false as const, message: error?.message ?? "Save failed." };
+    if (error || !row) return { ok: false as const, message: error ? storageMessage(error) : "Save failed." };
     return { ok: true as const, set: mapGearSet(row) };
   });
 
@@ -462,6 +506,6 @@ export const deleteGearSet = createServerFn({ method: "POST" })
       .delete()
       .eq("id", data.id)
       .eq("user_id", user.id);
-    if (error) return { ok: false as const, message: error.message };
+    if (error) return { ok: false as const, message: storageMessage(error) };
     return { ok: true as const };
   });
