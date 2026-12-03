@@ -3,6 +3,7 @@ import {
   lazy,
   Suspense,
   useState,
+  type CSSProperties,
   type ErrorInfo,
   type PointerEvent,
   type ReactNode,
@@ -32,6 +33,7 @@ import {
 import { CharacterPortrait } from "./CharacterPortrait";
 import { FactionBackdrop } from "./FactionBackdrop";
 import { ItemCard, SlotIcon } from "./ItemCard";
+import { ItemInspectPanel } from "./ItemInspectPanel";
 
 const CharacterViewer = lazy(() => import("./CharacterViewer"));
 
@@ -345,21 +347,27 @@ export function CharacterArmory({
                   <span>Details</span>
                 </Button>
               </DialogTrigger>
-              <DialogContent className="item-details">
-                <DialogTitle className="pr-10 leading-snug text-gold">
-                  {selectedItem.name}
-                </DialogTitle>
-                <DialogDescription>
+              <DialogContent
+                className="item-details item-inspect-dialog"
+                style={
+                  {
+                    ["--quality-ring" as string]:
+                      selectedItem.quality === "ARTIFACT" || selectedItem.quality === "LEGENDARY"
+                        ? "var(--quality-legendary)"
+                        : selectedItem.quality === "HEIRLOOM"
+                          ? "var(--quality-rare)"
+                          : `var(--quality-${selectedItem.quality.toLowerCase()})`,
+                  } as CSSProperties
+                }
+              >
+                <DialogTitle className="sr-only">{selectedItem.name}</DialogTitle>
+                <DialogDescription className="sr-only">
                   {SLOT_LABELS[selectedSlot]}
-                  {selectedItem.itemLevel != null ? ` · Item level ${selectedItem.itemLevel}` : ""}
+                  {selectedItem.itemLevel != null
+                    ? ` · Item level ${selectedItem.itemLevel}`
+                    : ""}
                 </DialogDescription>
-                {selectedItem.stats.length > 0 && (
-                  <ul className="mt-1 grid gap-2 border-t border-border/60 pt-4 text-sm">
-                    {selectedItem.stats.map((stat, index) => (
-                      <li key={`${stat}-${index}`}>{stat}</li>
-                    ))}
-                  </ul>
-                )}
+                <ItemInspectPanel item={selectedItem} />
               </DialogContent>
             </Dialog>
           )}

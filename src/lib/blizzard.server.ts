@@ -1,7 +1,13 @@
+import { resolveCharacterItemLevel } from "./equipment";
 import {
   SLOT_LABELS,
   type Character,
   type EquippedItem,
+  type ItemEnchantmentLine,
+  type ItemSetInfo,
+  type ItemSocketLine,
+  type ItemSpellLine,
+  type ItemStatLine,
   type Quality,
   type Realm,
   type SlotType,
@@ -71,18 +77,66 @@ interface BnetProfile {
   average_item_level?: number;
   last_login_timestamp?: number;
 }
+interface BnetDisplay {
+  display_string?: string;
+}
 interface BnetEquipment {
   equipped_items: Array<{
     item: { id: number };
     slot: { type: string; name: string };
-    quality: { type: string };
+    quality: { type: string; name?: string };
     name: string;
-    level?: { value: number };
+    level?: { value: number; display_string?: string };
+    binding?: { type?: string; name?: string };
+    inventory_type?: { name?: string };
     item_subclass?: { name: string };
-    stats?: Array<{ display?: { display_string: string } }>;
-    weapon?: { damage?: { display_string: string } };
-    armor?: { display?: { display_string: string } };
+    item_class?: { name?: string };
+    stats?: Array<{
+      display?: { display_string: string };
+      is_equip_bonus?: boolean;
+      is_negated?: boolean;
+      value?: number;
+      type?: { type?: string; name?: string };
+    }>;
+    weapon?: {
+      damage?: { display_string: string };
+      dps?: { display_string?: string };
+      attack_speed?: { display_string?: string };
+    };
+    armor?: { display?: { display_string: string }; value?: number };
     media?: { id: number };
+    durability?: BnetDisplay & { value?: number };
+    unique_equipped?: string;
+    description?: string;
+    requirements?: {
+      level?: BnetDisplay;
+      playable_classes?: { display_string?: string };
+    };
+    enchantments?: Array<{
+      display_string?: string;
+      source_item?: { name?: string };
+    }>;
+    sockets?: Array<{
+      display_string?: string;
+      item?: { name?: string; id?: number };
+      media?: { id: number };
+      socket_type?: { name?: string };
+    }>;
+    spells?: Array<{
+      description?: string;
+      spell?: { name?: string; id?: number };
+    }>;
+    set?: {
+      display_string?: string;
+      item_set?: { name?: string; id?: number };
+      items?: Array<{ item?: { name?: string }; is_equipped?: boolean }>;
+      effects?: Array<{
+        display_string?: string;
+        is_active?: boolean;
+        required_count?: number;
+      }>;
+    };
+    transmog?: { display_string?: string; item?: { name?: string } };
   }>;
 }
 interface BnetMedia {
@@ -135,24 +189,7 @@ export async function fetchCharacter(
   const items: EquippedItem[] = await Promise.all(
     raw
       .filter((i) => i.slot.type in SLOT_LABELS)
-      .map(async (i) => {
-        const stats = [
-          i.weapon?.damage?.display_string,
-          i.armor?.display?.display_string,
-          ...(i.stats ?? []).map((s) => s.display?.display_string),
-        ].filter((s): s is string => !!s);
-        return {
-          id: i.item.id,
-          slot: i.slot.type as SlotType,
-          slotName: SLOT_LABELS[i.slot.type as SlotType],
-          name: i.name,
-          quality: (i.quality?.type ?? "COMMON") as Quality,
-          itemLevel: i.level?.value,
-          subclass: i.item_subclass?.name,
-          stats,
-          iconUrl: i.media ? await itemIcon(i.media.id, token).catch(() => undefined) : undefined,
-        };
-      }),
+      .map(async (i) => mapEquippedItem(i, token)),
   );
 
   const faction =
@@ -172,12 +209,132 @@ export async function fetchCharacter(
     faction,
     gender: p.gender?.name,
     guild: p.guild?.name,
-    itemLevel: p.equipped_item_level ?? p.average_item_level,
+    itemLevel: resolveCharacterItemLevel(
+      p.equipped_item_level ?? p.average_item_level,
+      items,
+    ),
     lastLogin: p.last_login_timestamp,
     renderUrl: pickMediaAsset(assets, ["main-raw", "main-sd-raw", "main"]),
     avatarUrl: pickMediaAsset(assets, ["avatar", "avatar-sd"]),
     items,
   };
+}
+
+type BnetEquipped = BnetEquipment["equipped_items"][number];
+
+async function mapEquippedItem(i: BnetEquipped, token: string): Promise<EquippedItem> {
+  const slot = i.slot.type as SlotType;
+  const statLines: ItemStatLine[] = [];
+  for (const s of i.stats ?? []) {
+    const text = s.display?.display_string?.trim();
+    if (!text) continue;
+    const line: ItemStatLine = { text };
+    if (s.is_equip_bonus) line.isEquipBonus = true;
+    if (s.is_negated) line.isNegated = true;
+    statLines.push(line);
+  }
+
+  const armor = i.armor?.display?.display_string;
+  const weaponDamage = i.weapon?.damage?.display_string;
+  const stats = [weaponDamage, armor, ...statLines.map((s) => s.text)].filter(
+    (s): s is string => !!s,
+  );
+
+  const enchantments: ItemEnchantmentLine[] = [];
+  for (const e of i.enchantments ?? []) {
+    const text = e.display_string?.trim();
+    if (!text) continue;
+    const line: ItemEnchantmentLine = { text };
+    if (e.source_item?.name) line.sourceItemName = e.source_item.name;
+    enchantments.push(line);
+  }
+
+  const sockets: ItemSocketLine[] = [];
+  for (const s of i.sockets ?? []) {
+    const text =
+      s.display_string?.trim() ||
+      (s.item?.name ? s.item.name : s.socket_type?.name ? `${s.socket_type.name} Socket` : "") ||
+      "Socket";
+    const line: ItemSocketLine = { text, empty: !s.item };
+    if (s.item?.name) line.gemName = s.item.name;
+    if (s.media) {
+      const iconUrl = await itemIcon(s.media.id, token).catch(() => undefined);
+      if (iconUrl) line.iconUrl = iconUrl;
+    }
+    sockets.push(line);
+  }
+
+  const spells: ItemSpellLine[] = [];
+  for (const sp of i.spells ?? []) {
+    const text = sp.description?.trim();
+    if (!text) continue;
+    const line: ItemSpellLine = { text };
+    if (sp.spell?.name) line.spellName = sp.spell.name;
+    spells.push(line);
+  }
+
+  let set: ItemSetInfo | undefined;
+  if (i.set?.item_set?.name || i.set?.display_string) {
+    const pieces: ItemSetInfo["pieces"] = [];
+    for (const piece of i.set.items ?? []) {
+      const name = piece.item?.name?.trim();
+      if (!name) continue;
+      const entry: ItemSetInfo["pieces"][number] = { name };
+      if (typeof piece.is_equipped === "boolean") entry.equipped = piece.is_equipped;
+      pieces.push(entry);
+    }
+    const bonuses: ItemSetInfo["bonuses"] = [];
+    for (const fx of i.set.effects ?? []) {
+      const text = fx.display_string?.trim();
+      if (!text) continue;
+      const bonus: ItemSetInfo["bonuses"][number] = { text };
+      if (typeof fx.is_active === "boolean") bonus.active = fx.is_active;
+      if (typeof fx.required_count === "number") bonus.requiredCount = fx.required_count;
+      bonuses.push(bonus);
+    }
+    set = {
+      name: i.set.item_set?.name ?? "Set",
+      pieces,
+      bonuses,
+    };
+    if (i.set.display_string) set.summary = i.set.display_string;
+  }
+
+  const mapped: EquippedItem = {
+    id: i.item.id,
+    slot,
+    slotName: SLOT_LABELS[slot],
+    name: i.name,
+    quality: (i.quality?.type ?? "COMMON") as Quality,
+    stats,
+  };
+  if (typeof i.level?.value === "number") mapped.itemLevel = i.level.value;
+  if (i.item_subclass?.name) mapped.subclass = i.item_subclass.name;
+  if (statLines.length) mapped.statLines = statLines;
+  if (i.media) {
+    const iconUrl = await itemIcon(i.media.id, token).catch(() => undefined);
+    if (iconUrl) mapped.iconUrl = iconUrl;
+  }
+  if (i.binding?.name) mapped.binding = i.binding.name;
+  if (i.inventory_type?.name) mapped.inventoryType = i.inventory_type.name;
+  if (armor) mapped.armor = armor;
+  if (weaponDamage) mapped.weaponDamage = weaponDamage;
+  if (i.weapon?.dps?.display_string) mapped.weaponDps = i.weapon.dps.display_string;
+  if (i.weapon?.attack_speed?.display_string) mapped.weaponSpeed = i.weapon.attack_speed.display_string;
+  if (i.durability?.display_string) mapped.durability = i.durability.display_string;
+  if (i.unique_equipped) mapped.uniqueEquipped = i.unique_equipped;
+  if (i.description?.trim()) mapped.description = i.description.trim();
+  if (i.requirements?.level?.display_string) mapped.levelRequirement = i.requirements.level.display_string;
+  if (i.requirements?.playable_classes?.display_string) {
+    mapped.classRequirement = i.requirements.playable_classes.display_string;
+  }
+  if (enchantments.length) mapped.enchantments = enchantments;
+  if (sockets.length) mapped.sockets = sockets;
+  if (spells.length) mapped.spells = spells;
+  if (set) mapped.set = set;
+  const transmog = i.transmog?.display_string || i.transmog?.item?.name;
+  if (transmog) mapped.transmog = transmog;
+  return mapped;
 }
 
 export async function fetchRealms(token: string): Promise<Realm[]> {

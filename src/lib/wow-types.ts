@@ -22,6 +22,44 @@ export type SlotType =
   | "OFF_HAND"
   | "RANGED";
 
+export interface ItemStatLine {
+  text: string;
+  /** True when Blizzard marks the line as an equip bonus (often green). */
+  isEquipBonus?: boolean | undefined;
+  isNegated?: boolean | undefined;
+}
+
+export interface ItemEnchantmentLine {
+  text: string;
+  sourceItemName?: string | undefined;
+}
+
+export interface ItemSocketLine {
+  text: string;
+  gemName?: string | undefined;
+  empty?: boolean | undefined;
+  iconUrl?: string | undefined;
+}
+
+export interface ItemSpellLine {
+  /** Full Blizzard description, e.g. "Equip: Increases your…". */
+  text: string;
+  spellName?: string | undefined;
+}
+
+export interface ItemSetBonusLine {
+  text: string;
+  active?: boolean | undefined;
+  requiredCount?: number | undefined;
+}
+
+export interface ItemSetInfo {
+  name: string;
+  summary?: string | undefined;
+  pieces: Array<{ name: string; equipped?: boolean | undefined }>;
+  bonuses: ItemSetBonusLine[];
+}
+
 export interface EquippedItem {
   id: number;
   slot: SlotType;
@@ -30,8 +68,27 @@ export interface EquippedItem {
   quality: Quality;
   itemLevel?: number | undefined;
   subclass?: string | undefined;
+  /** Armor / weapon damage / primary numeric stats (display strings from Blizzard). */
   stats: string[];
+  /** Structured stats when Blizzard provides typed entries. */
+  statLines?: ItemStatLine[] | undefined;
   iconUrl?: string | undefined;
+  binding?: string | undefined;
+  inventoryType?: string | undefined;
+  armor?: string | undefined;
+  weaponDamage?: string | undefined;
+  weaponDps?: string | undefined;
+  weaponSpeed?: string | undefined;
+  durability?: string | undefined;
+  uniqueEquipped?: string | undefined;
+  description?: string | undefined;
+  levelRequirement?: string | undefined;
+  classRequirement?: string | undefined;
+  enchantments?: ItemEnchantmentLine[] | undefined;
+  sockets?: ItemSocketLine[] | undefined;
+  spells?: ItemSpellLine[] | undefined;
+  set?: ItemSetInfo | undefined;
+  transmog?: string | undefined;
 }
 
 export interface Character {
