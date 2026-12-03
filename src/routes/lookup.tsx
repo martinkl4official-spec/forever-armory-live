@@ -174,7 +174,7 @@ function Message({
   withHero?: boolean;
 }) {
   return (
-    <div className="panel relative flex min-h-full items-center overflow-hidden px-5 py-9 sm:px-12 lg:px-16">
+    <div className="panel-ascended edge-lit relative flex min-h-full items-center overflow-hidden px-5 py-9 sm:px-12 lg:px-16">
       {withHero && <JourneyBackdrop contained />}
       <div className="animate-fade-up relative z-10 w-full max-w-xl">
         <div className="mb-4 flex size-11 items-center justify-center rounded-xl border border-primary/30 bg-background/75 text-primary sm:mb-5">

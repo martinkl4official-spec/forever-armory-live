@@ -85,7 +85,7 @@ function Welcome() {
           </div>
         </section>
 
-        <aside className="panel animate-fade-up relative z-10 mx-auto flex w-full max-w-md items-start gap-3 px-4 py-3 [--delay:140ms] sm:px-5 sm:py-4">
+        <aside className="panel-ascended edge-lit animate-fade-up relative z-10 mx-auto flex w-full max-w-md items-start gap-3 px-4 py-3 [--delay:140ms] sm:px-5 sm:py-4">
           <ScrollText className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
           <p className="min-h-8 max-w-2xl text-xs leading-relaxed text-muted-foreground sm:min-h-5 sm:text-sm">
             <span className="font-semibold text-foreground">Tip: </span>

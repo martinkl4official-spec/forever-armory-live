@@ -154,7 +154,7 @@ function ChooseHero() {
             {hasName && result.isFetching && (
               <div
                 role="status"
-                className="panel flex w-full flex-col items-center gap-3 py-10 text-muted-foreground"
+                className="panel-ascended flex w-full flex-col items-center gap-3 py-10 text-muted-foreground"
               >
                 <Loader2 className="size-8 animate-spin text-primary" />
                 <p className="text-sm">Searching the Forever armory…</p>
@@ -162,7 +162,7 @@ function ChooseHero() {
             )}
 
             {hasName && !result.isFetching && result.data?.status === "not_found" && (
-              <div className="panel flex w-full flex-col items-center gap-3 px-5 py-8 text-center">
+              <div className="panel-ascended flex w-full flex-col items-center gap-3 px-5 py-8 text-center">
                 <UserX className="size-8 text-muted-foreground" aria-hidden />
                 <p className="text-sm font-medium text-foreground">No hero found</p>
                 <p className="text-xs text-muted-foreground">

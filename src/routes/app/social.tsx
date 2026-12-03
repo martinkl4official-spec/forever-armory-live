@@ -115,7 +115,7 @@ function SocialPage() {
 
           <form
             onSubmit={onAddFriend}
-            className="panel edge-lit flex flex-col gap-3 p-4 shadow-float sm:p-5"
+            className="panel-ascended edge-lit flex flex-col gap-3 p-4 sm:p-5"
           >
             <label htmlFor="social-player-id" className="armory-kicker">
               Add by Player ID

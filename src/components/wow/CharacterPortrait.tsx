@@ -48,6 +48,7 @@ export function CharacterPortrait({ character }: { character: Character }) {
       aria-label={`${label} character portrait`}
     >
       <FactionBackdrop faction={character.faction} />
+      <div className="portrait-rim" />
 
       {!ready && (
         <div className="absolute inset-0 z-20 flex items-center justify-center">
@@ -61,13 +62,16 @@ export function CharacterPortrait({ character }: { character: Character }) {
         alt=""
         draggable={false}
         decoding="async"
-        className="pointer-events-none absolute left-1/2 z-10 max-w-none -translate-x-1/2 transition-opacity duration-300"
+        className="portrait-reveal pointer-events-none absolute left-1/2 z-10 max-w-none -translate-x-1/2"
+        data-ready={ready ? "1" : "0"}
         style={{
           bottom: PORTRAIT_BOTTOM,
           height: PORTRAIT_HEIGHT,
           width: "auto",
-          opacity: ready ? 1 : 0,
-          filter: "drop-shadow(0 12px 14px rgb(0 0 0 / 0.7))",
+          filter: [
+            "drop-shadow(0 18px 22px rgb(0 0 0 / 0.72))",
+            "drop-shadow(0 4px 10px rgb(0 0 0 / 0.45))",
+          ].join(" "),
         }}
         onLoad={() => setReady(true)}
         onError={() => setFailed(true)}

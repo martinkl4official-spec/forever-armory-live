@@ -110,7 +110,7 @@ function HomeHub() {
                 <Link
                   to="/app/social"
                   viewTransition
-                  className="panel animate-fade-up flex items-center gap-3 p-4 transition-colors hover:border-primary/50 [--delay:120ms]"
+                  className="panel-ascended pressable animate-fade-up flex items-center gap-3 p-4 transition-colors hover:border-primary/50 [--delay:120ms]"
                 >
                   <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
                     <Users className="size-4" aria-hidden />
@@ -144,7 +144,7 @@ function HomeHub() {
               <QuickAction to="/lookup" icon={Search} label="Lookup" />
             </section>
 
-            <div className="panel animate-fade-up flex items-start gap-3 px-4 py-3 [--delay:220ms]">
+            <div className="panel-ascended animate-fade-up flex items-start gap-3 px-4 py-3 [--delay:220ms]">
               <ScrollText className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
               <p className="text-xs text-muted-foreground sm:text-sm">
                 <span className="font-semibold text-foreground">Tip: </span>
@@ -170,8 +170,11 @@ function PrimaryHeroCard({ hero, rosterCount }: { hero: Hero; rosterCount: numbe
     hero.faction === "HORDE" ? "Horde" : hero.faction === "ALLIANCE" ? "Alliance" : "Neutral";
 
   return (
-    <div className="panel edge-lit animate-fade-up overflow-hidden shadow-float [--delay:80ms]">
-      <div className="flex items-center gap-4 p-4 sm:p-6">
+    <div
+      className="home-hero-card panel-ascended edge-lit animate-fade-up overflow-hidden [--delay:80ms]"
+      data-class={(hero.className ?? "").toLowerCase()}
+    >
+      <div className="relative flex items-center gap-4 p-4 sm:p-6">
         <span
           className={cn(
             "flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-border/75 bg-background/70 sm:size-22",
@@ -243,7 +246,7 @@ function QuickAction({
     <Link
       to={to}
       viewTransition
-      className="armory-link panel pressable flex items-center gap-2.5 px-3 py-3 text-sm font-semibold text-foreground hover:border-primary/50"
+      className="armory-link panel-ascended pressable flex items-center gap-2.5 px-3 py-3 text-sm font-semibold text-foreground hover:border-primary/50"
     >
       <span className="flex size-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
         <Icon className="size-3.5" aria-hidden />

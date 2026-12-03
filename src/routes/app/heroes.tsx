@@ -185,7 +185,7 @@ function MyHeroes() {
       <div className="hero-scroll armory-scroll relative min-h-0 flex-1 overflow-x-hidden overflow-y-auto pt-1.5 sm:pt-2">
         <div className="mx-auto h-full w-full">
           {editing && (
-            <div className="panel mx-auto flex max-w-md flex-col items-center gap-2 px-4 py-6 text-center">
+            <div className="panel-ascended mx-auto flex max-w-md flex-col items-center gap-2 px-4 py-6 text-center">
               <Pencil className="size-5 text-primary" aria-hidden />
               <p className="text-sm font-medium text-foreground">Editing your roster</p>
               <p className="text-xs text-muted-foreground">
@@ -195,7 +195,7 @@ function MyHeroes() {
           )}
 
           {!editing && !selected && rosterQuery.isSuccess && (
-            <div className="panel mx-auto mt-8 flex max-w-md flex-col items-center gap-3 px-5 py-8 text-center">
+            <div className="panel-ascended mx-auto mt-8 flex max-w-md flex-col items-center gap-3 px-5 py-8 text-center">
               <Sparkles className="size-6 text-primary" aria-hidden />
               <p className="text-sm font-medium">No heroes on your journey yet</p>
               <Button asChild variant="hero" size="sm">

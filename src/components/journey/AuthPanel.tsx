@@ -115,7 +115,7 @@ export function AuthPanel({
   }
 
   return (
-    <div className="panel edge-lit animate-fade-up w-full p-4 shadow-float sm:p-7">
+    <div className="panel-ascended edge-lit auth-panel-ascended animate-fade-up w-full p-4 sm:p-7">
       <ModeToggle id={accountId} mode={mode} onChange={switchMode} disabled={pending} />
 
       <div id={`${accountId}-panel`} role="tabpanel" aria-labelledby={`${accountId}-${mode}`}>

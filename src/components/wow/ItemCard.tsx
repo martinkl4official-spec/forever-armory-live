@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { Shield } from "lucide-react";
 
 import { cn } from "@/lib/utils";
@@ -36,6 +36,17 @@ const QUALITY_GLOW: Record<Quality, string> = {
   HEIRLOOM: "",
 };
 
+const QUALITY_CSS: Record<Quality, string> = {
+  POOR: "var(--quality-poor)",
+  COMMON: "var(--quality-common)",
+  UNCOMMON: "var(--quality-uncommon)",
+  RARE: "var(--quality-rare)",
+  EPIC: "var(--quality-epic)",
+  LEGENDARY: "var(--quality-legendary)",
+  ARTIFACT: "var(--quality-legendary)",
+  HEIRLOOM: "var(--quality-rare)",
+};
+
 /** Blizzard-style square slot (icon + quality border). Used in the paperdoll columns. */
 export function SlotIcon({
   item,
@@ -67,11 +78,17 @@ export function SlotIcon({
       aria-label={label}
       aria-pressed={selected}
       onClick={onSelect}
-      style={{ animationDelay: `${delay}ms` }}
+      data-selected={selected ? "true" : "false"}
+      style={
+        {
+          animationDelay: `${delay}ms`,
+          ["--quality-ring" as string]: item ? QUALITY_CSS[quality] : "var(--primary)",
+        } as CSSProperties
+      }
       className={cn(
-        "pressable group grid size-[clamp(1.75rem,4dvh,2.65rem)] shrink-0 place-items-center rounded-lg border border-transparent bg-background/55 p-0.5",
+        "slot-ascended pressable group grid size-[clamp(1.75rem,4dvh,2.65rem)] shrink-0 place-items-center rounded-lg border border-transparent bg-background/55 p-0.5",
         selected
-          ? "border-primary/65 bg-primary/10"
+          ? "bg-primary/10"
           : "hover:border-border hover:bg-surface-raised",
       )}
     >
@@ -164,15 +181,20 @@ export function ItemCard({
 
   return (
     <div
-      style={{ animationDelay: `${delay}ms` }}
       title={[item.name, ...item.stats].join("\n")}
       className={cn(
-        "panel group flex items-center",
+        "panel-ascended group flex items-center",
         compact
           ? "gap-2 rounded-xl p-1.5"
           : "gap-3 rounded-2xl p-2.5 hover:-translate-y-0.5 hover:shadow-float",
         align === "right" && "flex-row-reverse text-right",
       )}
+      style={
+        {
+          animationDelay: `${delay}ms`,
+          ["--quality-ring" as string]: QUALITY_CSS[item.quality],
+        } as CSSProperties
+      }
     >
       <div
         className={cn(

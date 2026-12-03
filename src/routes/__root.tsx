@@ -15,7 +15,7 @@ import appCss from "../styles.css?url";
 function NotFoundComponent() {
   return (
     <div className="armory-scroll grid h-dvh place-items-center overflow-auto bg-background pt-(--safe-top)">
-      <div className="panel edge-lit max-w-md p-6 text-center sm:p-9">
+      <div className="panel-ascended edge-lit max-w-md p-6 text-center sm:p-9">
         <h1 className="text-5xl font-bold text-gold">404</h1>
         <h2 className="mt-4 text-xl font-semibold text-foreground">Page not found</h2>
         <p className="mt-2 text-sm text-muted-foreground">
@@ -40,7 +40,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 
   return (
     <div className="armory-scroll grid h-dvh place-items-center overflow-auto bg-background pt-(--safe-top)">
-      <div className="panel edge-lit max-w-md p-6 text-center sm:p-9">
+      <div className="panel-ascended edge-lit max-w-md p-6 text-center sm:p-9">
         <h1 className="text-xl font-semibold text-gold">This page didn't load</h1>
         <p className="mt-2 text-sm text-muted-foreground">
           Something went wrong on our end. You can try refreshing or head back home.

@@ -178,7 +178,10 @@ export function CharacterArmory({
       className="animate-rise-in flex h-full min-h-fit flex-col gap-2 sm:gap-3"
     >
       {/* Compact identity strip */}
-      <div className="panel edge-lit flex shrink-0 items-center gap-2 px-2.5 py-1.5 sm:gap-3 sm:px-3 sm:py-2">
+      <div
+        className="panel-ascended edge-lit flex shrink-0 items-center gap-2 px-2.5 py-1.5 sm:gap-3 sm:px-3 sm:py-2"
+        data-class={character.className.toLowerCase()}
+      >
         <div
           className={cn(
             "flex size-9 shrink-0 items-center justify-center rounded-lg font-display text-sm font-bold ring-2 sm:size-11 sm:text-lg",
@@ -186,6 +189,9 @@ export function CharacterArmory({
               ? "bg-horde/15 text-horde ring-horde/50"
               : "bg-alliance/15 text-alliance ring-alliance/50",
           )}
+          style={{
+            boxShadow: `0 0 20px -6px color-mix(in oklab, var(--class-light, var(--primary)) 45%, transparent)`,
+          }}
         >
           {character.level}
         </div>
@@ -243,7 +249,7 @@ export function CharacterArmory({
       </div>
 
       {/* Paperdoll fills remaining height */}
-      <div className="panel flex min-h-fit flex-1 flex-col p-1 sm:p-1.5">
+      <div className="panel-ascended flex min-h-fit flex-1 flex-col p-1 sm:p-1.5">
         <div className="grid min-h-[max(15rem,34dvh)] flex-1 grid-cols-[auto_minmax(0,1fr)_auto] items-stretch gap-1 sm:gap-1.5">
           <SlotColumn
             slots={LEFT_SLOTS}
