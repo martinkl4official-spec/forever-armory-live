@@ -10,4 +10,7 @@ export const ECLIPSE_EMPTY = {
     "ForeverDB item catalogs and BiS sync activate when FOREVERDB_API_KEY is configured server-side.",
   partyIntel:
     "Party loot matching will combine friendships with personal targets once ForeverDB acquisition data is live.",
+  compareNeedTwo: "Save at least two Forever heroes to unlock side-by-side compare.",
+  pinsHint: "Pin heroes on the roster strip so they surface on Home.",
+  focusMode: "Focus mode dims Intelligence chrome so talents and gear stay front.",
 } as const;

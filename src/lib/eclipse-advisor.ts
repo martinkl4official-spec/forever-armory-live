@@ -5,7 +5,7 @@ export type AdvisorTip = {
   id: string;
   title: string;
   detail: string;
-  href?: "/app/intelligence" | "/app/heroes" | "/app/social" | "/onboarding/hero";
+  href?: "/app/intelligence" | "/app/heroes" | "/app/social" | "/app/compare" | "/onboarding/hero";
   tone: "info" | "action" | "good";
 };
 
@@ -127,7 +127,42 @@ export function buildAdvisorTips(input: {
     });
   }
 
-  return tips.slice(0, 6);
+  if (input.level != null && input.level < 60) {
+    tips.push({
+      id: "level-up",
+      title: `Level ${input.level} — keep climbing`,
+      detail: "Re-check live talents after each level so your calculator matches Forever.",
+      href: "/app/intelligence",
+      tone: "info",
+    });
+  }
+
+  if (
+    input.talentBuildCount > 0 &&
+    input.gearSetCount > 0 &&
+    input.equippedCount >= CORE_SLOT_COUNT &&
+    input.socialAlerts === 0
+  ) {
+    tips.push({
+      id: "companion-ready",
+      title: "Companion stack looks solid",
+      detail: "Builds and gear targets are saved. Compare heroes or invite your warband when ready.",
+      href: "/app/compare",
+      tone: "good",
+    });
+  }
+
+  if (input.itemLevel != null && input.itemLevel > 0 && input.equippedCount < CORE_SLOT_COUNT) {
+    tips.push({
+      id: "ilvl-gaps",
+      title: `Item level ${input.itemLevel} with open slots`,
+      detail: "Fill empty core slots before chasing higher item level averages.",
+      href: "/app/heroes",
+      tone: "info",
+    });
+  }
+
+  return tips.slice(0, 8);
 }
 
 export function countCoreEquipped(items: EquippedItem[]): number {

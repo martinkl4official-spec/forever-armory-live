@@ -2,14 +2,16 @@ import { useEffect, useState } from "react";
 import { Link, createFileRoute, useNavigate, useRouter } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Check, Loader2, Pencil, Plus, Sparkles, Trash2, X } from "lucide-react";
+import { Check, Loader2, Pencil, Pin, Plus, Sparkles, Trash2, X } from "lucide-react";
 import { z } from "zod";
 
+import { ArmoryTools } from "@/components/eclipse/ArmoryTools";
 import { HeroQuickStats } from "@/components/eclipse/HeroQuickStats";
 import { AppTabs } from "@/components/journey/AppTabs";
 import { JourneyTopBar } from "@/components/journey/JourneyTopBar";
 import { Button } from "@/components/ui/button";
 import { ArmoryLoading, CharacterArmory } from "@/components/wow/CharacterArmory";
+import { loadPinnedHeroIds, sortHeroesByPins, togglePinnedHero } from "@/lib/eclipse-pins";
 import { listMyHeroes, refreshHero, removeHero } from "@/lib/heroes.functions";
 import { guardJourney } from "@/lib/journey-guard";
 import type { Hero } from "@/lib/journey-types";
@@ -41,6 +43,11 @@ function MyHeroes() {
   const [removingId, setRemovingId] = useState<string | null>(null);
   const [confirmId, setConfirmId] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
+  const [pinnedIds, setPinnedIds] = useState<string[]>([]);
+
+  useEffect(() => {
+    setPinnedIds(loadPinnedHeroIds());
+  }, []);
 
   const rosterQuery = useQuery({
     queryKey: ["my-heroes"],
@@ -48,7 +55,7 @@ function MyHeroes() {
     staleTime: 1000 * 30,
   });
 
-  const roster = rosterQuery.data ?? [];
+  const roster = sortHeroesByPins(rosterQuery.data ?? [], pinnedIds);
   const selected =
     roster.find((h) => h.id === heroParam) ?? roster.find((h) => h.isPrimary) ?? roster[0] ?? null;
 
@@ -133,7 +140,9 @@ function MyHeroes() {
                   editing={editing}
                   confirming={confirmId === hero.id}
                   busy={removingId === hero.id}
+                  pinned={pinnedIds.includes(hero.id)}
                   onSelect={() => selectHero(hero)}
+                  onPin={() => setPinnedIds(togglePinnedHero(hero.id))}
                   onRemove={() => handleRemove(hero)}
                   onCancelConfirm={() => setConfirmId(null)}
                 />
@@ -269,6 +278,14 @@ function MyHeroes() {
                   Compare
                 </Link>
               </div>
+              <ArmoryTools
+                firstName={selected.firstName}
+                lastName={selected.lastName}
+                className={selected.className}
+                level={selected.level}
+                itemLevel={selected.itemLevel}
+                realm={selected.realm}
+              />
               <CharacterArmory
                 key={selected.id}
                 character={armory.character}
@@ -288,7 +305,9 @@ function HeroChip({
   editing,
   confirming,
   busy,
+  pinned,
   onSelect,
+  onPin,
   onRemove,
   onCancelConfirm,
 }: {
@@ -297,7 +316,9 @@ function HeroChip({
   editing: boolean;
   confirming: boolean;
   busy: boolean;
+  pinned: boolean;
   onSelect: () => void;
+  onPin: () => void;
   onRemove: () => void;
   onCancelConfirm: () => void;
 }) {
@@ -345,6 +366,21 @@ function HeroChip({
           </span>
         </span>
       </button>
+
+      {!editing && (
+        <button
+          type="button"
+          onClick={onPin}
+          aria-label={pinned ? `Unpin ${hero.firstName}` : `Pin ${hero.firstName}`}
+          aria-pressed={pinned}
+          className={cn(
+            "pressable flex size-9 items-center justify-center rounded-lg",
+            pinned ? "text-primary" : "text-muted-foreground hover:text-foreground",
+          )}
+        >
+          <Pin className={cn("size-3.5", pinned && "fill-current")} aria-hidden />
+        </button>
+      )}
 
       {editing && (
         <div className="flex items-center gap-0.5 pr-0.5">

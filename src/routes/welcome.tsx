@@ -76,6 +76,7 @@ function Welcome() {
             <li className="eclipse-chip">Gear & build library</li>
             <li className="eclipse-chip">Warband social</li>
             <li className="eclipse-chip">Azeroth Advisor</li>
+            <li className="eclipse-chip">Ctrl/Cmd+K palette</li>
           </ul>
 
           <div className="animate-fade-up eclipse-panel w-full text-left [--delay:180ms]">

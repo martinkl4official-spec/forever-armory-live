@@ -12,21 +12,24 @@
 | 2 Home / Heroes / Social Eclipse chrome | done |
 | 3 Intelligence Progress + Advisor | done |
 | 4 Settings, Compare, Lookup drawer, Journal, Notifications | done |
-| Verify / docs | done (tsc + 55 tests + vite build) |
+| Verify / docs | done |
+| Hour deepen: palette, pins, export, accents, focus | done |
 | Prod migrate / deploy | **not** done |
 
 ## Shipped in this update
 
-- `src/styles/eclipse.css` — full-app Eclipse language
+- `src/styles/eclipse.css` — full-app Eclipse language (+ density / focus / print)
 - `AppShell` — scroll shell, lookup drawer, notification sheet
 - Redesigned Welcome, Auth, Home command center
 - Social + Heroes chrome on Eclipse shell
-- Settings (`/app/settings`) — quality / motion / compact home
-- Hero compare (`/app/compare`)
+- Settings — quality / motion / compact / accent / density / focus / hide FAB
+- Hero compare (+ swap, race/realm, deep links)
 - Intelligence tabs: Progression + Advisor (rule-based, no fake BiS)
-- Activity journal on Home from equipment snapshots
-- AppTabs badges for social alerts
-- Advisor unit tests
+- Command palette (Ctrl/Cmd+K), `g` chords (+ lookup), `?` hints
+- Pin favorites, Home pinned strip, Armory copy/share/export/print
+- Talent build text export, gear-set duplicate, Home skeleton
+- Activity journal, AppTabs badges, Offline banner, QuickFab
+- Advisor unit tests + pins/settings/export tests
 
 ## Non-negotiables kept
 
@@ -35,14 +38,6 @@
 - No auto production migration / deploy
 - Blizzard character contracts preserved
 
-## Later adds in-session
-
-- Shared build import by token
-- Warband heroes strip on Social
-- Dungeon stub catalog (no loot invent)
-- Offline banner, QuickFab, view-transition polish
-- Auth copy refresh
-
 ## Resume
 
-Continue on `eclipse/full-redesign`. Prefer authenticated mobile QA + deeper Heroes paperdoll restyle next. Do not auto-deploy.
+Continue on `eclipse/full-redesign`. Prefer authenticated mobile QA next. Do not auto-deploy.

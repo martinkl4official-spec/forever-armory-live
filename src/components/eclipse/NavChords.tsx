@@ -37,6 +37,7 @@ export function NavChords() {
       if (key === "i") void navigate({ to: "/app/intelligence", viewTransition: true });
       if (key === "s") void navigate({ to: "/app/social", viewTransition: true });
       if (key === "c") void navigate({ to: "/app/compare", viewTransition: true });
+      if (key === "l") void navigate({ to: "/lookup", viewTransition: true });
       if (key === ",") void navigate({ to: "/app/settings", viewTransition: true });
     }
 

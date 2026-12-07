@@ -48,4 +48,20 @@ describe("eclipse advisor", () => {
     expect(tips.some((t) => t.id === "empty-slots")).toBe(true);
     expect(tips.every((t) => !/bis/i.test(t.title + t.detail))).toBe(true);
   });
+
+  it("celebrates a complete companion stack without fabricating loot", () => {
+    const tips = buildAdvisorTips({
+      hasHero: true,
+      level: 60,
+      itemLevel: 66,
+      equippedCount: 17,
+      liveTalentPoints: 51,
+      liveTalentState: "loaded",
+      talentBuildCount: 2,
+      gearSetCount: 1,
+      socialAlerts: 0,
+    });
+    expect(tips.some((t) => t.id === "companion-ready")).toBe(true);
+    expect(tips.every((t) => !/bis/i.test(t.title + t.detail))).toBe(true);
+  });
 });

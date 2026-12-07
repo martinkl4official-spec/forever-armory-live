@@ -1,10 +1,13 @@
 import { useMemo, useState } from "react";
-import { createFileRoute } from "@tanstack/react-router";
+import { Link, createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { GitCompare } from "lucide-react";
+import { ArrowLeftRight, GitCompare } from "lucide-react";
 
 import { AppShell } from "@/components/eclipse/AppShell";
+import { StatDelta } from "@/components/eclipse/StatDelta";
+import { Button } from "@/components/ui/button";
+import { ECLIPSE_EMPTY } from "@/lib/eclipse-copy";
 import { listMyHeroes } from "@/lib/heroes.functions";
 import { guardJourney } from "@/lib/journey-guard";
 import type { Hero } from "@/lib/journey-types";
@@ -48,12 +51,10 @@ function ComparePage() {
       </header>
 
       {roster.length < 2 ? (
-        <div className="eclipse-panel text-sm text-muted-foreground">
-          Save at least two heroes to compare them.
-        </div>
+        <div className="eclipse-empty text-sm">{ECLIPSE_EMPTY.compareNeedTwo}</div>
       ) : (
         <>
-          <div className="mb-4 grid gap-3 sm:grid-cols-2">
+          <div className="mb-4 grid gap-3 sm:grid-cols-[1fr_auto_1fr] sm:items-end">
             <label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
               Hero A
               <select
@@ -68,6 +69,20 @@ function ComparePage() {
                 ))}
               </select>
             </label>
+            <Button
+              type="button"
+              size="sm"
+              variant="secondary"
+              className="mx-auto"
+              aria-label="Swap heroes"
+              onClick={() => {
+                setLeftId(right?.id ?? "");
+                setRightId(left?.id ?? "");
+              }}
+            >
+              <ArrowLeftRight className="size-3.5" aria-hidden />
+              Swap
+            </Button>
             <label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
               Hero B
               <select
@@ -110,9 +125,42 @@ function ComparePage() {
                 </span>
               </li>
               <li className="eclipse-list-item text-sm">
+                <span className="text-muted-foreground">Race</span>
+                <span className="ml-auto text-foreground">
+                  {left.race ?? "—"} vs {right.race ?? "—"}
+                </span>
+              </li>
+              <li className="eclipse-list-item text-sm">
                 <span className="text-muted-foreground">Faction</span>
                 <span className="ml-auto text-foreground">
                   {left.faction ?? "—"} vs {right.faction ?? "—"}
+                </span>
+              </li>
+              <li className="eclipse-list-item text-sm">
+                <span className="text-muted-foreground">Realm</span>
+                <span className="ml-auto text-foreground">
+                  {left.realm ?? "—"} vs {right.realm ?? "—"}
+                </span>
+              </li>
+              <li className="eclipse-list-item text-sm">
+                <span className="text-muted-foreground">Open</span>
+                <span className="ml-auto flex flex-wrap justify-end gap-2">
+                  <Link
+                    to="/app/heroes"
+                    search={{ hero: left.id }}
+                    viewTransition
+                    className="text-primary underline-offset-2 hover:underline"
+                  >
+                    {left.firstName}
+                  </Link>
+                  <Link
+                    to="/app/heroes"
+                    search={{ hero: right.id }}
+                    viewTransition
+                    className="text-primary underline-offset-2 hover:underline"
+                  >
+                    {right.firstName}
+                  </Link>
                 </span>
               </li>
             </ul>
@@ -156,16 +204,22 @@ function DiffRow({
   const av = a ?? null;
   const bv = b ?? null;
   let note = "Same or unknown";
+  let delta: number | null = null;
   if (av != null && bv != null && av !== bv) {
     const win = better === "higher" ? (av > bv ? "A" : "B") : av < bv ? "A" : "B";
     note = `${win} higher (${av} vs ${bv})`;
+    delta = av - bv;
   } else if (av != null && bv != null) {
     note = `Tied at ${av}`;
+    delta = 0;
   }
   return (
     <li className="eclipse-list-item text-sm">
       <span className="text-muted-foreground">{label}</span>
-      <span className={cn("ml-auto text-foreground")}>{note}</span>
+      <span className={cn("ml-auto flex items-center gap-2 text-foreground")}>
+        <StatDelta value={delta} />
+        <span>{note}</span>
+      </span>
     </li>
   );
 }

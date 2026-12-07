@@ -4,12 +4,17 @@ import { createFileRoute } from "@tanstack/react-router";
 import { AppShell } from "@/components/eclipse/AppShell";
 import { Button } from "@/components/ui/button";
 import type { VisualQuality } from "@/lib/ascension";
-import { loadEclipseSettings, saveEclipseSettings } from "@/lib/eclipse-settings";
+import {
+  loadEclipseSettings,
+  saveEclipseSettings,
+  type EclipseAccent,
+  type EclipseDensity,
+} from "@/lib/eclipse-settings";
 import { guardJourney } from "@/lib/journey-guard";
 
 export const Route = createFileRoute("/app/settings")({
   beforeLoad: () => guardJourney(["app"]),
-  head: () => ({ meta: [{ title: "Settings — Forever Armory" }] }),
+  head: () => ({ meta: [{ title: "Settings — Forever Armory Eclipse" }] }),
   component: SettingsPage,
 });
 
@@ -18,6 +23,10 @@ function SettingsPage() {
   const [quality, setQuality] = useState<VisualQuality>("medium");
   const [reduceMotion, setReduceMotion] = useState(false);
   const [compactHome, setCompactHome] = useState(false);
+  const [density, setDensity] = useState<EclipseDensity>("comfortable");
+  const [accent, setAccent] = useState<EclipseAccent>("gold");
+  const [focusMode, setFocusMode] = useState(false);
+  const [hideFab, setHideFab] = useState(false);
   const [saved, setSaved] = useState(false);
 
   useEffect(() => {
@@ -25,17 +34,29 @@ function SettingsPage() {
     setQuality(s.visualQuality);
     setReduceMotion(s.preferReducedMotion);
     setCompactHome(s.compactHome);
+    setDensity(s.density);
+    setAccent(s.accent);
+    setFocusMode(s.focusMode);
+    setHideFab(s.hideFab);
   }, []);
 
-  function persist(next?: {
-    visualQuality?: VisualQuality;
-    preferReducedMotion?: boolean;
-    compactHome?: boolean;
-  }) {
+  function persist(next?: Partial<{
+    visualQuality: VisualQuality;
+    preferReducedMotion: boolean;
+    compactHome: boolean;
+    density: EclipseDensity;
+    accent: EclipseAccent;
+    focusMode: boolean;
+    hideFab: boolean;
+  }>) {
     saveEclipseSettings({
       visualQuality: next?.visualQuality ?? quality,
       preferReducedMotion: next?.preferReducedMotion ?? reduceMotion,
       compactHome: next?.compactHome ?? compactHome,
+      density: next?.density ?? density,
+      accent: next?.accent ?? accent,
+      focusMode: next?.focusMode ?? focusMode,
+      hideFab: next?.hideFab ?? hideFab,
     });
     setSaved(true);
     window.setTimeout(() => setSaved(false), 1600);
@@ -46,7 +67,9 @@ function SettingsPage() {
       <header className="mb-5">
         <p className="eclipse-kicker">Eclipse</p>
         <h1 className="eclipse-title">Settings</h1>
-        <p className="eclipse-sub">Tune motion, visual budget, and Home density. Stored on this device.</p>
+        <p className="eclipse-sub">
+          Motion, density, accent, focus mode, and Home chrome. Stored on this device.
+        </p>
       </header>
 
       <div className="eclipse-settings-grid">
@@ -73,59 +96,103 @@ function SettingsPage() {
           </p>
         </section>
 
-        <div className="eclipse-toggle-row">
-          <div>
-            <p className="text-sm font-semibold text-foreground">Prefer reduced motion</p>
-            <p className="text-xs text-muted-foreground">Disables decorative pulsing and softens transitions.</p>
+        <section className="eclipse-panel space-y-3">
+          <p className="eclipse-kicker">Accent</p>
+          <div className="flex flex-wrap gap-2">
+            {(["gold", "ember", "frost", "verdant"] as EclipseAccent[]).map((a) => (
+              <Button
+                key={a}
+                type="button"
+                size="sm"
+                variant={accent === a ? "default" : "secondary"}
+                onClick={() => {
+                  setAccent(a);
+                  persist({ accent: a });
+                }}
+              >
+                {a}
+              </Button>
+            ))}
           </div>
-          <button
-            type="button"
-            role="switch"
-            aria-checked={reduceMotion}
-            className={`pressable relative h-7 w-12 rounded-full border border-border/60 transition-colors ${
-              reduceMotion ? "bg-primary" : "bg-background"
-            }`}
-            onClick={() => {
-              const next = !reduceMotion;
-              setReduceMotion(next);
-              persist({ preferReducedMotion: next });
-            }}
-          >
-            <span
-              className={`absolute top-0.5 size-5 rounded-full bg-foreground transition-transform ${
-                reduceMotion ? "translate-x-6" : "translate-x-0.5"
-              }`}
-            />
-          </button>
-        </div>
+          <p className="text-xs text-muted-foreground">
+            Gold is the Eclipse default. Accents retint primary chrome only — never invents game data.
+          </p>
+        </section>
 
-        <div className="eclipse-toggle-row">
-          <div>
-            <p className="text-sm font-semibold text-foreground">Compact Home</p>
-            <p className="text-xs text-muted-foreground">Tighter command-center spacing on Home.</p>
+        <section className="eclipse-panel space-y-3">
+          <p className="eclipse-kicker">Density</p>
+          <div className="flex flex-wrap gap-2">
+            {(["comfortable", "compact"] as EclipseDensity[]).map((d) => (
+              <Button
+                key={d}
+                type="button"
+                size="sm"
+                variant={density === d ? "default" : "secondary"}
+                onClick={() => {
+                  setDensity(d);
+                  persist({ density: d });
+                }}
+              >
+                {d}
+              </Button>
+            ))}
           </div>
-          <button
-            type="button"
-            role="switch"
-            aria-checked={compactHome}
-            className={`pressable relative h-7 w-12 rounded-full border border-border/60 transition-colors ${
-              compactHome ? "bg-primary" : "bg-background"
-            }`}
-            onClick={() => {
-              const next = !compactHome;
-              setCompactHome(next);
-              persist({ compactHome: next });
-            }}
-          >
-            <span
-              className={`absolute top-0.5 size-5 rounded-full bg-foreground transition-transform ${
-                nextTranslate(compactHome)
-              }`}
-            />
-          </button>
-        </div>
+        </section>
+
+        <ToggleRow
+          title="Prefer reduced motion"
+          detail="Disables decorative pulsing and softens transitions."
+          on={reduceMotion}
+          onToggle={() => {
+            const next = !reduceMotion;
+            setReduceMotion(next);
+            persist({ preferReducedMotion: next });
+          }}
+        />
+
+        <ToggleRow
+          title="Compact Home"
+          detail="Tighter command-center spacing on Home."
+          on={compactHome}
+          onToggle={() => {
+            const next = !compactHome;
+            setCompactHome(next);
+            persist({ compactHome: next });
+          }}
+        />
+
+        <ToggleRow
+          title="Intelligence focus mode"
+          detail="Dims decorative chrome on Intelligence so talents and gear stay front."
+          on={focusMode}
+          onToggle={() => {
+            const next = !focusMode;
+            setFocusMode(next);
+            persist({ focusMode: next });
+          }}
+        />
+
+        <ToggleRow
+          title="Hide quick actions FAB"
+          detail="Removes the floating Home action button on this device."
+          on={hideFab}
+          onToggle={() => {
+            const next = !hideFab;
+            setHideFab(next);
+            persist({ hideFab: next });
+          }}
+        />
 
         {saved && <p className="text-sm text-primary">Saved on this device.</p>}
+
+        <section className="eclipse-panel space-y-2">
+          <p className="eclipse-kicker">Shortcuts</p>
+          <p className="text-sm text-muted-foreground">
+            Press <kbd className="rounded border border-border/60 px-1 font-mono text-xs">?</kbd> for
+            chords, or <kbd className="rounded border border-border/60 px-1 font-mono text-xs">Ctrl/Cmd+K</kbd>{" "}
+            for the command palette.
+          </p>
+        </section>
 
         <section className="eclipse-panel space-y-2">
           <p className="eclipse-kicker">Install</p>
@@ -148,6 +215,38 @@ function SettingsPage() {
   );
 }
 
-function nextTranslate(on: boolean) {
-  return on ? "translate-x-6" : "translate-x-0.5";
+function ToggleRow({
+  title,
+  detail,
+  on,
+  onToggle,
+}: {
+  title: string;
+  detail: string;
+  on: boolean;
+  onToggle: () => void;
+}) {
+  return (
+    <div className="eclipse-toggle-row">
+      <div>
+        <p className="text-sm font-semibold text-foreground">{title}</p>
+        <p className="text-xs text-muted-foreground">{detail}</p>
+      </div>
+      <button
+        type="button"
+        role="switch"
+        aria-checked={on}
+        className={`pressable relative h-7 w-12 rounded-full border border-border/60 transition-colors ${
+          on ? "bg-primary" : "bg-background"
+        }`}
+        onClick={onToggle}
+      >
+        <span
+          className={`absolute top-0.5 size-5 rounded-full bg-foreground transition-transform ${
+            on ? "translate-x-6" : "translate-x-0.5"
+          }`}
+        />
+      </button>
+    </div>
+  );
 }

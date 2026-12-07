@@ -5,6 +5,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { Check, Clock3, Loader2, Swords, UserPlus, UserRound, Users, X } from "lucide-react";
 
 import { AppShell } from "@/components/eclipse/AppShell";
+import { PresenceStrip } from "@/components/eclipse/PresenceStrip";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ECLIPSE_EMPTY } from "@/lib/eclipse-copy";
@@ -128,6 +129,23 @@ function SocialPage() {
             <p className="eclipse-sub">
               Find friends by Player ID and send a Let&apos;s Play.
             </p>
+            <PresenceStrip
+              className="mt-3"
+              items={[
+                { id: "friends", label: `${friends.length} in warband`, tone: "good" },
+                {
+                  id: "requests",
+                  label: `${incoming.length} requests`,
+                  tone: incoming.length > 0 ? "hot" : "neutral",
+                },
+                {
+                  id: "invites",
+                  label: `${incomingInvites.length} invites`,
+                  tone: incomingInvites.length > 0 ? "hot" : "neutral",
+                },
+                { id: "out", label: `${outgoing.length} outgoing` },
+              ]}
+            />
           </header>
 
           <section className="eclipse-panel">

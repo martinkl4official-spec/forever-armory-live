@@ -5,6 +5,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { ScrollText, Search as SearchIcon, UserX } from "lucide-react";
 
+import { ArmoryTools } from "@/components/eclipse/ArmoryTools";
 import { JourneyBackdrop } from "@/components/journey/JourneyBackdrop";
 import { JourneyEmblem } from "@/components/journey/JourneyEmblem";
 import { Button } from "@/components/ui/button";
@@ -161,11 +162,21 @@ function Index() {
           {!hasName && <EmptyState />}
           {hasName && result.isPending && <ArmoryLoading />}
           {hasName && result.data?.status === "ok" && (
-            <CharacterArmory
-              key={searchedLabel}
-              character={result.data.character}
-              source={result.data.source}
-            />
+            <div className="space-y-2">
+              <ArmoryTools
+                firstName={result.data.character.name}
+                lastName={result.data.character.surname ?? ""}
+                className={result.data.character.className}
+                level={result.data.character.level}
+                itemLevel={result.data.character.itemLevel ?? null}
+                realm={result.data.character.realm}
+              />
+              <CharacterArmory
+                key={searchedLabel}
+                character={result.data.character}
+                source={result.data.source}
+              />
+            </div>
           )}
         </div>
         {hasName && result.data?.status === "not_found" && (

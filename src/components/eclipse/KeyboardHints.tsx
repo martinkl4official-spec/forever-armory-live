@@ -10,11 +10,13 @@ import {
 
 const HINTS = [
   { keys: "?", label: "Open this shortcut sheet" },
+  { keys: "Ctrl/Cmd+K", label: "Command palette" },
   { keys: "g h", label: "Go Home" },
   { keys: "g r", label: "Go Heroes" },
   { keys: "g i", label: "Go Intelligence" },
   { keys: "g s", label: "Go Social" },
   { keys: "g c", label: "Compare heroes" },
+  { keys: "g l", label: "Lookup" },
   { keys: "g ,", label: "Settings" },
 ];
 

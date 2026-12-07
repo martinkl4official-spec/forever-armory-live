@@ -73,8 +73,11 @@ import {
 import { totalPointsSpent } from "@/lib/intelligence/talent-rules";
 import { classLightKey } from "@/lib/ascension";
 import { buildAdvisorTips, countCoreEquipped } from "@/lib/eclipse-advisor";
+import { copyText, downloadTextFile } from "@/lib/eclipse-clipboard";
 import { FOREVER_DUNGEON_STUBS } from "@/data/forever-dungeons-stub";
 import { ECLIPSE_EMPTY } from "@/lib/eclipse-copy";
+import { formatTalentBuildExport } from "@/lib/eclipse-export-build";
+import { loadEclipseSettings, saveEclipseSettings } from "@/lib/eclipse-settings";
 import { listMyHeroes } from "@/lib/heroes.functions";
 import { guardJourney } from "@/lib/journey-guard";
 import type { Hero } from "@/lib/journey-types";
@@ -135,6 +138,11 @@ function IntelligencePage() {
   const { tab, hero: heroParam } = Route.useSearch();
   const navigate = Route.useNavigate();
   const queryClient = useQueryClient();
+  const [focusMode, setFocusMode] = useState(false);
+
+  useEffect(() => {
+    setFocusMode(loadEclipseSettings().focusMode);
+  }, []);
 
   const listHeroes = useServerFn(listMyHeroes);
   const loadSocial = useServerFn(getSocialSnapshot);
@@ -353,8 +361,25 @@ function IntelligencePage() {
       <JourneyTopBar profile={journey.profile} />
       <AppTabs active="intelligence" socialBadge={socialBadge} />
 
-      <div className="intel-root eclipse-root flex-1" data-class={classKey}>
+      <div
+        className={cn("intel-root eclipse-root flex-1", focusMode && "is-focus")}
+        data-class={classKey}
+      >
         <div className="intel-chrome">
+          <div className="flex items-center justify-end px-2 pt-1">
+            <button
+              type="button"
+              className="eclipse-chip pressable text-[11px]"
+              aria-pressed={focusMode}
+              onClick={() => {
+                const next = !focusMode;
+                setFocusMode(next);
+                saveEclipseSettings({ focusMode: next });
+              }}
+            >
+              {focusMode ? "Exit focus" : "Focus mode"}
+            </button>
+          </div>
           <HeroContextBar
             hero={selectedHero}
             roster={roster}
@@ -1250,6 +1275,29 @@ function BuildsPanel({
                     </button>
                     <button type="button" className="intel-mini-btn" onClick={() => onShare(b)}>
                       {b.shareEnabled ? "Unshare" : "Share"}
+                    </button>
+                    <button
+                      type="button"
+                      className="intel-mini-btn"
+                      onClick={() => {
+                        const text = formatTalentBuildExport({
+                          name: b.name,
+                          classSlug: b.classSlug,
+                          level: b.levelCap,
+                          allocation: b.allocation,
+                          note: b.notes,
+                        });
+                        void copyText(text).then((ok) => {
+                          if (!ok) {
+                            downloadTextFile(
+                              `${b.name.replace(/\s+/g, "-").toLowerCase()}-talents.txt`,
+                              text,
+                            );
+                          }
+                        });
+                      }}
+                    >
+                      Export
                     </button>
                     <button
                       type="button"

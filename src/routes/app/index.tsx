@@ -16,6 +16,7 @@ import {
 import { ActivityJournal } from "@/components/eclipse/ActivityJournal";
 import { AppShell } from "@/components/eclipse/AppShell";
 import { FactionBadge } from "@/components/eclipse/FactionBadge";
+import { PinnedRoster } from "@/components/eclipse/PinnedRoster";
 import { HomeSkeleton } from "@/components/eclipse/SkeletonBlock";
 import { QuickFab } from "@/components/eclipse/QuickFab";
 import { IosInstallHint } from "@/components/pwa/IosInstallHint";
@@ -23,6 +24,7 @@ import { Button } from "@/components/ui/button";
 import { classLightKey } from "@/lib/ascension";
 import { buildAdvisorTips } from "@/lib/eclipse-advisor";
 import { ECLIPSE_EMPTY } from "@/lib/eclipse-copy";
+import { loadPinnedHeroIds } from "@/lib/eclipse-pins";
 import { loadEclipseSettings } from "@/lib/eclipse-settings";
 import { listMyHeroes } from "@/lib/heroes.functions";
 import {
@@ -49,9 +51,14 @@ function HomeHub() {
   const loadGearSets = useServerFn(listMyGearSets);
   const loadHeroCtx = useServerFn(getHeroIntelligenceContext);
   const [compact, setCompact] = useState(false);
+  const [hideFab, setHideFab] = useState(false);
+  const [pinnedIds, setPinnedIds] = useState<string[]>([]);
 
   useEffect(() => {
-    setCompact(loadEclipseSettings().compactHome);
+    const s = loadEclipseSettings();
+    setCompact(s.compactHome);
+    setHideFab(s.hideFab);
+    setPinnedIds(loadPinnedHeroIds());
   }, []);
 
   const heroesQuery = useQuery({
@@ -77,6 +84,10 @@ function HomeHub() {
 
   const roster = heroesQuery.data ?? [];
   const primary = roster.find((h) => h.isPrimary) ?? roster[0] ?? null;
+  const pinnedHeroes = useMemo(
+    () => roster.filter((h) => pinnedIds.includes(h.id)),
+    [roster, pinnedIds],
+  );
 
   const heroCtxQuery = useQuery({
     queryKey: ["intel-hero-ctx", primary?.id],
@@ -180,6 +191,8 @@ function HomeHub() {
             <span>Alerts</span>
           </div>
         </div>
+
+        <PinnedRoster heroes={pinnedHeroes} />
 
         {socialBadge > 0 && (
           <Link to="/app/social" viewTransition className="eclipse-pulse pressable animate-fade-up [--delay:90ms]">
@@ -301,7 +314,7 @@ function HomeHub() {
 
         <IosInstallHint className="animate-fade-up [--delay:180ms]" />
       </div>
-      <QuickFab {...(primary ? { heroId: primary.id } : {})} />
+      {!hideFab && <QuickFab {...(primary ? { heroId: primary.id } : {})} />}
     </AppShell>
   );
 }

@@ -6,30 +6,99 @@ import {
 
 const REDUCE_MOTION_KEY = "fa-eclipse-reduce-motion";
 const COMPACT_HOME_KEY = "fa-eclipse-compact-home";
+const DENSITY_KEY = "fa-eclipse-density";
+const ACCENT_KEY = "fa-eclipse-accent";
+const FOCUS_MODE_KEY = "fa-eclipse-focus-mode";
+const HIDE_FAB_KEY = "fa-eclipse-hide-fab";
+
+export type EclipseDensity = "comfortable" | "compact";
+export type EclipseAccent = "gold" | "ember" | "frost" | "verdant";
 
 export type EclipseSettings = {
   visualQuality: VisualQuality;
   preferReducedMotion: boolean;
   compactHome: boolean;
+  density: EclipseDensity;
+  accent: EclipseAccent;
+  focusMode: boolean;
+  hideFab: boolean;
 };
 
-export function loadEclipseSettings(): EclipseSettings {
-  if (typeof window === "undefined") {
-    return { visualQuality: "medium", preferReducedMotion: false, compactHome: false };
-  }
-  let preferReducedMotion = false;
-  let compactHome = false;
+const ACCENT_CSS: Record<EclipseAccent, string> = {
+  gold: "",
+  ember: "oklch(0.72 0.16 45)",
+  frost: "oklch(0.78 0.09 230)",
+  verdant: "oklch(0.74 0.12 145)",
+};
+
+function readFlag(key: string): boolean {
   try {
-    preferReducedMotion = window.localStorage.getItem(REDUCE_MOTION_KEY) === "1";
-    compactHome = window.localStorage.getItem(COMPACT_HOME_KEY) === "1";
+    return window.localStorage.getItem(key) === "1";
+  } catch {
+    return false;
+  }
+}
+
+function readDensity(): EclipseDensity {
+  try {
+    const v = window.localStorage.getItem(DENSITY_KEY);
+    return v === "compact" ? "compact" : "comfortable";
+  } catch {
+    return "comfortable";
+  }
+}
+
+function readAccent(): EclipseAccent {
+  try {
+    const v = window.localStorage.getItem(ACCENT_KEY);
+    if (v === "ember" || v === "frost" || v === "verdant" || v === "gold") return v;
   } catch {
     /* private mode */
   }
+  return "gold";
+}
+
+export function loadEclipseSettings(): EclipseSettings {
+  if (typeof window === "undefined") {
+    return {
+      visualQuality: "medium",
+      preferReducedMotion: false,
+      compactHome: false,
+      density: "comfortable",
+      accent: "gold",
+      focusMode: false,
+      hideFab: false,
+    };
+  }
   return {
     visualQuality: resolveVisualQuality(),
-    preferReducedMotion,
-    compactHome,
+    preferReducedMotion: readFlag(REDUCE_MOTION_KEY),
+    compactHome: readFlag(COMPACT_HOME_KEY),
+    density: readDensity(),
+    accent: readAccent(),
+    focusMode: readFlag(FOCUS_MODE_KEY),
+    hideFab: readFlag(HIDE_FAB_KEY),
   };
+}
+
+export function applyEclipseDom(settings: EclipseSettings) {
+  if (typeof window === "undefined") return;
+  const root = document.documentElement;
+  root.dataset["eclipseMotion"] = settings.preferReducedMotion ? "reduce" : "normal";
+  root.dataset["visualQuality"] = settings.visualQuality;
+  root.dataset["eclipseDensity"] = settings.density;
+  root.dataset["eclipseAccent"] = settings.accent;
+  root.dataset["eclipseFocus"] = settings.focusMode ? "on" : "off";
+  root.dataset["eclipseFab"] = settings.hideFab ? "hidden" : "shown";
+
+  const accent = ACCENT_CSS[settings.accent];
+  if (accent) {
+    root.style.setProperty("--primary", accent);
+    root.style.setProperty("--ring", accent);
+  } else {
+    root.style.removeProperty("--primary");
+    root.style.removeProperty("--ring");
+  }
 }
 
 export function saveEclipseSettings(next: Partial<EclipseSettings>): EclipseSettings {
@@ -38,16 +107,21 @@ export function saveEclipseSettings(next: Partial<EclipseSettings>): EclipseSett
     visualQuality: next.visualQuality ?? current.visualQuality,
     preferReducedMotion: next.preferReducedMotion ?? current.preferReducedMotion,
     compactHome: next.compactHome ?? current.compactHome,
+    density: next.density ?? current.density,
+    accent: next.accent ?? current.accent,
+    focusMode: next.focusMode ?? current.focusMode,
+    hideFab: next.hideFab ?? current.hideFab,
   };
   if (typeof window !== "undefined") {
     try {
       persistVisualQuality(merged.visualQuality);
       window.localStorage.setItem(REDUCE_MOTION_KEY, merged.preferReducedMotion ? "1" : "0");
       window.localStorage.setItem(COMPACT_HOME_KEY, merged.compactHome ? "1" : "0");
-      document.documentElement.dataset["eclipseMotion"] = merged.preferReducedMotion
-        ? "reduce"
-        : "normal";
-      document.documentElement.dataset["visualQuality"] = merged.visualQuality;
+      window.localStorage.setItem(DENSITY_KEY, merged.density);
+      window.localStorage.setItem(ACCENT_KEY, merged.accent);
+      window.localStorage.setItem(FOCUS_MODE_KEY, merged.focusMode ? "1" : "0");
+      window.localStorage.setItem(HIDE_FAB_KEY, merged.hideFab ? "1" : "0");
+      applyEclipseDom(merged);
     } catch {
       /* ignore */
     }

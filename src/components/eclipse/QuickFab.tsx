@@ -14,7 +14,7 @@ export function QuickFab({
   return (
     <div
       className={cn(
-        "fixed bottom-[max(5.5rem,calc(var(--safe-bottom)+4.5rem))] right-[max(1rem,var(--safe-right))] z-(--layer-chrome) flex flex-col gap-2 sm:hidden",
+        "eclipse-fab fixed bottom-[max(5.5rem,calc(var(--safe-bottom)+4.5rem))] right-[max(1rem,var(--safe-right))] z-(--layer-chrome) flex flex-col gap-2 sm:hidden",
         className,
       )}
     >
