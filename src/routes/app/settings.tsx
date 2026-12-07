@@ -4,6 +4,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { AppShell } from "@/components/eclipse/AppShell";
 import { DesktopChordHint } from "@/components/eclipse/DesktopChordHint";
 import { SoftDivider } from "@/components/eclipse/SoftDivider";
+import { SurfaceCard } from "@/components/eclipse/SurfaceCard";
 import { Button } from "@/components/ui/button";
 import type { VisualQuality } from "@/lib/ascension";
 import { clearDismissedTips } from "@/lib/eclipse-dismissed-tips";
@@ -205,14 +206,13 @@ function SettingsPage() {
           </p>
         </section>
 
-        <section className="eclipse-panel space-y-2">
-          <p className="eclipse-kicker">About Eclipse</p>
+        <SurfaceCard kicker="About Eclipse">
           <p className="text-sm text-muted-foreground">
             Forever Armory Eclipse redesigns the full companion experience while keeping Blizzard Forever
             data, Supabase auth, and Intelligence providers provenance-first. ForeverDB stays offline until
             configured.
           </p>
-        </section>
+        </SurfaceCard>
 
         <section className="eclipse-panel space-y-3">
           <p className="eclipse-kicker">Reset</p>
