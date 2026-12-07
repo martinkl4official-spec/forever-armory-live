@@ -15,6 +15,7 @@ import { z } from "zod";
 
 import { ProgressRing } from "@/components/eclipse/ProgressRing";
 import { ShareBuildCard } from "@/components/eclipse/ShareBuildCard";
+import { SlotHeatmap } from "@/components/eclipse/SlotHeatmap";
 import { AppTabs } from "@/components/journey/AppTabs";
 import { JourneyTopBar } from "@/components/journey/JourneyTopBar";
 import { TalentCalculator } from "@/components/intelligence/TalentCalculator";
@@ -996,6 +997,16 @@ function GearPanel({
           <p className="intel-muted mt-3">No equipment loaded for this hero.</p>
         )}
 
+        {equipped.length > 0 && (
+          <div className="mt-3">
+            <SlotHeatmap
+              bySlot={equippedBySlot}
+              selectedSlot={selected?.slot ?? null}
+              onSelect={(item) => onSelect(item)}
+            />
+          </div>
+        )}
+
         <div className="mt-3 space-y-3">
           {SLOT_GROUPS.map((group) => (
             <div key={group.id}>
@@ -1260,7 +1271,7 @@ function BuildsPanel({
             const slots = Object.keys(s.slots);
             const obtained = slots.filter((k) => s.slots[k]?.obtained).length;
             return (
-              <li key={s.id} className="intel-build-card">
+              <li key={s.id} className="intel-build-card space-y-2">
                 <div className="flex items-start justify-between gap-2">
                   <div>
                     <p className="font-medium text-foreground">{s.name}</p>
@@ -1277,6 +1288,10 @@ function BuildsPanel({
                     <Trash2 className="size-3.5" />
                   </button>
                 </div>
+                <ProgressRing
+                  value={slots.length ? obtained / slots.length : 0}
+                  label="Target completion"
+                />
               </li>
             );
           })}

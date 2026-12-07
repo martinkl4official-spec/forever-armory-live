@@ -174,18 +174,16 @@ function Message({
   withHero?: boolean;
 }) {
   return (
-    <div className="panel-ascended edge-lit relative flex min-h-full items-center overflow-hidden px-5 py-9 sm:px-12 lg:px-16">
+    <div className="eclipse-root relative flex min-h-full items-center overflow-hidden px-5 py-9 sm:px-12 lg:px-16">
+      <div className="eclipse-welcome-aurora opacity-50" aria-hidden />
       {withHero && <JourneyBackdrop contained />}
-      <div className="animate-fade-up relative z-10 w-full max-w-xl">
+      <div className="animate-fade-up eclipse-panel relative z-10 w-full max-w-xl">
         <div className="mb-4 flex size-11 items-center justify-center rounded-xl border border-primary/30 bg-background/75 text-primary sm:mb-5">
           <Icon className="size-5" aria-hidden />
         </div>
-        <h1 className="max-w-[14ch] text-3xl font-bold leading-tight break-words text-gold sm:text-5xl">
-          {title}
-        </h1>
-        <p className="mt-3 max-w-[32ch] text-sm leading-relaxed text-foreground/85 sm:text-base">
-          {children}
-        </p>
+        <p className="eclipse-kicker">Lookup</p>
+        <h1 className="eclipse-title max-w-[16ch] break-words">{title}</h1>
+        <p className="eclipse-sub max-w-[36ch]">{children}</p>
       </div>
     </div>
   );

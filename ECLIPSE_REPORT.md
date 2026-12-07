@@ -35,11 +35,13 @@ Eclipse is a full-app redesign and feature expansion of Forever Armory: new visu
 - Hero compare, Settings (quality/motion/compact), Party Intelligence teaser
 - Social warband header on Eclipse shell
 - Welcome/Auth/Onboarding/Lookup/404 Eclipse surfaces
+- Slot heatmap, What’s New sheet, desktop `g` chords + `?` hints
+- Warband primary-hero strip; dungeon stub catalog (no loot invent)
 
 ## Verification
 
 - `tsc --noEmit`: clean
-- Vitest: **55** tests passed
+- Vitest: **58+** tests passed
 - `vite build`: OK
 
 ## Still open
