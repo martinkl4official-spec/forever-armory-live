@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Bell, Search, Settings } from "lucide-react";
+import { Bell, Command, Search, Settings } from "lucide-react";
 
 import type { Profile } from "@/lib/journey-types";
 import { cn } from "@/lib/utils";
@@ -35,6 +35,15 @@ export function JourneyTopBar({
         </Link>
 
         <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">
+          <button
+            type="button"
+            className="pressable hidden size-10 place-items-center rounded-lg border border-border/50 bg-background/40 text-muted-foreground hover:text-foreground md:grid"
+            onClick={() => window.dispatchEvent(new Event("eclipse:open-palette"))}
+            aria-label="Open command palette"
+            title="Ctrl/Cmd+K"
+          >
+            <Command className="size-4" aria-hidden />
+          </button>
           {onOpenLookup && (
             <button
               type="button"

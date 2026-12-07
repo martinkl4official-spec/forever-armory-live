@@ -13,32 +13,23 @@
 | 3 Intelligence Progress + Advisor | done |
 | 4 Settings, Compare, Lookup drawer, Journal, Notifications | done |
 | Verify / docs | done |
-| Hour deepen: palette, pins, export, accents, focus | done |
-| Hour deepen 2: filter, notes, providers, greetings | done |
+| Hour deepen 1–N (palette → gaps → a11y) | done / continuing |
 | Prod migrate / deploy | **not** done |
 
-## Shipped in this update
+## Hour deepen inventory
 
-- `src/styles/eclipse.css` — full-app Eclipse language (+ density / focus / print)
-- `AppShell` — scroll shell, lookup drawer, notification sheet
-- Redesigned Welcome, Auth, Home command center
-- Social + Heroes chrome on Eclipse shell
-- Settings — quality / motion / compact / accent / density / focus / hide FAB
-- Hero compare (+ swap, race/realm, deep links)
-- Intelligence tabs: Progression + Advisor (rule-based, no fake BiS)
-- Command palette (Ctrl/Cmd+K), `g` chords (+ lookup), `?` hints
-- Pin favorites, Home pinned strip, Armory copy/share/export/print
-- Talent build text export, gear-set duplicate, Home skeleton
-- Activity journal, AppTabs badges, Offline banner, QuickFab
-- Advisor unit tests + pins/settings/export tests
+- Command palette (+ recents, topbar button) · chords · hints · What’s New v2
+- Pins · filter · local notes · empty-slot gaps · Armory tools
+- Talent/gear export · duplicates · library filter · focus mode
+- Accents / density / FAB / reset prefs · cross-tab sync
+- Roster facts · Intel jump · Provider badges · Copy Player ID
+- Compare wide + swap + deltas · offline restore · skip link
+- Home skeleton / greetings · print CSS · PWA gold theme
 
-## Non-negotiables kept
+## Tests
 
-- No secrets committed
-- ForeverDB still dormant without key
-- No auto production migration / deploy
-- Blizzard character contracts preserved
+Vitest ~70 · `tsc` clean · `vite build` OK
 
 ## Resume
 
-Continue on `eclipse/full-redesign`. Prefer authenticated mobile QA next. Do not auto-deploy.
+Authenticated visual QA next. Do **not** auto-deploy or migrate prod.

@@ -143,6 +143,15 @@ export function CommandPalette() {
   }, [query, open]);
 
   useEffect(() => {
+    function onOpenEvent() {
+      setOpen(true);
+      setQuery("");
+    }
+    window.addEventListener("eclipse:open-palette", onOpenEvent);
+    return () => window.removeEventListener("eclipse:open-palette", onOpenEvent);
+  }, []);
+
+  useEffect(() => {
     function onKey(e: KeyboardEvent) {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();

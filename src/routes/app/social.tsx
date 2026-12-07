@@ -377,7 +377,7 @@ function SocialPage() {
             {!social.isLoading && (snapshot || !social.isError) && friends.length === 0 && (
               <div className="eclipse-list-item flex items-center gap-3 px-4 py-5 text-sm text-muted-foreground">
                 <Users className="size-4 shrink-0 text-primary" aria-hidden />
-                No friends yet. Share your Player ID or add theirs above.
+                No friends yet. Copy your Player ID above, or add theirs to start a warband.
               </div>
             )}
             {friends.map((friend) => (

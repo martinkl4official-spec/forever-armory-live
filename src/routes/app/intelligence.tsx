@@ -98,7 +98,7 @@ const searchSchema = z.object({
 export const Route = createFileRoute("/app/intelligence")({
   beforeLoad: () => guardJourney(["app"]),
   validateSearch: searchSchema,
-  head: () => ({ meta: [{ title: "Intelligence — WoW Forever" }] }),
+  head: () => ({ meta: [{ title: "Intelligence — Forever Armory Eclipse" }] }),
   component: IntelligencePage,
 });
 
