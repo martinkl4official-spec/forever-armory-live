@@ -8,6 +8,7 @@ import { SurfaceCard } from "@/components/eclipse/SurfaceCard";
 import { Button } from "@/components/ui/button";
 import type { VisualQuality } from "@/lib/ascension";
 import { clearDismissedTips } from "@/lib/eclipse-dismissed-tips";
+import { qualityLabel } from "@/lib/eclipse-quality-label";
 import {
   loadEclipseSettings,
   saveEclipseSettings,
@@ -91,7 +92,7 @@ function SettingsPage() {
                   persist({ visualQuality: q });
                 }}
               >
-                {q}
+                {qualityLabel(q)}
               </Button>
             ))}
           </div>
