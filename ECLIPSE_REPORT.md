@@ -6,24 +6,26 @@
 
 ## Summary
 
-Forever Armory Eclipse is a full-app redesign plus a dense companion expansion: command-center Home, Intelligence depth, Social warband, desktop power tools, device prefs, exports, pins, notes, resume memory — provenance-first, no fabricated BiS.
+Forever Armory Eclipse is a full-app redesign plus a dense companion expansion on top of Intelligence V4.1: command-center Home, Intelligence depth, Social warband, desktop power tools, device prefs, exports, pins, notes, resume memory — provenance-first, no fabricated BiS.
 
-## Highlights
+## Verify
 
-- Design system `eclipse.css` + AppShell + Welcome/Auth/Home/Heroes/Social
-- Intelligence: progression, advisor, focus mode, exports, duplicates, library filter, provider badges, tab pulse
-- Desktop: Ctrl/Cmd+K palette (recents + resume), `g` chords, `?`, top-bar opener
-- Heroes: pins, filter, notes, empty-slot gaps, Armory tools, sync stamp
-- Home: skeleton, greetings, roster facts, intel jump, dismissible tips
-- Settings: quality/motion/compact/accent/density/focus/FAB/reset/restore tips
-- Social: PresenceStrip, Copy Player ID, friend filter
-- Compare: wide layout, swap, deltas, filter
+- `tsc --noEmit`: clean  
+- Vitest: **76** tests / 29 files  
+- `vite build`: OK  
+- ~25 commits ahead of `788bcfa` on this branch
+
+## Standouts from the hour deepen
+
+- **Ctrl/Cmd+K** command palette (recents + resume) + top-bar opener + `g` chords + `?`
+- **Pins**, hero filter, local notes, empty-slot gaps, Armory copy/share/export/print
+- **Talent/gear export** + duplicates + library filter + focus mode + provider badges
+- **Settings**: accent, density, FAB, reset, restore Advisor tips
+- **Home**: skeleton, greetings, roster facts, intel jump, dismissible tip tones
+- **Social**: PresenceStrip, Copy Player ID, friend filter
+- **Compare**: wide, swap, deltas, filter, EmptyGuide
 - PWA Eclipse naming + gold theme-color
-
-## Verification
-
-`tsc` · Vitest 75+ · vite build OK
 
 ## Open
 
-Authenticated visual QA · ForeverDB when keyed · migrate/deploy on request only
+Authenticated visual QA · ForeverDB when keyed · migrate/deploy only on request
