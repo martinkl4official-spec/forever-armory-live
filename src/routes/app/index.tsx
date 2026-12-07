@@ -20,6 +20,7 @@ import { IntelQuickJump } from "@/components/eclipse/IntelQuickJump";
 import { PinnedRoster } from "@/components/eclipse/PinnedRoster";
 import { RosterFacts } from "@/components/eclipse/RosterFacts";
 import { HomeSkeleton } from "@/components/eclipse/SkeletonBlock";
+import { TipTone } from "@/components/eclipse/TipTone";
 import { QuickFab } from "@/components/eclipse/QuickFab";
 import { IosInstallHint } from "@/components/pwa/IosInstallHint";
 import { Button } from "@/components/ui/button";
@@ -348,11 +349,14 @@ function HomeHub() {
   );
 }
 
-function TipBody({ tip }: { tip: { title: string; detail: string; tone: string } }) {
+function TipBody({ tip }: { tip: { title: string; detail: string; tone: "info" | "action" | "good" } }) {
   return (
-    <span className="min-w-0 flex-1">
-      <strong className="block text-sm text-foreground">{tip.title}</strong>
-      <span className="block text-xs text-muted-foreground">{tip.detail}</span>
+    <span className="flex min-w-0 flex-1 items-start gap-2">
+      <TipTone tone={tip.tone} className="mt-1.5" />
+      <span className="min-w-0 flex-1">
+        <strong className="block text-sm text-foreground">{tip.title}</strong>
+        <span className="block text-xs text-muted-foreground">{tip.detail}</span>
+      </span>
     </span>
   );
 }

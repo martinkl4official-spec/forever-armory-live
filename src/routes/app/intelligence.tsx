@@ -17,6 +17,7 @@ import { ProgressRing } from "@/components/eclipse/ProgressRing";
 import { ProviderBadge } from "@/components/eclipse/ProviderBadge";
 import { ShareBuildCard } from "@/components/eclipse/ShareBuildCard";
 import { SlotHeatmap } from "@/components/eclipse/SlotHeatmap";
+import { TipTone } from "@/components/eclipse/TipTone";
 import { AppTabs } from "@/components/journey/AppTabs";
 import { JourneyTopBar } from "@/components/journey/JourneyTopBar";
 import { TalentCalculator } from "@/components/intelligence/TalentCalculator";
@@ -733,11 +734,20 @@ function IntelligencePage() {
                       className="eclipse-list-item pressable w-full text-left"
                       onClick={() => {
                         if (tip.href === "/app/intelligence") setTab("talents");
+                        else if (tip.href === "/app/heroes")
+                          void navigate({ to: "/app/heroes", viewTransition: true });
+                        else if (tip.href === "/app/social")
+                          void navigate({ to: "/app/social", viewTransition: true });
+                        else if (tip.href === "/app/compare")
+                          void navigate({ to: "/app/compare", viewTransition: true });
                       }}
                     >
-                      <span className="min-w-0 flex-1">
-                        <strong className="block text-sm text-foreground">{tip.title}</strong>
-                        <span className="block text-xs text-muted-foreground">{tip.detail}</span>
+                      <span className="flex min-w-0 flex-1 items-start gap-2">
+                        <TipTone tone={tip.tone} className="mt-1.5" />
+                        <span className="min-w-0 flex-1">
+                          <strong className="block text-sm text-foreground">{tip.title}</strong>
+                          <span className="block text-xs text-muted-foreground">{tip.detail}</span>
+                        </span>
                       </span>
                     </button>
                   </li>

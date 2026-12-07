@@ -5,6 +5,7 @@ import { AppShell } from "@/components/eclipse/AppShell";
 import { DesktopChordHint } from "@/components/eclipse/DesktopChordHint";
 import { Button } from "@/components/ui/button";
 import type { VisualQuality } from "@/lib/ascension";
+import { clearDismissedTips } from "@/lib/eclipse-dismissed-tips";
 import {
   loadEclipseSettings,
   saveEclipseSettings,
@@ -217,33 +218,47 @@ function SettingsPage() {
           <p className="text-xs text-muted-foreground">
             Clears Eclipse device preferences on this browser (pins, notes, and What&apos;s New stay).
           </p>
-          <Button
-            type="button"
-            size="sm"
-            variant="secondary"
-            onClick={() => {
-              setQuality("medium");
-              setReduceMotion(false);
-              setCompactHome(false);
-              setDensity("comfortable");
-              setAccent("gold");
-              setFocusMode(false);
-              setHideFab(false);
-              saveEclipseSettings({
-                visualQuality: "medium",
-                preferReducedMotion: false,
-                compactHome: false,
-                density: "comfortable",
-                accent: "gold",
-                focusMode: false,
-                hideFab: false,
-              });
-              setSaved(true);
-              window.setTimeout(() => setSaved(false), 1600);
-            }}
-          >
-            Reset Eclipse prefs
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              type="button"
+              size="sm"
+              variant="secondary"
+              onClick={() => {
+                setQuality("medium");
+                setReduceMotion(false);
+                setCompactHome(false);
+                setDensity("comfortable");
+                setAccent("gold");
+                setFocusMode(false);
+                setHideFab(false);
+                saveEclipseSettings({
+                  visualQuality: "medium",
+                  preferReducedMotion: false,
+                  compactHome: false,
+                  density: "comfortable",
+                  accent: "gold",
+                  focusMode: false,
+                  hideFab: false,
+                });
+                setSaved(true);
+                window.setTimeout(() => setSaved(false), 1600);
+              }}
+            >
+              Reset Eclipse prefs
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant="ghost"
+              onClick={() => {
+                clearDismissedTips();
+                setSaved(true);
+                window.setTimeout(() => setSaved(false), 1600);
+              }}
+            >
+              Restore Advisor tips
+            </Button>
+          </div>
         </section>
 
         <DesktopChordHint />
