@@ -5,6 +5,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { ArrowLeftRight, GitCompare } from "lucide-react";
 
 import { AppShell } from "@/components/eclipse/AppShell";
+import { EmptyGuide } from "@/components/eclipse/EmptyGuide";
 import { LoadingLine } from "@/components/eclipse/LoadingLine";
 import { MetaRow } from "@/components/eclipse/MetaRow";
 import { StatDelta } from "@/components/eclipse/StatDelta";
@@ -63,7 +64,17 @@ function ComparePage() {
       {rosterQuery.isLoading ? (
         <LoadingLine label="Loading roster…" />
       ) : roster.length < 2 ? (
-        <div className="eclipse-empty text-sm">{ECLIPSE_EMPTY.compareNeedTwo}</div>
+        <EmptyGuide
+          title="Need two heroes"
+          body={ECLIPSE_EMPTY.compareNeedTwo}
+          action={
+            <Button asChild size="sm" variant="hero">
+              <Link to="/onboarding/hero" viewTransition>
+                Add hero
+              </Link>
+            </Button>
+          }
+        />
       ) : (
         <>
           {roster.length > 4 && (
