@@ -14,6 +14,7 @@ import {
 import { z } from "zod";
 
 import { ProgressRing } from "@/components/eclipse/ProgressRing";
+import { ProviderBadge } from "@/components/eclipse/ProviderBadge";
 import { ShareBuildCard } from "@/components/eclipse/ShareBuildCard";
 import { SlotHeatmap } from "@/components/eclipse/SlotHeatmap";
 import { AppTabs } from "@/components/journey/AppTabs";
@@ -431,6 +432,7 @@ function IntelligencePage() {
               onLoadLive={loadLiveIntoCalculator}
               onOpenSources={() => setSourcesOpen(true)}
               loading={heroCtxQuery.isLoading}
+              providers={providers}
             />
           )}
 
@@ -882,6 +884,7 @@ function OverviewPanel({
   onLoadLive,
   onOpenSources,
   loading,
+  providers,
 }: {
   hero: Hero | null;
   level: number;
@@ -899,6 +902,7 @@ function OverviewPanel({
   onLoadLive: () => void;
   onOpenSources: () => void;
   loading: boolean;
+  providers: ProviderCapabilityReport[];
 }) {
   const dist =
     liveTalents?.state === "loaded"
@@ -934,6 +938,14 @@ function OverviewPanel({
             Sources
           </button>
         </div>
+
+        {providers.length > 0 && (
+          <div className="eclipse-chip-row mt-3">
+            {providers.slice(0, 4).map((p) => (
+              <ProviderBadge key={p.id} label={p.label} status={p.status} />
+            ))}
+          </div>
+        )}
 
         <div className="intel-stat-row mt-4">
           <div className="intel-stat">

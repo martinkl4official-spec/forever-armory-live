@@ -14,6 +14,7 @@
 | 4 Settings, Compare, Lookup drawer, Journal, Notifications | done |
 | Verify / docs | done |
 | Hour deepen: palette, pins, export, accents, focus | done |
+| Hour deepen 2: filter, notes, providers, greetings | done |
 | Prod migrate / deploy | **not** done |
 
 ## Shipped in this update

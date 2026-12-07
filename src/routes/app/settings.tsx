@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 
 import { AppShell } from "@/components/eclipse/AppShell";
+import { DesktopChordHint } from "@/components/eclipse/DesktopChordHint";
 import { Button } from "@/components/ui/button";
 import type { VisualQuality } from "@/lib/ascension";
 import {
@@ -210,6 +211,8 @@ function SettingsPage() {
             configured.
           </p>
         </section>
+
+        <DesktopChordHint />
       </div>
     </AppShell>
   );
