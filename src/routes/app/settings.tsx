@@ -4,6 +4,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { AppShell } from "@/components/eclipse/AppShell";
 import { DesktopChordHint } from "@/components/eclipse/DesktopChordHint";
 import { SoftDivider } from "@/components/eclipse/SoftDivider";
+import { SectionHeader } from "@/components/eclipse/SectionHeader";
 import { SurfaceCard } from "@/components/eclipse/SurfaceCard";
 import { Button } from "@/components/ui/button";
 import type { VisualQuality } from "@/lib/ascension";
@@ -69,13 +70,11 @@ function SettingsPage() {
 
   return (
     <AppShell profile={journey.profile} active="home">
-      <header className="mb-5">
-        <p className="eclipse-kicker">Eclipse</p>
-        <h1 className="eclipse-title">Settings</h1>
-        <p className="eclipse-sub">
-          Motion, density, accent, focus mode, and Home chrome. Stored on this device.
-        </p>
-      </header>
+      <SectionHeader
+        kicker="Eclipse"
+        title="Settings"
+        subtitle="Motion, density, accent, focus mode, and Home chrome. Stored on this device."
+      />
 
       <div className="eclipse-settings-grid">
         <section className="eclipse-panel space-y-3">

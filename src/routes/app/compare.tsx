@@ -8,6 +8,7 @@ import { AppShell } from "@/components/eclipse/AppShell";
 import { EmptyGuide } from "@/components/eclipse/EmptyGuide";
 import { LoadingLine } from "@/components/eclipse/LoadingLine";
 import { MetaRow } from "@/components/eclipse/MetaRow";
+import { SectionHeader } from "@/components/eclipse/SectionHeader";
 import { StatDelta } from "@/components/eclipse/StatDelta";
 import { Button } from "@/components/ui/button";
 import { ECLIPSE_EMPTY } from "@/lib/eclipse-copy";
@@ -52,14 +53,12 @@ function ComparePage() {
 
   return (
     <AppShell profile={journey.profile} active="heroes" wide>
-      <header className="mb-5">
-        <p className="eclipse-kicker">Roster</p>
-        <h1 className="eclipse-title flex items-center gap-2">
-          <GitCompare className="size-6" aria-hidden />
-          Compare
-        </h1>
-        <p className="eclipse-sub">Factual side-by-side stats from your saved Forever heroes.</p>
-      </header>
+      <SectionHeader
+        kicker="Roster"
+        title="Compare"
+        subtitle="Factual side-by-side stats from your saved Forever heroes."
+        action={<GitCompare className="size-6 text-primary" aria-hidden />}
+      />
 
       {rosterQuery.isLoading ? (
         <LoadingLine label="Loading roster…" />
