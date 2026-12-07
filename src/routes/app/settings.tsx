@@ -212,6 +212,40 @@ function SettingsPage() {
           </p>
         </section>
 
+        <section className="eclipse-panel space-y-3">
+          <p className="eclipse-kicker">Reset</p>
+          <p className="text-xs text-muted-foreground">
+            Clears Eclipse device preferences on this browser (pins, notes, and What&apos;s New stay).
+          </p>
+          <Button
+            type="button"
+            size="sm"
+            variant="secondary"
+            onClick={() => {
+              setQuality("medium");
+              setReduceMotion(false);
+              setCompactHome(false);
+              setDensity("comfortable");
+              setAccent("gold");
+              setFocusMode(false);
+              setHideFab(false);
+              saveEclipseSettings({
+                visualQuality: "medium",
+                preferReducedMotion: false,
+                compactHome: false,
+                density: "comfortable",
+                accent: "gold",
+                focusMode: false,
+                hideFab: false,
+              });
+              setSaved(true);
+              window.setTimeout(() => setSaved(false), 1600);
+            }}
+          >
+            Reset Eclipse prefs
+          </Button>
+        </section>
+
         <DesktopChordHint />
       </div>
     </AppShell>

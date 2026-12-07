@@ -6,6 +6,7 @@ import { Check, Loader2, Pencil, Pin, Plus, Sparkles, Trash2, X } from "lucide-r
 import { z } from "zod";
 
 import { ArmoryTools } from "@/components/eclipse/ArmoryTools";
+import { EquipmentGaps } from "@/components/eclipse/EquipmentGaps";
 import { HeroNotes } from "@/components/eclipse/HeroNotes";
 import { HeroQuickStats } from "@/components/eclipse/HeroQuickStats";
 import { AppTabs } from "@/components/journey/AppTabs";
@@ -310,6 +311,7 @@ function MyHeroes() {
                 realm={selected.realm}
               />
               <HeroNotes heroId={selected.id} />
+              <EquipmentGaps items={armory.character.items} />
               <CharacterArmory
                 key={selected.id}
                 character={armory.character}

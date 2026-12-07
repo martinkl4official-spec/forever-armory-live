@@ -9,6 +9,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { loadRecentLookups } from "@/lib/eclipse-recents";
 import { cn } from "@/lib/utils";
 
 type PaletteItem = {
@@ -26,8 +27,8 @@ export function CommandPalette() {
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
 
-  const items = useMemo<PaletteItem[]>(
-    () => [
+  const items = useMemo<PaletteItem[]>(() => {
+    const base: PaletteItem[] = [
       {
         id: "home",
         label: "Home",
@@ -108,9 +109,23 @@ export function CommandPalette() {
             viewTransition: true,
           }),
       },
-    ],
-    [navigate],
-  );
+    ];
+
+    const recents = loadRecentLookups().slice(0, 5).map((r) => ({
+      id: `recent-${r.first}-${r.last}`,
+      label: `${r.first} ${r.last}`,
+      hint: "Recent lookup",
+      keywords: `lookup recent ${r.first} ${r.last}`.toLowerCase(),
+      run: () =>
+        void navigate({
+          to: "/lookup",
+          search: { first: r.first, last: r.last },
+          viewTransition: true,
+        }),
+    }));
+
+    return [...base, ...recents];
+  }, [navigate]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
