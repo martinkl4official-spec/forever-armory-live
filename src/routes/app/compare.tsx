@@ -6,6 +6,7 @@ import { ArrowLeftRight, GitCompare } from "lucide-react";
 
 import { AppShell } from "@/components/eclipse/AppShell";
 import { LoadingLine } from "@/components/eclipse/LoadingLine";
+import { MetaRow } from "@/components/eclipse/MetaRow";
 import { StatDelta } from "@/components/eclipse/StatDelta";
 import { Button } from "@/components/ui/button";
 import { ECLIPSE_EMPTY } from "@/lib/eclipse-copy";
@@ -138,30 +139,18 @@ function ComparePage() {
                 b={right.itemLevel}
                 better="higher"
               />
-              <li className="eclipse-list-item text-sm">
-                <span className="text-muted-foreground">Class</span>
-                <span className="ml-auto text-foreground">
-                  {left.className ?? "—"} vs {right.className ?? "—"}
-                </span>
-              </li>
-              <li className="eclipse-list-item text-sm">
-                <span className="text-muted-foreground">Race</span>
-                <span className="ml-auto text-foreground">
-                  {left.race ?? "—"} vs {right.race ?? "—"}
-                </span>
-              </li>
-              <li className="eclipse-list-item text-sm">
-                <span className="text-muted-foreground">Faction</span>
-                <span className="ml-auto text-foreground">
-                  {left.faction ?? "—"} vs {right.faction ?? "—"}
-                </span>
-              </li>
-              <li className="eclipse-list-item text-sm">
-                <span className="text-muted-foreground">Realm</span>
-                <span className="ml-auto text-foreground">
-                  {left.realm ?? "—"} vs {right.realm ?? "—"}
-                </span>
-              </li>
+              <MetaRow label="Class">
+                {left.className ?? "—"} vs {right.className ?? "—"}
+              </MetaRow>
+              <MetaRow label="Race">
+                {left.race ?? "—"} vs {right.race ?? "—"}
+              </MetaRow>
+              <MetaRow label="Faction">
+                {left.faction ?? "—"} vs {right.faction ?? "—"}
+              </MetaRow>
+              <MetaRow label="Realm">
+                {left.realm ?? "—"} vs {right.realm ?? "—"}
+              </MetaRow>
               <li className="eclipse-list-item text-sm">
                 <span className="text-muted-foreground">Open</span>
                 <span className="ml-auto flex flex-wrap justify-end gap-2">
