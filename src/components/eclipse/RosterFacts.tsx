@@ -1,3 +1,4 @@
+import { formatIlvl, formatLevel, plural } from "@/lib/eclipse-format";
 import { summarizeRoster } from "@/lib/eclipse-roster-stats";
 import type { Hero } from "@/lib/journey-types";
 
@@ -7,14 +8,16 @@ export function RosterFacts({ heroes }: { heroes: Hero[] }) {
   return (
     <section className="eclipse-panel animate-fade-up [--delay:100ms]" aria-label="Roster facts">
       <p className="eclipse-kicker">Roster facts</p>
-      <h2 className="font-display text-lg text-foreground">Across your heroes</h2>
+      <h2 className="font-display text-lg text-foreground">
+        Across {plural(facts.count, "hero", "heroes")}
+      </h2>
       <div className="eclipse-stat-grid mt-3">
         <div className="eclipse-stat">
-          <strong>{facts.avgLevel ?? "—"}</strong>
+          <strong>{facts.avgLevel != null ? formatLevel(facts.avgLevel).replace(/^L/, "") : "—"}</strong>
           <span>Avg level</span>
         </div>
         <div className="eclipse-stat">
-          <strong>{facts.avgItemLevel ?? "—"}</strong>
+          <strong>{formatIlvl(facts.avgItemLevel)}</strong>
           <span>Avg ilvl</span>
         </div>
         <div className="eclipse-stat">
