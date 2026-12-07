@@ -9,7 +9,7 @@
   "display_override": ["standalone", "browser"],
   "orientation": "portrait-primary",
   "background_color": "#0b1216",
-  "theme_color": "#0b1216",
+  "theme_color": "#c9a227",
   "lang": "en",
   "dir": "ltr",
   "categories": ["games", "entertainment"],

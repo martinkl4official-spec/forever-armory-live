@@ -40,7 +40,7 @@ function ComparePage() {
   }, [rightId, roster]);
 
   return (
-    <AppShell profile={journey.profile} active="heroes">
+    <AppShell profile={journey.profile} active="heroes" wide>
       <header className="mb-5">
         <p className="eclipse-kicker">Roster</p>
         <h1 className="eclipse-title flex items-center gap-2">

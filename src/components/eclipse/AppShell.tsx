@@ -37,6 +37,9 @@ export function AppShell({
 
   return (
     <div className={cn("eclipse-shell eclipse-root", className)}>
+      <a href="#eclipse-main" className="eclipse-skip-link">
+        Skip to content
+      </a>
       <div className="eclipse-shell-body">
         <JourneyTopBar
           profile={profile}
@@ -46,7 +49,7 @@ export function AppShell({
         />
         <AppTabs active={active} socialBadge={socialBadge} />
         <div className="eclipse-scroll">
-          <div className={cn("eclipse-stage", wide && "is-wide")}>
+          <div className={cn("eclipse-stage", wide && "is-wide")} id="eclipse-main">
             <div className="mb-3">
               <OfflineBanner />
             </div>

@@ -1257,8 +1257,27 @@ function BuildsPanel({
   onDuplicateTalent: (b: TalentBuildDto) => void;
   onDuplicateGear: (s: GearSetDto) => void;
 }) {
+  const [libraryFilter, setLibraryFilter] = useState("");
+  const q = libraryFilter.trim().toLowerCase();
+  const filteredTalents = q
+    ? talentBuilds.filter((b) => `${b.name} ${b.classSlug} ${b.activity}`.toLowerCase().includes(q))
+    : talentBuilds;
+  const filteredGear = q
+    ? gearSets.filter((s) => `${s.name} ${s.activity}`.toLowerCase().includes(q))
+    : gearSets;
+
   return (
     <div className="space-y-3">
+      <section className="intel-panel">
+        <p className="intel-kicker">Library filter</p>
+        <Input
+          value={libraryFilter}
+          onChange={(e) => setLibraryFilter(e.target.value)}
+          placeholder="Filter builds and gear sets…"
+          aria-label="Filter library"
+          className="mt-2"
+        />
+      </section>
       <section className="intel-panel">
         <p className="intel-kicker">Import</p>
         <h2 className="intel-title text-base">Shared build token</h2>
@@ -1289,7 +1308,7 @@ function BuildsPanel({
           </div>
         </div>
         <ul className="mt-3 space-y-2">
-          {talentBuilds.map((b) => {
+          {filteredTalents.map((b) => {
             const dist = treeDistributionFromBuild(b);
             return (
               <li key={b.id} className="intel-build-card">
@@ -1362,6 +1381,9 @@ function BuildsPanel({
           {!talentBuilds.length && (
             <li className="intel-muted">No saved talent builds yet. Craft one in Talents.</li>
           )}
+          {talentBuilds.length > 0 && filteredTalents.length === 0 && (
+            <li className="intel-muted">No talent builds match this filter.</li>
+          )}
         </ul>
       </section>
 
@@ -1369,7 +1391,7 @@ function BuildsPanel({
         <p className="intel-kicker">Targets</p>
         <h2 className="intel-title text-base">Gear sets</h2>
         <ul className="mt-3 space-y-2">
-          {gearSets.map((s) => {
+          {filteredGear.map((s) => {
             const slots = Object.keys(s.slots);
             const obtained = slots.filter((k) => s.slots[k]?.obtained).length;
             return (
@@ -1425,6 +1447,9 @@ function BuildsPanel({
           })}
           {!gearSets.length && (
             <li className="intel-muted">No personal target sets yet. Capture one from Gear.</li>
+          )}
+          {gearSets.length > 0 && filteredGear.length === 0 && (
+            <li className="intel-muted">No gear sets match this filter.</li>
           )}
         </ul>
       </section>

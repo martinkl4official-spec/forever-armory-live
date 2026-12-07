@@ -10,6 +10,27 @@
   --eclipse-veil: color-mix(in oklab, var(--background) 55%, transparent);
 }
 
+.eclipse-skip-link {
+  position: absolute;
+  left: 0.75rem;
+  top: 0.75rem;
+  z-index: 80;
+  transform: translateY(-160%);
+  border-radius: 0.65rem;
+  border: 1px solid var(--eclipse-line);
+  background: var(--card);
+  padding: 0.55rem 0.85rem;
+  font-size: 0.82rem;
+  font-weight: 650;
+  color: var(--foreground);
+}
+
+.eclipse-skip-link:focus {
+  transform: translateY(0);
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
 .eclipse-shell {
   position: relative;
   display: flex;
