@@ -3,7 +3,7 @@ import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { ArrowRight, Loader2, LogIn, Sparkles } from "lucide-react";
 
-import { JourneyEmblem } from "@/components/journey/JourneyEmblem";
+import { BrandMark } from "@/components/eclipse/BrandMark";
 import { Button } from "@/components/ui/button";
 import { guardJourney } from "@/lib/journey-guard";
 import { markWelcomeSeen } from "@/lib/journey.functions";
@@ -41,10 +41,8 @@ function Welcome() {
           )}
         >
           <header className="eclipse-brand-mark animate-fade-up">
-            <JourneyEmblem className="w-24 sm:w-28" />
-            <p className="eclipse-brand-tag">Project Azeroth · Eclipse</p>
-            <h1 className="eclipse-brand-name">Forever Armory</h1>
-            <p className="eclipse-sub max-w-md">
+            <BrandMark />
+            <p className="eclipse-sub mx-auto mt-2 max-w-md">
               Your Forever EU companion — armory, talents, gear plans, and warband social in one
               cinematic atlas.
             </p>

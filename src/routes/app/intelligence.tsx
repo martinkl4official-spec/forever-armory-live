@@ -17,6 +17,7 @@ import { ProgressRing } from "@/components/eclipse/ProgressRing";
 import { ProviderBadge } from "@/components/eclipse/ProviderBadge";
 import { ShareBuildCard } from "@/components/eclipse/ShareBuildCard";
 import { SlotHeatmap } from "@/components/eclipse/SlotHeatmap";
+import { TabPulse } from "@/components/eclipse/TabPulse";
 import { TipTone } from "@/components/eclipse/TipTone";
 import { AppTabs } from "@/components/journey/AppTabs";
 import { JourneyTopBar } from "@/components/journey/JourneyTopBar";
@@ -407,6 +408,7 @@ function IntelligencePage() {
                 onClick={() => setTab(t.id)}
               >
                 {t.label}
+                {t.id === "advisor" ? <TabPulse count={advisorTips.length} /> : null}
               </button>
             ))}
           </nav>
