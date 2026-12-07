@@ -1,3 +1,4 @@
+import { slotLabel } from "@/lib/eclipse-slot-labels";
 import type { EquippedItem, SlotType } from "@/lib/wow-types";
 
 const CORE: SlotType[] = [
@@ -20,26 +21,6 @@ const CORE: SlotType[] = [
   "RANGED",
 ];
 
-const LABEL: Partial<Record<SlotType, string>> = {
-  HEAD: "Head",
-  NECK: "Neck",
-  SHOULDER: "Shoulder",
-  BACK: "Back",
-  CHEST: "Chest",
-  WRIST: "Wrist",
-  HANDS: "Hands",
-  WAIST: "Waist",
-  LEGS: "Legs",
-  FEET: "Feet",
-  FINGER_1: "Finger 1",
-  FINGER_2: "Finger 2",
-  TRINKET_1: "Trinket 1",
-  TRINKET_2: "Trinket 2",
-  MAIN_HAND: "Main hand",
-  OFF_HAND: "Off hand",
-  RANGED: "Ranged",
-};
-
 /** Lists empty core slots from verified equipped items — never invents loot. */
 export function EquipmentGaps({ items }: { items: EquippedItem[] }) {
   const filled = new Set(items.map((i) => i.slot));
@@ -55,7 +36,7 @@ export function EquipmentGaps({ items }: { items: EquippedItem[] }) {
       <div className="eclipse-chip-row">
         {gaps.map((slot) => (
           <span key={slot} className="eclipse-chip">
-            {LABEL[slot] ?? slot}
+            {slotLabel(slot)}
           </span>
         ))}
       </div>
