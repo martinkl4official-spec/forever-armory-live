@@ -565,6 +565,22 @@ function IntelligencePage() {
                   await queryClient.invalidateQueries({ queryKey: ["intel-gear-sets"] });
                 })()
               }
+              onDuplicateGear={(s) =>
+                void (async () => {
+                  setBusy("dup-gear");
+                  const payload: Parameters<typeof runSaveGear>[0]["data"] = {
+                    name: `${s.name} copy`,
+                    activity: s.activity,
+                    slots: s.slots,
+                    heroId: s.heroId,
+                  };
+                  if (s.description) payload.description = s.description;
+                  const res = await runSaveGear({ data: payload });
+                  setBusy(null);
+                  setMessage(res.ok ? "Gear set duplicated." : res.message);
+                  await queryClient.invalidateQueries({ queryKey: ["intel-gear-sets"] });
+                })()
+              }
             />
           )}
 
@@ -1169,6 +1185,7 @@ function BuildsPanel({
   onShare,
   onDeleteTalent,
   onDeleteGear,
+  onDuplicateGear,
 }: {
   talentBuilds: TalentBuildDto[];
   gearSets: GearSetDto[];
@@ -1180,6 +1197,7 @@ function BuildsPanel({
   onShare: (b: TalentBuildDto) => void;
   onDeleteTalent: (id: string) => void;
   onDeleteGear: (id: string) => void;
+  onDuplicateGear: (s: GearSetDto) => void;
 }) {
   return (
     <div className="space-y-3">
@@ -1279,14 +1297,23 @@ function BuildsPanel({
                       {obtained}/{slots.length} obtained · {ACTIVITY_LABEL[s.activity] ?? s.activity}
                     </p>
                   </div>
-                  <button
-                    type="button"
-                    className="intel-mini-btn is-danger"
-                    onClick={() => onDeleteGear(s.id)}
-                    aria-label={`Delete ${s.name}`}
-                  >
-                    <Trash2 className="size-3.5" />
-                  </button>
+                  <div className="intel-build-actions">
+                    <button
+                      type="button"
+                      className="intel-mini-btn"
+                      onClick={() => onDuplicateGear(s)}
+                    >
+                      Duplicate
+                    </button>
+                    <button
+                      type="button"
+                      className="intel-mini-btn is-danger"
+                      onClick={() => onDeleteGear(s.id)}
+                      aria-label={`Delete ${s.name}`}
+                    >
+                      <Trash2 className="size-3.5" />
+                    </button>
+                  </div>
                 </div>
                 <ProgressRing
                   value={slots.length ? obtained / slots.length : 0}

@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "Forever Armory",
+  "name": "Forever Armory Eclipse",
   "short_name": "Armory",
-  "description": "World of Warcraft Forever companion — heroes, equipment, and friends.",
+  "description": "World of Warcraft Forever companion — armory, talents, Intelligence, and warband social.",
   "start_url": "/app",
   "scope": "/",
   "display": "standalone",

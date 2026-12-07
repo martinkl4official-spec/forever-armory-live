@@ -16,6 +16,7 @@ import {
 import { ActivityJournal } from "@/components/eclipse/ActivityJournal";
 import { AppShell } from "@/components/eclipse/AppShell";
 import { FactionBadge } from "@/components/eclipse/FactionBadge";
+import { HomeSkeleton } from "@/components/eclipse/SkeletonBlock";
 import { QuickFab } from "@/components/eclipse/QuickFab";
 import { IosInstallHint } from "@/components/pwa/IosInstallHint";
 import { Button } from "@/components/ui/button";
@@ -144,10 +145,7 @@ function HomeHub() {
         </header>
 
         {heroesQuery.isLoading ? (
-          <div className="eclipse-panel flex items-center justify-center gap-2 py-10 text-sm text-muted-foreground">
-            <Loader2 className="size-4 animate-spin text-primary" />
-            Loading roster…
-          </div>
+          <HomeSkeleton />
         ) : primary ? (
           <PrimaryHeroBand hero={primary} rosterCount={roster.length} />
         ) : (
