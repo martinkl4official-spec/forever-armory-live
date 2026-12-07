@@ -15,6 +15,7 @@ import {
 
 import { ActivityJournal } from "@/components/eclipse/ActivityJournal";
 import { AppShell } from "@/components/eclipse/AppShell";
+import { FactionBadge } from "@/components/eclipse/FactionBadge";
 import { QuickFab } from "@/components/eclipse/QuickFab";
 import { IosInstallHint } from "@/components/pwa/IosInstallHint";
 import { Button } from "@/components/ui/button";
@@ -317,9 +318,6 @@ function TipBody({ tip }: { tip: { title: string; detail: string; tone: string }
 }
 
 function PrimaryHeroBand({ hero, rosterCount }: { hero: Hero; rosterCount: number }) {
-  const factionLabel =
-    hero.faction === "HORDE" ? "Horde" : hero.faction === "ALLIANCE" ? "Alliance" : "Neutral";
-
   return (
     <article
       className="eclipse-hero-band animate-fade-up"
@@ -346,16 +344,7 @@ function PrimaryHeroBand({ hero, rosterCount }: { hero: Hero; rosterCount: numbe
             <h2 className="font-display text-xl text-primary sm:text-2xl">
               {hero.firstName} {hero.lastName}
             </h2>
-            <span
-              className={cn(
-                "rounded-md px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider",
-                hero.faction === "HORDE" && "bg-destructive/20 text-destructive",
-                hero.faction === "ALLIANCE" && "bg-accent/20 text-accent",
-                (!hero.faction || hero.faction === "NEUTRAL") && "bg-muted text-muted-foreground",
-              )}
-            >
-              {factionLabel}
-            </span>
+            <FactionBadge faction={hero.faction} />
           </div>
           <p className="text-sm text-muted-foreground">
             {hero.level != null ? `Level ${hero.level}` : "Level —"}

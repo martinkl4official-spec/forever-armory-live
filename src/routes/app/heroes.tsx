@@ -5,6 +5,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { Check, Loader2, Pencil, Plus, Sparkles, Trash2, X } from "lucide-react";
 import { z } from "zod";
 
+import { HeroQuickStats } from "@/components/eclipse/HeroQuickStats";
 import { AppTabs } from "@/components/journey/AppTabs";
 import { JourneyTopBar } from "@/components/journey/JourneyTopBar";
 import { Button } from "@/components/ui/button";
@@ -21,7 +22,7 @@ const searchSchema = z.object({
 export const Route = createFileRoute("/app/heroes")({
   validateSearch: searchSchema,
   beforeLoad: () => guardJourney(["app"]),
-  head: () => ({ meta: [{ title: "My Heroes — WoW Forever" }] }),
+  head: () => ({ meta: [{ title: "My Heroes — Forever Armory Eclipse" }] }),
   component: MyHeroes,
 });
 
@@ -236,6 +237,9 @@ function MyHeroes() {
 
           {!editing && armory && selected && (
             <div className="space-y-2">
+              <div className="px-1">
+                <HeroQuickStats hero={selected} />
+              </div>
               <div className="eclipse-chip-row px-1">
                 <Link
                   to="/app/intelligence"

@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { ClientOnly, Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { queryOptions, useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -10,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { ArmoryLoading, CharacterArmory } from "@/components/wow/CharacterArmory";
 import { SearchBar } from "@/components/wow/SearchBar";
 import { getArmoryStatus, lookupCharacter } from "@/lib/characters.functions";
+import { loadRecentLookups, pushRecentLookup, type RecentLookup } from "@/lib/eclipse-recents";
 import { SAMPLE_CHARACTERS } from "@/lib/sample-characters";
 import { characterFullName } from "@/lib/wow-types";
 
@@ -51,6 +53,11 @@ function Index() {
   const navigate = useNavigate({ from: "/lookup" });
   const lookup = useServerFn(lookupCharacter);
   const { data: status } = useQuery(statusQuery);
+  const [recents, setRecents] = useState<RecentLookup[]>([]);
+
+  useEffect(() => {
+    setRecents(loadRecentLookups());
+  }, []);
 
   const hasName = !!first && !!last;
 
@@ -61,6 +68,12 @@ function Index() {
     staleTime: 1000 * 60 * 2,
     retry: false,
   });
+
+  useEffect(() => {
+    if (result.data?.status === "ok" && first && last) {
+      setRecents(pushRecentLookup(first, last));
+    }
+  }, [result.data?.status, first, last]);
 
   function search(firstName: string, lastName: string) {
     navigate({ search: { first: firstName, last: lastName } });
@@ -98,26 +111,46 @@ function Index() {
       </header>
 
       <ClientOnly fallback={null}>
-        {!connected ? (
-          <div className="armory-chrome relative shrink-0">
-            <div className="mx-auto flex max-w-[var(--content-width)] flex-col gap-1 py-1.5 sm:flex-row sm:items-center sm:gap-3">
-              <span className="text-xs text-muted-foreground">Samples</span>
-              <div className="grid grid-cols-3 gap-1 sm:flex sm:flex-wrap sm:gap-1.5">
-                {SAMPLE_CHARACTERS.map((c) => (
-                  <Button
-                    key={`${c.name}-${c.surname}`}
-                    variant="chip"
-                    size="sm"
-                    className="h-11 px-1 text-center text-[11px] leading-tight whitespace-normal sm:px-2.5 sm:text-xs"
-                    onClick={() => search(c.name, c.surname!)}
-                  >
-                    {characterFullName(c)}
-                  </Button>
-                ))}
+        <div className="eclipse-topbar relative shrink-0 border-t-0">
+          <div className="mx-auto flex max-w-[var(--content-width)] flex-col gap-2 py-1.5">
+            {recents.length > 0 && (
+              <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:gap-3">
+                <span className="text-xs text-muted-foreground">Recent</span>
+                <div className="flex flex-wrap gap-1.5">
+                  {recents.map((r) => (
+                    <Button
+                      key={`${r.first}-${r.last}-${r.at}`}
+                      variant="chip"
+                      size="sm"
+                      className="h-9 px-2 text-xs"
+                      onClick={() => search(r.first, r.last)}
+                    >
+                      {r.first} {r.last}
+                    </Button>
+                  ))}
+                </div>
               </div>
-            </div>
+            )}
+            {!connected ? (
+              <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:gap-3">
+                <span className="text-xs text-muted-foreground">Samples</span>
+                <div className="grid grid-cols-3 gap-1 sm:flex sm:flex-wrap sm:gap-1.5">
+                  {SAMPLE_CHARACTERS.map((c) => (
+                    <Button
+                      key={`${c.name}-${c.surname}`}
+                      variant="chip"
+                      size="sm"
+                      className="h-11 px-1 text-center text-[11px] leading-tight whitespace-normal sm:px-2.5 sm:text-xs"
+                      onClick={() => search(c.name, c.surname!)}
+                    >
+                      {characterFullName(c)}
+                    </Button>
+                  ))}
+                </div>
+              </div>
+            ) : null}
           </div>
-        ) : null}
+        </div>
       </ClientOnly>
 
       <div

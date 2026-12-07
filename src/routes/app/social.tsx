@@ -326,15 +326,28 @@ function SocialPage() {
                   return [
                     <li
                       key={`${f.friendshipId}-${hero.firstName}`}
-                      className="eclipse-list-item min-w-[9.5rem] flex-col items-start gap-1"
+                      className="eclipse-list-item min-w-[11rem] flex-row items-center gap-2"
                     >
-                      <span className="text-[11px] text-muted-foreground">{f.profile.username}</span>
-                      <span className="text-sm font-semibold text-foreground">
-                        {hero.firstName} {hero.lastName}
+                      <span className="eclipse-avatar size-10">
+                        {hero.avatarUrl ? (
+                          <img src={hero.avatarUrl} alt="" />
+                        ) : (
+                          <span className="grid size-full place-items-center text-xs font-bold text-primary">
+                            {hero.firstName.slice(0, 1)}
+                          </span>
+                        )}
                       </span>
-                      <span className="text-xs text-muted-foreground">
-                        {hero.level != null ? `L${hero.level}` : "L—"}
-                        {hero.className ? ` · ${hero.className}` : ""}
+                      <span className="min-w-0">
+                        <span className="block text-[11px] text-muted-foreground">
+                          {f.profile.username}
+                        </span>
+                        <span className="block truncate text-sm font-semibold text-foreground">
+                          {hero.firstName} {hero.lastName}
+                        </span>
+                        <span className="block text-xs text-muted-foreground">
+                          {hero.level != null ? `L${hero.level}` : "L—"}
+                          {hero.className ? ` · ${hero.className}` : ""}
+                        </span>
                       </span>
                     </li>,
                   ];

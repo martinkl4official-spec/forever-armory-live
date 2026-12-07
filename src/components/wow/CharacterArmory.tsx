@@ -251,7 +251,7 @@ export function CharacterArmory({
       </div>
 
       {/* Paperdoll fills remaining height */}
-      <div className="panel-ascended flex min-h-fit flex-1 flex-col p-1 sm:p-1.5">
+      <div className="eclipse-panel flex min-h-fit flex-1 flex-col p-1 sm:p-1.5">
         <div className="grid min-h-[max(15rem,34dvh)] flex-1 grid-cols-[auto_minmax(0,1fr)_auto] items-stretch gap-1 sm:gap-1.5">
           <SlotColumn
             slots={LEFT_SLOTS}
