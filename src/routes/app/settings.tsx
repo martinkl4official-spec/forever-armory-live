@@ -3,6 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 
 import { AppShell } from "@/components/eclipse/AppShell";
 import { DesktopChordHint } from "@/components/eclipse/DesktopChordHint";
+import { SoftDivider } from "@/components/eclipse/SoftDivider";
 import { Button } from "@/components/ui/button";
 import type { VisualQuality } from "@/lib/ascension";
 import { clearDismissedTips } from "@/lib/eclipse-dismissed-tips";
@@ -261,6 +262,7 @@ function SettingsPage() {
           </div>
         </section>
 
+        <SoftDivider />
         <DesktopChordHint />
       </div>
     </AppShell>
