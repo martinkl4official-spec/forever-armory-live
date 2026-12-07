@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { useNavigate } from "@tanstack/react-router";
+import { useNavigate, useRouter } from "@tanstack/react-router";
 import { Search } from "lucide-react";
 
 import {
@@ -9,6 +9,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { loadLastEclipseRoute } from "@/lib/eclipse-last-route";
 import { loadRecentLookups } from "@/lib/eclipse-recents";
 import { cn } from "@/lib/utils";
 
@@ -23,6 +24,7 @@ type PaletteItem = {
 /** Ctrl/Cmd+K command palette for Eclipse desktop navigation. */
 export function CommandPalette() {
   const navigate = useNavigate();
+  const router = useRouter();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
@@ -124,8 +126,24 @@ export function CommandPalette() {
         }),
     }));
 
-    return [...base, ...recents];
-  }, [navigate]);
+    const last = loadLastEclipseRoute();
+    const resume: PaletteItem[] =
+      last && last !== "/app"
+        ? [
+            {
+              id: "resume",
+              label: "Resume last screen",
+              hint: last,
+              keywords: "resume last continue",
+              run: () => {
+                router.history.push(last);
+              },
+            },
+          ]
+        : [];
+
+    return [...resume, ...base, ...recents];
+  }, [navigate, router]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
