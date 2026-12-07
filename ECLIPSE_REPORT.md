@@ -2,40 +2,28 @@
 
 **Branch:** `eclipse/full-redesign`  
 **Date:** 2026-12-07  
-**Deploy:** not performed  
-**Production DB migrate:** not performed
+**Deploy / prod migrate:** not performed
 
-## Executive summary
+## Summary
 
-Eclipse is a full-app redesign and mega feature expansion of Forever Armory: cinematic companion chrome, command-center Home, Intelligence depth, Social warband, desktop power tools, device preferences, exports, pins, notes, resume memory — without inventing ForeverDB BiS or auto-deploying.
+Forever Armory Eclipse is a full-app redesign plus a dense companion expansion: command-center Home, Intelligence depth, Social warband, desktop power tools, device prefs, exports, pins, notes, resume memory — provenance-first, no fabricated BiS.
 
-## Commits since `intelligence/v4.1`
+## Highlights
 
-See `git log 788bcfa..HEAD --oneline` on `eclipse/full-redesign` (13+ deepen commits after the initial Eclipse ship).
-
-## Hour deepen highlights
-
-- Ctrl/Cmd+K palette (recents + resume) · top-bar opener · `g` chords · `?` · What’s New v2
-- Pins · hero filter · local notes · empty-slot gaps · Armory copy/share/export/print
-- Talent/gear export · duplicates · library filter · focus mode · provider badges
-- Accents / density / FAB / reset · cross-tab sync · route memory
-- Roster facts · Intel jump · dismissible Advisor tips · Copy Player ID · friend filter
-- Compare wide + swap + deltas · offline restore · skip link · gold PWA theme
+- Design system `eclipse.css` + AppShell + Welcome/Auth/Home/Heroes/Social
+- Intelligence: progression, advisor, focus mode, exports, duplicates, library filter, provider badges, tab pulse
+- Desktop: Ctrl/Cmd+K palette (recents + resume), `g` chords, `?`, top-bar opener
+- Heroes: pins, filter, notes, empty-slot gaps, Armory tools, sync stamp
+- Home: skeleton, greetings, roster facts, intel jump, dismissible tips
+- Settings: quality/motion/compact/accent/density/focus/FAB/reset/restore tips
+- Social: PresenceStrip, Copy Player ID, friend filter
+- Compare: wide layout, swap, deltas, filter
+- PWA Eclipse naming + gold theme-color
 
 ## Verification
 
-- `tsc --noEmit`: clean
-- Vitest: **70+** tests
-- `vite build`: OK earlier in session
+`tsc` · Vitest 75+ · vite build OK
 
-## Non-negotiables kept
+## Open
 
-- No secrets committed
-- ForeverDB dormant without key
-- No auto prod migrate / deploy
-
-## Still open
-
-- Authenticated visual QA 320–1920
-- ForeverDB live when key configured
-- Apply intel migration / deploy only on request
+Authenticated visual QA · ForeverDB when keyed · migrate/deploy on request only

@@ -5,6 +5,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { ArrowLeftRight, GitCompare } from "lucide-react";
 
 import { AppShell } from "@/components/eclipse/AppShell";
+import { LoadingLine } from "@/components/eclipse/LoadingLine";
 import { StatDelta } from "@/components/eclipse/StatDelta";
 import { Button } from "@/components/ui/button";
 import { ECLIPSE_EMPTY } from "@/lib/eclipse-copy";
@@ -29,6 +30,14 @@ function ComparePage() {
   const roster = rosterQuery.data ?? [];
   const [leftId, setLeftId] = useState<string>("");
   const [rightId, setRightId] = useState<string>("");
+  const [query, setQuery] = useState("");
+  const filtered = query.trim()
+    ? roster.filter((h) =>
+        `${h.firstName} ${h.lastName} ${h.className ?? ""}`
+          .toLowerCase()
+          .includes(query.trim().toLowerCase()),
+      )
+    : roster;
 
   const left = useMemo(() => {
     const id = leftId || roster[0]?.id;
@@ -50,10 +59,21 @@ function ComparePage() {
         <p className="eclipse-sub">Factual side-by-side stats from your saved Forever heroes.</p>
       </header>
 
-      {roster.length < 2 ? (
+      {rosterQuery.isLoading ? (
+        <LoadingLine label="Loading roster…" />
+      ) : roster.length < 2 ? (
         <div className="eclipse-empty text-sm">{ECLIPSE_EMPTY.compareNeedTwo}</div>
       ) : (
         <>
+          {roster.length > 4 && (
+            <input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Filter heroes in selects…"
+              aria-label="Filter compare heroes"
+              className="mb-3 h-9 w-full rounded-lg border border-border/60 bg-background/70 px-3 text-sm outline-none placeholder:text-muted-foreground focus:border-primary/50"
+            />
+          )}
           <div className="mb-4 grid gap-3 sm:grid-cols-[1fr_auto_1fr] sm:items-end">
             <label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
               Hero A
@@ -62,7 +82,7 @@ function ComparePage() {
                 value={left?.id ?? ""}
                 onChange={(e) => setLeftId(e.target.value)}
               >
-                {roster.map((h) => (
+                {(filtered.length ? filtered : roster).map((h) => (
                   <option key={h.id} value={h.id}>
                     {h.firstName} {h.lastName}
                   </option>
@@ -90,7 +110,7 @@ function ComparePage() {
                 value={right?.id ?? ""}
                 onChange={(e) => setRightId(e.target.value)}
               >
-                {roster.map((h) => (
+                {(filtered.length ? filtered : roster).map((h) => (
                   <option key={h.id} value={h.id}>
                     {h.firstName} {h.lastName}
                   </option>
