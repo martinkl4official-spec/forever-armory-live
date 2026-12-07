@@ -44,6 +44,7 @@ function SocialPage() {
   const runCancelInvite = useServerFn(cancelPlayInvite);
 
   const [playerIdInput, setPlayerIdInput] = useState("");
+  const [friendFilter, setFriendFilter] = useState("");
   const [busyKey, setBusyKey] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -98,6 +99,13 @@ function SocialPage() {
   const incoming = snapshot?.requests.filter((r) => r.direction === "incoming") ?? [];
   const outgoing = snapshot?.requests.filter((r) => r.direction === "outgoing") ?? [];
   const friends = snapshot?.friends ?? [];
+  const friendQ = friendFilter.trim().toLowerCase();
+  const visibleFriends = friendQ
+    ? friends.filter((f) => {
+        const blob = `${f.profile.username} ${f.profile.playerId}`.toLowerCase();
+        return blob.includes(friendQ);
+      })
+    : friends;
   const incomingInvites = snapshot?.incomingInvites ?? [];
 
   const socialBadge = incoming.length + incomingInvites.length;
@@ -374,13 +382,29 @@ function SocialPage() {
           )}
 
           <Section title="Friends" icon={Users}>
+            {friends.length > 3 && (
+              <div className="px-1 pb-2">
+                <Input
+                  value={friendFilter}
+                  onChange={(e) => setFriendFilter(e.target.value)}
+                  placeholder="Filter friends…"
+                  aria-label="Filter friends"
+                  className="h-9"
+                />
+              </div>
+            )}
             {!social.isLoading && (snapshot || !social.isError) && friends.length === 0 && (
               <div className="eclipse-list-item flex items-center gap-3 px-4 py-5 text-sm text-muted-foreground">
                 <Users className="size-4 shrink-0 text-primary" aria-hidden />
                 No friends yet. Copy your Player ID above, or add theirs to start a warband.
               </div>
             )}
-            {friends.map((friend) => (
+            {friends.length > 0 && visibleFriends.length === 0 && (
+              <div className="eclipse-list-item px-4 py-4 text-sm text-muted-foreground">
+                No friends match this filter.
+              </div>
+            )}
+            {visibleFriends.map((friend) => (
               <FriendRow
                 key={friend.friendshipId}
                 friend={friend}

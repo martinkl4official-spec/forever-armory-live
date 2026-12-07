@@ -7,22 +7,26 @@
 
 ## Executive summary
 
-Eclipse is a full-app redesign and mega feature expansion of Forever Armory: cinematic companion chrome, command-center Home, Intelligence depth, Social warband, desktop power tools (palette/chords), device preferences, exports, pins, notes — without inventing ForeverDB BiS or auto-deploying.
+Eclipse is a full-app redesign and mega feature expansion of Forever Armory: cinematic companion chrome, command-center Home, Intelligence depth, Social warband, desktop power tools, device preferences, exports, pins, notes, resume memory — without inventing ForeverDB BiS or auto-deploying.
+
+## Commits since `intelligence/v4.1`
+
+See `git log 788bcfa..HEAD --oneline` on `eclipse/full-redesign` (13+ deepen commits after the initial Eclipse ship).
 
 ## Hour deepen highlights
 
-- Ctrl/Cmd+K command palette · `g` chords (+ lookup) · `?` hints · What’s New v2
-- Pin favorites · Home pinned strip · hero filter · local hero notes
-- Armory copy/share/export/print · talent + gear text exports · duplicates
-- Settings accents / density / focus / hide FAB · cross-tab settings sync
-- Roster facts · Intel quick jump · Provider badges · Copy Player ID
-- Compare swap + deltas · Social PresenceStrip · Home greetings / skeletons
+- Ctrl/Cmd+K palette (recents + resume) · top-bar opener · `g` chords · `?` · What’s New v2
+- Pins · hero filter · local notes · empty-slot gaps · Armory copy/share/export/print
+- Talent/gear export · duplicates · library filter · focus mode · provider badges
+- Accents / density / FAB / reset · cross-tab sync · route memory
+- Roster facts · Intel jump · dismissible Advisor tips · Copy Player ID · friend filter
+- Compare wide + swap + deltas · offline restore · skip link · gold PWA theme
 
 ## Verification
 
 - `tsc --noEmit`: clean
-- Vitest: **68+** tests
-- `vite build`: OK (earlier this session)
+- Vitest: **70+** tests
+- `vite build`: OK earlier in session
 
 ## Non-negotiables kept
 

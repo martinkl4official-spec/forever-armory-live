@@ -26,6 +26,7 @@ import { Button } from "@/components/ui/button";
 import { classLightKey } from "@/lib/ascension";
 import { buildAdvisorTips } from "@/lib/eclipse-advisor";
 import { ECLIPSE_EMPTY } from "@/lib/eclipse-copy";
+import { dismissTip, loadDismissedTips } from "@/lib/eclipse-dismissed-tips";
 import { eclipseGreeting } from "@/lib/eclipse-greeting";
 import { loadPinnedHeroIds } from "@/lib/eclipse-pins";
 import { loadEclipseSettings } from "@/lib/eclipse-settings";
@@ -56,12 +57,14 @@ function HomeHub() {
   const [compact, setCompact] = useState(false);
   const [hideFab, setHideFab] = useState(false);
   const [pinnedIds, setPinnedIds] = useState<string[]>([]);
+  const [dismissedTips, setDismissedTips] = useState<string[]>([]);
 
   useEffect(() => {
     const s = loadEclipseSettings();
     setCompact(s.compactHome || s.density === "compact");
     setHideFab(s.hideFab);
     setPinnedIds(loadPinnedHeroIds());
+    setDismissedTips(loadDismissedTips());
   }, []);
 
   const heroesQuery = useQuery({
@@ -143,7 +146,7 @@ function HomeHub() {
     talentBuildCount: buildsQuery.data?.builds?.length ?? 0,
     gearSetCount: gearSetsQuery.data?.sets?.length ?? 0,
     socialAlerts: socialBadge,
-  });
+  }).filter((tip) => !dismissedTips.includes(tip.id));
 
   return (
     <AppShell profile={journey.profile} active="home" socialBadge={socialBadge} alerts={alerts}>
@@ -299,8 +302,13 @@ function HomeHub() {
           <p className="eclipse-kicker">Azeroth Advisor</p>
           <h2 className="mt-1 font-display text-lg text-foreground">Next moves</h2>
           <ul className="mt-3 space-y-2">
+            {tips.length === 0 && (
+              <li className="text-sm text-muted-foreground">
+                No open tips right now. New signals will appear as your roster and builds change.
+              </li>
+            )}
             {tips.map((tip) => (
-              <li key={tip.id}>
+              <li key={tip.id} className="space-y-1">
                 {tip.href ? (
                   tip.href === "/app/intelligence" && primary ? (
                     <Link
@@ -321,6 +329,13 @@ function HomeHub() {
                     <TipBody tip={tip} />
                   </div>
                 )}
+                <button
+                  type="button"
+                  className="px-1 text-[11px] text-muted-foreground underline-offset-2 hover:underline"
+                  onClick={() => setDismissedTips(dismissTip(tip.id))}
+                >
+                  Dismiss tip
+                </button>
               </li>
             ))}
           </ul>
