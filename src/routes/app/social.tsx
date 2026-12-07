@@ -4,10 +4,10 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Check, Clock3, Loader2, Swords, UserPlus, UserRound, Users, X } from "lucide-react";
 
-import { AppTabs } from "@/components/journey/AppTabs";
-import { JourneyTopBar } from "@/components/journey/JourneyTopBar";
+import { AppShell } from "@/components/eclipse/AppShell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { ECLIPSE_EMPTY } from "@/lib/eclipse-copy";
 import { guardJourney } from "@/lib/journey-guard";
 import { formatPlayerId } from "@/lib/player-id";
 import {
@@ -98,26 +98,56 @@ function SocialPage() {
   const friends = snapshot?.friends ?? [];
   const incomingInvites = snapshot?.incomingInvites ?? [];
 
-  return (
-    <main className="relative flex h-dvh max-h-dvh w-full flex-col overflow-hidden bg-background">
-      <JourneyTopBar profile={journey.profile} />
-      <AppTabs active="social" />
+  const socialBadge = incoming.length + incomingInvites.length;
+  const alerts = [
+    ...incoming.map((r) => ({
+      id: `req-${r.friendshipId}`,
+      title: "Friend request",
+      detail: `From ${r.profile.username}`,
+      href: "/app/social",
+    })),
+    ...incomingInvites.map(({ invite, from }) => ({
+      id: `inv-${invite.id}`,
+      title: "Let’s Play invite",
+      detail: `From ${from.username}`,
+      href: "/app/social",
+    })),
+  ];
 
-      <div className="armory-scroll relative min-h-0 flex-1 overflow-y-auto pt-6 sm:pt-10">
-        <div className="animate-fade-up mx-auto flex w-full max-w-lg flex-col gap-5 pb-2 sm:gap-6">
-          <header className="text-center">
-            <div className="armory-rule mx-auto mb-4" aria-hidden />
-            <h1 className="text-3xl font-bold text-gold sm:text-3xl">Social</h1>
-            <p className="mt-2 text-sm text-muted-foreground sm:text-base">
+  return (
+    <AppShell
+      profile={journey.profile}
+      active="social"
+      socialBadge={socialBadge}
+      alerts={alerts}
+    >
+      <div className="animate-fade-up flex flex-col gap-5 pb-2 sm:gap-6">
+          <header>
+            <p className="eclipse-kicker">Warband</p>
+            <h1 className="eclipse-title">Social</h1>
+            <p className="eclipse-sub">
               Find friends by Player ID and send a Let&apos;s Play.
             </p>
           </header>
 
+          <section className="eclipse-panel">
+            <p className="eclipse-kicker">Party Intelligence</p>
+            <h2 className="mt-1 font-display text-lg text-foreground">Coming online</h2>
+            <p className="mt-2 text-sm text-muted-foreground">
+              {ECLIPSE_EMPTY.partyIntel}
+            </p>
+            <div className="eclipse-chip-row mt-3">
+              <span className="eclipse-chip">{friends.length} friends</span>
+              <span className="eclipse-chip">{socialBadge} alerts</span>
+              <span className="eclipse-chip">{outgoing.length} outgoing</span>
+            </div>
+          </section>
+
           <form
             onSubmit={onAddFriend}
-            className="panel-ascended edge-lit flex flex-col gap-3 p-4 sm:p-5"
+            className="eclipse-panel flex flex-col gap-3"
           >
-            <label htmlFor="social-player-id" className="armory-kicker">
+            <label htmlFor="social-player-id" className="eclipse-kicker">
               Add by Player ID
             </label>
             <div className="flex gap-2">
@@ -325,9 +355,8 @@ function SocialPage() {
               />
             ))}
           </Section>
-        </div>
       </div>
-    </main>
+    </AppShell>
   );
 }
 

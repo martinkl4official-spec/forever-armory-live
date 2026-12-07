@@ -1,0 +1,515 @@
+/*
+ * Forever Armory Eclipse — full-app visual language.
+ * Complements Ascension tokens; used via .eclipse-root / utility classes.
+ */
+
+.eclipse-root {
+  --eclipse-glow: color-mix(in oklab, var(--primary) 38%, transparent);
+  --eclipse-line: color-mix(in oklab, var(--border) 72%, transparent);
+  --eclipse-panel: color-mix(in oklab, var(--card) 90%, transparent);
+  --eclipse-veil: color-mix(in oklab, var(--background) 55%, transparent);
+}
+
+.eclipse-shell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100dvh;
+  max-height: 100dvh;
+  overflow: hidden;
+  background: var(--background);
+}
+
+.eclipse-shell-body {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.eclipse-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: max(1.25rem, var(--safe-bottom));
+  padding-left: max(var(--gutter), var(--safe-left));
+  padding-right: max(var(--gutter), var(--safe-right));
+  scroll-padding-bottom: 1rem;
+}
+
+.eclipse-stage {
+  width: 100%;
+  max-width: 42rem;
+  margin-inline: auto;
+  padding-top: 1rem;
+}
+
+@media (min-width: 768px) {
+  .eclipse-stage {
+    max-width: 56rem;
+    padding-top: 1.35rem;
+  }
+
+  .eclipse-stage.is-wide {
+    max-width: 72rem;
+  }
+}
+
+.eclipse-hero-band {
+  position: relative;
+  overflow: hidden;
+  border-radius: 1.15rem;
+  border: 1px solid var(--eclipse-line);
+  background:
+    radial-gradient(
+      ellipse 90% 80% at 12% 0%,
+      color-mix(in oklab, var(--class-light, var(--primary)) 22%, transparent),
+      transparent 58%
+    ),
+    linear-gradient(160deg, var(--surface-raised), var(--card) 70%);
+  box-shadow: var(--shadow-float-value, 0 18px 40px -28px rgb(0 0 0 / 0.75));
+}
+
+.eclipse-hero-band::after {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset: auto -10% -40%;
+  height: 70%;
+  background: radial-gradient(
+    circle,
+    color-mix(in oklab, var(--class-light, var(--primary)) 18%, transparent),
+    transparent 70%
+  );
+}
+
+.eclipse-kicker {
+  margin: 0;
+  font-size: 0.68rem;
+  font-weight: 750;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: color-mix(in oklab, var(--primary) 80%, var(--muted-foreground));
+}
+
+.eclipse-title {
+  margin: 0.25rem 0 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.45rem, 4vw, 2.05rem);
+  line-height: 1.15;
+  letter-spacing: 0.02em;
+  color: var(--primary);
+}
+
+.eclipse-sub {
+  margin: 0.45rem 0 0;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  color: var(--muted-foreground);
+}
+
+.eclipse-panel {
+  position: relative;
+  border-radius: 1rem;
+  border: 1px solid var(--eclipse-line);
+  background:
+    linear-gradient(
+      165deg,
+      color-mix(in oklab, var(--primary) 7%, transparent),
+      transparent 40%
+    ),
+    var(--eclipse-panel);
+  box-shadow: 0 12px 30px -24px rgb(0 0 0 / 0.8);
+  padding: 1rem;
+}
+
+.eclipse-panel.is-flush {
+  padding: 0;
+  overflow: hidden;
+}
+
+.eclipse-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.55rem;
+}
+
+@media (min-width: 640px) {
+  .eclipse-stat-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.eclipse-stat {
+  border-radius: 0.8rem;
+  border: 1px solid var(--eclipse-line);
+  background: color-mix(in oklab, var(--background) 55%, transparent);
+  padding: 0.7rem 0.75rem;
+}
+
+.eclipse-stat strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  color: var(--foreground);
+}
+
+.eclipse-stat span {
+  display: block;
+  margin-top: 0.15rem;
+  font-size: 0.68rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+
+.eclipse-action-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.55rem;
+}
+
+@media (min-width: 640px) {
+  .eclipse-action-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.eclipse-action {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.55rem;
+  min-height: 5.25rem;
+  border-radius: 0.9rem;
+  border: 1px solid var(--eclipse-line);
+  background: color-mix(in oklab, var(--background) 48%, transparent);
+  padding: 0.85rem;
+  color: var(--foreground);
+  text-decoration: none;
+  transition:
+    border-color var(--motion-fast) var(--ease-out),
+    background var(--motion-fast) var(--ease-out),
+    translate var(--motion-fast) var(--ease-out);
+}
+
+.eclipse-action:hover {
+  border-color: color-mix(in oklab, var(--primary) 45%, var(--border));
+  background: color-mix(in oklab, var(--primary) 8%, transparent);
+}
+
+.eclipse-action-icon {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 0.55rem;
+  background: color-mix(in oklab, var(--primary) 14%, transparent);
+  color: var(--primary);
+}
+
+.eclipse-action strong {
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.eclipse-action span {
+  font-size: 0.7rem;
+  color: var(--muted-foreground);
+  line-height: 1.35;
+}
+
+.eclipse-pulse {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  border-radius: 0.95rem;
+  border: 1px solid color-mix(in oklab, var(--primary) 35%, var(--border));
+  background: color-mix(in oklab, var(--primary) 10%, transparent);
+  padding: 0.85rem 1rem;
+  text-decoration: none;
+  color: inherit;
+}
+
+.eclipse-pulse-dot {
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 999px;
+  background: var(--primary);
+  box-shadow: 0 0 12px var(--eclipse-glow);
+  animation: eclipse-pulse 1.8s var(--ease-soft) infinite;
+}
+
+@keyframes eclipse-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.55;
+    transform: scale(0.85);
+  }
+}
+
+.eclipse-welcome {
+  position: relative;
+  min-height: 100dvh;
+  overflow: hidden;
+  background: var(--background);
+}
+
+.eclipse-welcome-aurora {
+  pointer-events: none;
+  position: absolute;
+  inset: -20% -10% auto;
+  height: 70%;
+  background:
+    radial-gradient(ellipse at 30% 20%, color-mix(in oklab, var(--primary) 28%, transparent), transparent 55%),
+    radial-gradient(ellipse at 78% 10%, color-mix(in oklab, var(--accent) 18%, transparent), transparent 50%);
+  filter: blur(8px);
+}
+
+.eclipse-welcome-content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  min-height: 100dvh;
+  flex-direction: column;
+  justify-content: center;
+  padding: max(1.5rem, var(--safe-top)) max(var(--gutter), var(--safe-right))
+    max(1.5rem, var(--safe-bottom)) max(var(--gutter), var(--safe-left));
+}
+
+.eclipse-brand-mark {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.65rem;
+  text-align: center;
+}
+
+.eclipse-brand-name {
+  font-family: var(--font-display);
+  font-size: clamp(1.7rem, 5vw, 2.4rem);
+  letter-spacing: 0.04em;
+  color: var(--foreground);
+}
+
+.eclipse-brand-tag {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--primary);
+}
+
+.eclipse-tabs {
+  position: relative;
+  z-index: var(--layer-chrome);
+  flex: 0 0 auto;
+  padding-left: max(var(--gutter), var(--safe-left));
+  padding-right: max(var(--gutter), var(--safe-right));
+  background: linear-gradient(180deg, var(--surface), color-mix(in oklab, var(--background) 92%, transparent));
+  border-bottom: 1px solid color-mix(in oklab, var(--border) 58%, transparent);
+  backdrop-filter: blur(10px);
+}
+
+.eclipse-tabs-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.15rem;
+  padding: 0.35rem 0;
+}
+
+.eclipse-tab {
+  position: relative;
+  display: inline-flex;
+  min-height: 2.65rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  border-radius: 0.7rem;
+  padding: 0.35rem 0.4rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--muted-foreground);
+  text-decoration: none;
+  transition:
+    color var(--motion-fast) var(--ease-out),
+    background var(--motion-fast) var(--ease-out);
+}
+
+@media (min-width: 640px) {
+  .eclipse-tab {
+    font-size: 0.82rem;
+    gap: 0.45rem;
+  }
+}
+
+.eclipse-tab.is-active {
+  color: var(--primary-foreground);
+}
+
+.eclipse-tab:not(.is-active):hover {
+  color: var(--foreground);
+  background: color-mix(in oklab, var(--foreground) 5%, transparent);
+}
+
+.eclipse-tab-badge {
+  position: absolute;
+  top: 0.25rem;
+  right: 0.35rem;
+  min-width: 1rem;
+  height: 1rem;
+  border-radius: 999px;
+  background: var(--destructive);
+  color: white;
+  font-size: 0.58rem;
+  font-weight: 800;
+  line-height: 1rem;
+  text-align: center;
+  padding-inline: 0.2rem;
+}
+
+.eclipse-tabs-indicator {
+  position: absolute;
+  inset-block: 0.4rem;
+  left: 0;
+  width: 25%;
+  border-radius: 0.7rem;
+  background: var(--primary);
+  box-shadow: 0 0 18px -6px color-mix(in oklab, var(--primary) 70%, transparent);
+  transform: translateX(calc(var(--tab-index, 0) * 100%));
+  transition: transform var(--motion-enter) var(--ease-spring);
+  z-index: 0;
+}
+
+.eclipse-tab > * {
+  position: relative;
+  z-index: 1;
+}
+
+.eclipse-topbar {
+  position: relative;
+  z-index: var(--layer-chrome);
+  flex: 0 0 auto;
+  padding-top: var(--safe-top);
+  padding-left: max(var(--gutter), var(--safe-left));
+  padding-right: max(var(--gutter), var(--safe-right));
+  background: linear-gradient(180deg, var(--surface), color-mix(in oklab, var(--background) 88%, transparent));
+  border-bottom: 1px solid color-mix(in oklab, var(--border) 50%, transparent);
+}
+
+.eclipse-topbar-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-height: 3rem;
+  padding-block: 0.35rem;
+}
+
+.eclipse-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.eclipse-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  border-radius: 999px;
+  border: 1px solid var(--eclipse-line);
+  background: color-mix(in oklab, var(--background) 60%, transparent);
+  padding: 0.28rem 0.65rem;
+  font-size: 0.7rem;
+  font-weight: 650;
+  color: var(--foreground);
+}
+
+.eclipse-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.eclipse-list-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  border-radius: 0.85rem;
+  border: 1px solid var(--eclipse-line);
+  background: color-mix(in oklab, var(--background) 50%, transparent);
+  padding: 0.7rem 0.8rem;
+}
+
+.eclipse-avatar {
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 0.7rem;
+  overflow: hidden;
+  border: 1px solid var(--eclipse-line);
+  background: var(--card);
+  flex: 0 0 auto;
+}
+
+.eclipse-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+
+.eclipse-settings-grid {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.eclipse-toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  border-radius: 0.85rem;
+  border: 1px solid var(--eclipse-line);
+  background: color-mix(in oklab, var(--background) 45%, transparent);
+  padding: 0.85rem 1rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eclipse-pulse-dot,
+  .eclipse-tabs-indicator,
+  .eclipse-action {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+html[data-eclipse-motion="reduce"] .eclipse-pulse-dot,
+html[data-eclipse-motion="reduce"] .animate-fade-up,
+html[data-eclipse-motion="reduce"] .animate-rise-in {
+  animation: none !important;
+}
+
+html[data-eclipse-motion="reduce"] .eclipse-tabs-indicator {
+  transition: none !important;
+}
+
+/* Intelligence internal tabs: allow 6 compact labels on narrow screens */
+.intel-root .intel-tab {
+  min-width: 4.1rem;
+  font-size: 0.72rem;
+  padding-inline: 0.45rem;
+}

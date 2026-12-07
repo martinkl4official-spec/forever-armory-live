@@ -2,6 +2,7 @@
 @source "../src";
 @import "tw-animate-css";
 @import "./styles/intelligence.css";
+@import "./styles/eclipse.css";
 
 @custom-variant dark (&:is(.dark *));
 

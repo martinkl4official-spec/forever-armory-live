@@ -13,6 +13,8 @@ import {
 } from "lucide-react";
 import { z } from "zod";
 
+import { ProgressRing } from "@/components/eclipse/ProgressRing";
+import { ShareBuildCard } from "@/components/eclipse/ShareBuildCard";
 import { AppTabs } from "@/components/journey/AppTabs";
 import { JourneyTopBar } from "@/components/journey/JourneyTopBar";
 import { TalentCalculator } from "@/components/intelligence/TalentCalculator";
@@ -42,6 +44,7 @@ import {
   deleteTalentBuild,
   getHeroIntelligenceContext,
   getIntelProviders,
+  getSharedTalentBuild,
   getTalentClassData,
   listMyGearSets,
   listMyTalentBuilds,
@@ -68,15 +71,20 @@ import {
 } from "@/lib/intelligence/types";
 import { totalPointsSpent } from "@/lib/intelligence/talent-rules";
 import { classLightKey } from "@/lib/ascension";
+import { buildAdvisorTips, countCoreEquipped } from "@/lib/eclipse-advisor";
+import { ECLIPSE_EMPTY } from "@/lib/eclipse-copy";
 import { listMyHeroes } from "@/lib/heroes.functions";
 import { guardJourney } from "@/lib/journey-guard";
 import type { Hero } from "@/lib/journey-types";
 import { ensureWowheadPower } from "@/lib/intelligence/wowhead";
+import { getSocialSnapshot } from "@/lib/social.functions";
 import { cn } from "@/lib/utils";
 import type { EquippedItem, SlotType } from "@/lib/wow-types";
 
 const searchSchema = z.object({
-  tab: z.enum(["overview", "talents", "gear", "builds"]).catch("overview"),
+  tab: z
+    .enum(["overview", "talents", "gear", "builds", "progression", "advisor"])
+    .catch("overview"),
   hero: z.string().uuid().optional().catch(undefined),
 });
 
@@ -94,6 +102,8 @@ const TABS: { id: IntelTab; label: string }[] = [
   { id: "talents", label: "Talents" },
   { id: "gear", label: "Gear" },
   { id: "builds", label: "Builds" },
+  { id: "progression", label: "Progress" },
+  { id: "advisor", label: "Advisor" },
 ];
 
 function liveTalentSummary(live: LiveSpecializationSnapshot | null | undefined): {
@@ -125,6 +135,7 @@ function IntelligencePage() {
   const queryClient = useQueryClient();
 
   const listHeroes = useServerFn(listMyHeroes);
+  const loadSocial = useServerFn(getSocialSnapshot);
   const loadProviders = useServerFn(getIntelProviders);
   const loadHeroCtx = useServerFn(getHeroIntelligenceContext);
   const loadTalentData = useServerFn(getTalentClassData);
@@ -135,14 +146,23 @@ function IntelligencePage() {
   const runShareTalent = useServerFn(setTalentBuildShare);
   const runSaveGear = useServerFn(saveGearSet);
   const runDeleteGear = useServerFn(deleteGearSet);
+  const runImportShared = useServerFn(getSharedTalentBuild);
 
   const rosterQuery = useQuery({
     queryKey: ["my-heroes"],
     queryFn: () => listHeroes(),
   });
+  const socialQuery = useQuery({
+    queryKey: ["social-snapshot"],
+    queryFn: () => loadSocial(),
+    staleTime: 1000 * 15,
+  });
   const roster = rosterQuery.data ?? [];
   const selectedHero =
     roster.find((h) => h.id === heroParam) ?? roster.find((h) => h.isPrimary) ?? roster[0] ?? null;
+  const socialBadge =
+    (socialQuery.data?.requests.filter((r) => r.direction === "incoming").length ?? 0) +
+    (socialQuery.data?.incomingInvites.length ?? 0);
 
   const [manualClass, setManualClass] = useState<ForeverClassSlug | null>(null);
   const [allocation, setAllocation] = useState<TalentAllocation>({});
@@ -152,6 +172,7 @@ function IntelligencePage() {
   const [compareItemId, setCompareItemId] = useState<number | "">("");
   const [selectedSlot, setSelectedSlot] = useState<EquippedItem | null>(null);
   const [sourcesOpen, setSourcesOpen] = useState(false);
+  const [importToken, setImportToken] = useState("");
 
   useEffect(() => {
     if (!selectedHero) return;
@@ -313,12 +334,24 @@ function IntelligencePage() {
     setTab("talents");
   }
 
+  const advisorTips = buildAdvisorTips({
+    hasHero: Boolean(selectedHero),
+    level,
+    itemLevel: character?.itemLevel ?? selectedHero?.itemLevel ?? null,
+    equippedCount: countCoreEquipped(equipped),
+    liveTalentPoints: liveSummary.points,
+    liveTalentState: liveTalents?.state ?? null,
+    talentBuildCount: buildsQuery.data?.builds?.length ?? 0,
+    gearSetCount: gearSetsQuery.data?.sets?.length ?? 0,
+    socialAlerts: socialBadge,
+  });
+
   return (
     <div className="relative flex min-h-dvh flex-col">
       <JourneyTopBar profile={journey.profile} />
-      <AppTabs active="intelligence" />
+      <AppTabs active="intelligence" socialBadge={socialBadge} />
 
-      <div className="intel-root flex-1" data-class={classKey}>
+      <div className="intel-root eclipse-root flex-1" data-class={classKey}>
         <div className="intel-chrome">
           <HeroContextBar
             hero={selectedHero}
@@ -473,6 +506,30 @@ function IntelligencePage() {
             <BuildsPanel
               talentBuilds={buildsQuery.data?.builds ?? []}
               gearSets={gearSetsQuery.data?.sets ?? []}
+              importToken={importToken}
+              onImportToken={setImportToken}
+              onImportShared={() =>
+                void (async () => {
+                  const token = importToken.trim();
+                  if (!token) {
+                    setMessage("Paste a share token first.");
+                    return;
+                  }
+                  setBusy("import-shared");
+                  const res = await runImportShared({ data: { token } });
+                  setBusy(null);
+                  if (!res.ok) {
+                    setMessage(res.message);
+                    return;
+                  }
+                  setManualClass(res.build.classSlug as ForeverClassSlug);
+                  setAllocation(res.build.allocation);
+                  setBuildName(`${res.build.name} (imported)`);
+                  setMessage("Shared build loaded into the calculator. Save to keep your copy.");
+                  setTab("talents");
+                })()
+              }
+              importBusy={busy === "import-shared"}
               onLoadTalent={(b) => {
                 setManualClass(b.classSlug as ForeverClassSlug);
                 setAllocation(b.allocation);
@@ -507,6 +564,111 @@ function IntelligencePage() {
                 })()
               }
             />
+          )}
+
+          {tab === "progression" && (
+            <section className="space-y-3">
+              <div className="intel-panel">
+                <p className="intel-kicker">Progression</p>
+                <h2 className="intel-title text-base">Verified checklist</h2>
+                <p className="intel-muted mt-2">
+                  Built only from your hero, live talents, equipment, and saved plans — never invented BiS.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-4">
+                  <ProgressRing
+                    value={gearFilled / Math.max(1, CORE_SLOTS.length)}
+                    label="Core slots filled"
+                  />
+                  <ProgressRing
+                    value={
+                      liveSummary.points != null
+                        ? liveSummary.points / Math.max(1, talentPointsForLevel(level))
+                        : 0
+                    }
+                    label="Live talent spend"
+                  />
+                </div>
+                <ul className="mt-4 space-y-2 text-sm">
+                  <li className="eclipse-list-item">
+                    <span>Talent points</span>
+                    <span className="ml-auto font-semibold">
+                      {liveSummary.points != null
+                        ? `${liveSummary.points}/${talentPointsForLevel(level)}`
+                        : liveSummary.label}
+                    </span>
+                  </li>
+                  <li className="eclipse-list-item">
+                    <span>Core gear slots</span>
+                    <span className="ml-auto font-semibold">
+                      {gearFilled}/{CORE_SLOTS.length}
+                    </span>
+                  </li>
+                  <li className="eclipse-list-item">
+                    <span>Item level</span>
+                    <span className="ml-auto font-semibold">
+                      {character?.itemLevel ?? selectedHero?.itemLevel ?? "—"}
+                    </span>
+                  </li>
+                  <li className="eclipse-list-item">
+                    <span>Saved talent builds</span>
+                    <span className="ml-auto font-semibold">
+                      {buildsQuery.data?.builds?.length ?? 0}
+                    </span>
+                  </li>
+                  <li className="eclipse-list-item">
+                    <span>Personal gear targets</span>
+                    <span className="ml-auto font-semibold">
+                      {gearSetsQuery.data?.sets?.length ?? 0}
+                    </span>
+                  </li>
+                  <li className="eclipse-list-item">
+                    <span>Equipment snapshots</span>
+                    <span className="ml-auto font-semibold">{equipmentHistory.length}</span>
+                  </li>
+                </ul>
+                <div className="intel-actions">
+                  <button type="button" className="intel-chip is-primary" onClick={() => setTab("talents")}>
+                    Open talents
+                  </button>
+                  <button type="button" className="intel-chip" onClick={() => setTab("gear")}>
+                    Open gear
+                  </button>
+                </div>
+              </div>
+              <div className="intel-panel">
+                <p className="intel-kicker">Dungeons</p>
+                <h2 className="intel-title text-base">Acquisition intel</h2>
+                <p className="intel-muted mt-2">{ECLIPSE_EMPTY.foreverDb}</p>
+              </div>
+            </section>
+          )}
+
+          {tab === "advisor" && (
+            <section className="intel-panel">
+              <p className="intel-kicker">Azeroth Advisor</p>
+              <h2 className="intel-title text-base">Rule-based guidance</h2>
+              <p className="intel-muted mt-2">
+                Tips are generated from verified local signals only. No paid AI. No fabricated BiS.
+              </p>
+              <ul className="mt-4 space-y-2">
+                {advisorTips.map((tip) => (
+                  <li key={tip.id}>
+                    <button
+                      type="button"
+                      className="eclipse-list-item pressable w-full text-left"
+                      onClick={() => {
+                        if (tip.href === "/app/intelligence") setTab("talents");
+                      }}
+                    >
+                      <span className="min-w-0 flex-1">
+                        <strong className="block text-sm text-foreground">{tip.title}</strong>
+                        <span className="block text-xs text-muted-foreground">{tip.detail}</span>
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </section>
           )}
         </div>
       </div>
@@ -976,6 +1138,10 @@ function GearPanel({
 function BuildsPanel({
   talentBuilds,
   gearSets,
+  importToken,
+  onImportToken,
+  onImportShared,
+  importBusy,
   onLoadTalent,
   onShare,
   onDeleteTalent,
@@ -983,13 +1149,38 @@ function BuildsPanel({
 }: {
   talentBuilds: TalentBuildDto[];
   gearSets: GearSetDto[];
+  importToken: string;
+  onImportToken: (v: string) => void;
+  onImportShared: () => void;
+  importBusy: boolean;
   onLoadTalent: (b: TalentBuildDto) => void;
   onShare: (b: TalentBuildDto) => void;
   onDeleteTalent: (id: string) => void;
   onDeleteGear: (id: string) => void;
 }) {
   return (
-    <div className="intel-grid-2">
+    <div className="space-y-3">
+      <section className="intel-panel">
+        <p className="intel-kicker">Import</p>
+        <h2 className="intel-title text-base">Shared build token</h2>
+        <p className="intel-muted mt-1">
+          Paste a token from another player. Private notes and hero links are never included.
+        </p>
+        <div className="mt-3 flex flex-wrap gap-2">
+          <Input
+            value={importToken}
+            onChange={(e) => onImportToken(e.target.value)}
+            placeholder="Share token"
+            className="min-w-[12rem] flex-1"
+          />
+          <Button type="button" size="sm" disabled={importBusy} onClick={onImportShared}>
+            {importBusy ? <Loader2 className="size-3.5 animate-spin" /> : null}
+            Import
+          </Button>
+        </div>
+      </section>
+
+      <div className="intel-grid-2">
       <section className="intel-panel">
         <div className="flex items-center gap-2">
           <BookOpen className="size-4 text-gold" aria-hidden />
@@ -1030,9 +1221,15 @@ function BuildsPanel({
                   </div>
                 </div>
                 {b.shareEnabled && b.shareToken && (
-                  <p className="mt-2 break-all text-[11px] text-muted-foreground">
-                    Token {b.shareToken}
-                  </p>
+                  <div className="mt-2">
+                    <ShareBuildCard
+                      name={b.name}
+                      classSlug={b.classSlug}
+                      pointsSpent={b.pointsSpent}
+                      distribution={dist}
+                      shareToken={b.shareToken}
+                    />
+                  </div>
                 )}
               </li>
             );
@@ -1076,6 +1273,7 @@ function BuildsPanel({
           )}
         </ul>
       </section>
+      </div>
     </div>
   );
 }

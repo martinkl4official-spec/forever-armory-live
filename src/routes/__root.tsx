@@ -10,25 +10,30 @@ import {
 } from "@tanstack/react-router";
 import { type ReactNode } from "react";
 
+import { EclipseBoot } from "@/components/eclipse/EclipseBoot";
 import { PwaShell } from "@/components/pwa/PwaShell";
 import appCss from "../styles.css?url";
 
 function NotFoundComponent() {
   return (
-    <div className="armory-scroll grid h-dvh place-items-center overflow-auto bg-background pt-(--safe-top)">
-      <div className="panel-ascended edge-lit max-w-md p-6 text-center sm:p-9">
-        <h1 className="text-5xl font-bold text-gold">404</h1>
-        <h2 className="mt-4 text-xl font-semibold text-foreground">Page not found</h2>
-        <p className="mt-2 text-sm text-muted-foreground">
-          The page you're looking for doesn't exist or has been moved.
-        </p>
-        <div className="mt-6">
-          <Link
-            to="/"
-            className="pressable bg-gold inline-flex min-h-11 items-center justify-center rounded-lg px-4 text-sm font-bold text-primary-foreground shadow-glow"
-          >
-            Go home
-          </Link>
+    <div className="eclipse-welcome eclipse-root">
+      <div className="eclipse-welcome-aurora" aria-hidden />
+      <div className="eclipse-welcome-content">
+        <div className="eclipse-panel mx-auto max-w-md text-center">
+          <p className="eclipse-kicker">Eclipse</p>
+          <h1 className="eclipse-title">404</h1>
+          <h2 className="mt-2 text-xl font-semibold text-foreground">Page not found</h2>
+          <p className="eclipse-sub">
+            The page you&apos;re looking for doesn&apos;t exist or has been moved.
+          </p>
+          <div className="mt-6">
+            <Link
+              to="/app"
+              className="pressable bg-gold inline-flex min-h-11 items-center justify-center rounded-lg px-4 text-sm font-bold text-primary-foreground shadow-glow"
+            >
+              Go home
+            </Link>
+          </div>
         </div>
       </div>
     </div>
@@ -143,6 +148,7 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <PwaShell>
+        <EclipseBoot />
         {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
         <Outlet />
       </PwaShell>

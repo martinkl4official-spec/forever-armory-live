@@ -181,7 +181,7 @@ export function CharacterArmory({
     >
       {/* Compact identity strip */}
       <div
-        className="panel-ascended edge-lit flex shrink-0 items-center gap-2 px-2.5 py-1.5 sm:gap-3 sm:px-3 sm:py-2"
+        className="eclipse-panel edge-lit flex shrink-0 items-center gap-2 px-2.5 py-1.5 sm:gap-3 sm:px-3 sm:py-2"
         data-class={character.className.toLowerCase()}
       >
         <div

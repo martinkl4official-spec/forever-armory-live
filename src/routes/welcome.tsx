@@ -1,97 +1,93 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { ArrowRight, Loader2, LogIn, ScrollText } from "lucide-react";
+import { ArrowRight, Loader2, LogIn, Sparkles } from "lucide-react";
 
-import { JourneyBackdrop } from "@/components/journey/JourneyBackdrop";
 import { JourneyEmblem } from "@/components/journey/JourneyEmblem";
 import { Button } from "@/components/ui/button";
 import { guardJourney } from "@/lib/journey-guard";
-import { pickTip } from "@/lib/journey-tips";
 import { markWelcomeSeen } from "@/lib/journey.functions";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/welcome")({
   beforeLoad: () => guardJourney(["welcome"]),
-  head: () => ({ meta: [{ title: "Welcome to Your Journey — WoW Forever" }] }),
+  head: () => ({ meta: [{ title: "Forever Armory Eclipse — Welcome" }] }),
   component: Welcome,
 });
 
 function Welcome() {
   const navigate = useNavigate();
   const markSeen = useServerFn(markWelcomeSeen);
-  // Picked after mount so server and client render the same markup.
-  const [tip, setTip] = useState<string | null>(null);
   const [leaving, setLeaving] = useState(false);
-
-  useEffect(() => setTip(pickTip()), []);
 
   async function start() {
     setLeaving(true);
     try {
       await markSeen();
     } catch (error) {
-      // Auth is still reachable; the welcome screen would just show once more.
       console.error("Could not record welcome", error);
     }
     await navigate({ to: "/auth", viewTransition: true });
   }
 
   return (
-    <main className="armory-scroll relative h-dvh w-full overflow-y-auto overflow-x-hidden bg-background pt-(--safe-top)">
-      <JourneyBackdrop />
-
-      <div className="relative z-10 mx-auto flex min-h-full max-w-xl flex-col justify-center py-7">
-        <header className="flex flex-col items-center gap-3">
-          <JourneyEmblem className="w-20 shrink-0 sm:w-24" />
-          <span className="font-display text-sm font-bold tracking-wide text-foreground sm:text-base">
-            Forever Armory
-          </span>
-        </header>
-
-        <section
+    <main className="eclipse-welcome eclipse-root">
+      <div className="eclipse-welcome-aurora" aria-hidden />
+      <div className="eclipse-welcome-content">
+        <div
           className={cn(
-            "relative mx-auto flex flex-col items-center gap-5 py-5 text-center transition-opacity",
+            "mx-auto flex w-full max-w-lg flex-col items-center gap-8 text-center transition-opacity",
             leaving && "opacity-60",
           )}
         >
-          <div className="animate-fade-up">
-            <h1 className="text-3xl font-bold leading-tight text-gold sm:text-5xl">
-              Welcome to Your Journey
-            </h1>
-            <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-foreground/85 sm:text-base">
-              Every legend begins with a hero. Your adventure starts here.
+          <header className="eclipse-brand-mark animate-fade-up">
+            <JourneyEmblem className="w-24 sm:w-28" />
+            <p className="eclipse-brand-tag">Project Azeroth · Eclipse</p>
+            <h1 className="eclipse-brand-name">Forever Armory</h1>
+            <p className="eclipse-sub max-w-md">
+              Your Forever EU companion — armory, talents, gear plans, and warband social in one
+              cinematic atlas.
             </p>
-          </div>
+          </header>
 
-          <div className="animate-fade-up flex flex-wrap items-center gap-2.5 sm:gap-3 [--delay:75ms]">
+          <div className="animate-fade-up flex w-full flex-col gap-3 sm:flex-row sm:justify-center [--delay:80ms]">
             <Button
               variant="hero"
               size="lg"
               onClick={start}
               disabled={leaving}
-              className="h-12 px-4 sm:h-13 sm:px-6"
+              className="h-12 w-full sm:w-auto sm:min-w-[12rem]"
             >
-              {leaving ? <Loader2 className="animate-spin" /> : null}
+              {leaving ? <Loader2 className="animate-spin" /> : <Sparkles aria-hidden />}
               Start Journey
               {!leaving && <ArrowRight aria-hidden />}
             </Button>
-            <Button asChild variant="outline" className="h-12 px-4 sm:h-13 sm:px-6">
+            <Button asChild variant="outline" className="h-12 w-full sm:w-auto sm:min-w-[10rem]">
               <Link to="/auth" search={{ mode: "login" }} viewTransition>
                 <LogIn aria-hidden />
                 Log in
               </Link>
             </Button>
           </div>
-        </section>
 
-        <aside className="panel-ascended edge-lit animate-fade-up relative z-10 mx-auto flex w-full max-w-md items-start gap-3 px-4 py-3 [--delay:140ms] sm:px-5 sm:py-4">
-          <ScrollText className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
-          <p className="min-h-8 max-w-2xl text-xs leading-relaxed text-muted-foreground sm:min-h-5 sm:text-sm">
-            <span className="font-semibold text-foreground">Tip: </span>
-            {tip ?? "\u00a0"}
-          </p>
-        </aside>
+          <ul className="animate-fade-up eclipse-chip-row justify-center [--delay:140ms]">
+            <li className="eclipse-chip">Official Blizzard armory</li>
+            <li className="eclipse-chip">Forever talent calculator</li>
+            <li className="eclipse-chip">Gear & build library</li>
+            <li className="eclipse-chip">Warband social</li>
+            <li className="eclipse-chip">Azeroth Advisor</li>
+          </ul>
+
+          <div className="animate-fade-up eclipse-panel w-full text-left [--delay:180ms]">
+            <p className="eclipse-kicker">What&apos;s new in Eclipse</p>
+            <ul className="mt-2 space-y-1.5 text-sm text-muted-foreground">
+              <li>Cinematic command center Home with live social pulse</li>
+              <li>Intelligence Progression + rule-based Advisor</li>
+              <li>Hero compare, Settings, shareable talent builds</li>
+              <li>Smoother shell scrolling and mobile quick actions</li>
+            </ul>
+          </div>
+        </div>
       </div>
     </main>
   );

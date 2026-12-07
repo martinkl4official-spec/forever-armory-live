@@ -70,9 +70,9 @@ function Index() {
   const searchedLabel = hasName ? `${first} ${last}` : "";
 
   return (
-    <main className="flex h-dvh max-h-dvh w-full flex-col overflow-hidden bg-background">
-      <header className="armory-chrome relative shrink-0 pt-(--safe-top)">
-        <div className="mx-auto flex max-w-[var(--content-width)] items-center gap-2 py-2 sm:gap-6 sm:py-3">
+    <main className="eclipse-shell eclipse-root flex h-dvh max-h-dvh w-full flex-col overflow-hidden bg-background">
+      <header className="eclipse-topbar relative shrink-0">
+        <div className="eclipse-topbar-inner mx-auto max-w-[var(--content-width)] gap-2 sm:gap-6">
           <Link
             to="/app"
             viewTransition

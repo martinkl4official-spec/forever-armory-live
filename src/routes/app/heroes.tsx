@@ -113,11 +113,11 @@ function MyHeroes() {
   const armory = armoryQuery.data?.ok ? armoryQuery.data : null;
 
   return (
-    <main className="flex h-dvh max-h-dvh w-full flex-col overflow-hidden bg-background">
+    <main className="eclipse-shell eclipse-root flex h-dvh max-h-dvh w-full flex-col overflow-hidden bg-background">
       <JourneyTopBar profile={journey.profile} />
       <AppTabs active="heroes" />
 
-      <div className="armory-chrome relative shrink-0">
+      <div className="eclipse-topbar relative shrink-0 border-t-0">
         <div className="mx-auto flex w-full items-center gap-2 py-0.5">
           <div className="min-w-0 flex-1 overflow-x-auto">
             <div className="flex w-max items-center gap-1.5 px-1 py-0.5">
@@ -234,12 +234,43 @@ function MyHeroes() {
               </div>
             )}
 
-          {!editing && armory && (
-            <CharacterArmory
-              key={selected?.id}
-              character={armory.character}
-              source={armory.source}
-            />
+          {!editing && armory && selected && (
+            <div className="space-y-2">
+              <div className="eclipse-chip-row px-1">
+                <Link
+                  to="/app/intelligence"
+                  search={{ tab: "overview", hero: selected.id }}
+                  viewTransition
+                  className="eclipse-chip pressable"
+                >
+                  Intelligence
+                </Link>
+                <Link
+                  to="/app/intelligence"
+                  search={{ tab: "talents", hero: selected.id }}
+                  viewTransition
+                  className="eclipse-chip pressable"
+                >
+                  Talents
+                </Link>
+                <Link
+                  to="/app/intelligence"
+                  search={{ tab: "gear", hero: selected.id }}
+                  viewTransition
+                  className="eclipse-chip pressable"
+                >
+                  Gear intel
+                </Link>
+                <Link to="/app/compare" viewTransition className="eclipse-chip pressable">
+                  Compare
+                </Link>
+              </div>
+              <CharacterArmory
+                key={selected.id}
+                character={armory.character}
+                source={armory.source}
+              />
+            </div>
           )}
         </div>
       </div>

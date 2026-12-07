@@ -26,7 +26,7 @@ export const Route = createFileRoute("/onboarding/hero")({
   validateSearch: searchSchema,
   // Players who already have heroes come back here to add more.
   beforeLoad: () => guardJourney(["choose-hero", "app"]),
-  head: () => ({ meta: [{ title: "Choose Your Hero — WoW Forever" }] }),
+  head: () => ({ meta: [{ title: "Choose Your Hero — Forever Armory Eclipse" }] }),
   component: ChooseHero,
 });
 
@@ -97,21 +97,22 @@ function ChooseHero() {
   const samples = SAMPLE_CHARACTERS.slice(0, 4);
 
   return (
-    <main className="relative h-dvh w-full overflow-y-auto overflow-x-hidden bg-background">
+    <main className="eclipse-welcome eclipse-root relative h-dvh w-full overflow-y-auto overflow-x-hidden">
+      <div className="eclipse-welcome-aurora opacity-70" aria-hidden />
       <JourneyBackdrop dim />
       <div className="relative z-10 flex min-h-full flex-col">
         <JourneyTopBar profile={journey.profile} />
 
-        <section className="armory-scroll flex flex-1 flex-col items-center pt-6 sm:pt-10">
+        <section className="eclipse-scroll flex flex-1 flex-col items-center pt-6 sm:pt-10">
           <div className="w-full max-w-md text-center">
-            <p className="armory-kicker animate-fade-up break-words">
+            <p className="eclipse-kicker animate-fade-up break-words">
               {journey.profile ? `Greetings, ${journey.profile.username}` : "Greetings, adventurer"}
             </p>
-            <h1 className="animate-fade-up mt-2 text-3xl font-bold text-gold sm:text-5xl [--delay:80ms]">
+            <h1 className="eclipse-title animate-fade-up mt-2 [--delay:80ms]">
               Choose Your Hero
             </h1>
-            <p className="animate-fade-up mt-2 text-sm text-foreground/85 [--delay:140ms]">
-              Every great journey begins with a name.
+            <p className="eclipse-sub animate-fade-up mx-auto [--delay:140ms]">
+              Every great journey begins with a Forever name.
             </p>
           </div>
 
