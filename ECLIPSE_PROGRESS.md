@@ -35,6 +35,14 @@
 - No auto production migration / deploy
 - Blizzard character contracts preserved
 
+## Later adds in-session
+
+- Shared build import by token
+- Warband heroes strip on Social
+- Dungeon stub catalog (no loot invent)
+- Offline banner, QuickFab, view-transition polish
+- Auth copy refresh
+
 ## Resume
 
-Continue on `eclipse/full-redesign`. Prefer polish motion + mobile QA + remaining Heroes armory interior restyle next.
+Continue on `eclipse/full-redesign`. Prefer authenticated mobile QA + deeper Heroes paperdoll restyle next. Do not auto-deploy.

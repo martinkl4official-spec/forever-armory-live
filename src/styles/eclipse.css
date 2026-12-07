@@ -507,6 +507,29 @@ html[data-eclipse-motion="reduce"] .eclipse-tabs-indicator {
   transition: none !important;
 }
 
+@supports (view-transition-name: none) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: var(--motion-route, 280ms);
+  }
+
+  html[data-eclipse-motion="reduce"] ::view-transition-old(root),
+  html[data-eclipse-motion="reduce"] ::view-transition-new(root) {
+    animation: none !important;
+  }
+}
+
+.eclipse-empty {
+  border-radius: 1rem;
+  border: 1px dashed color-mix(in oklab, var(--border) 80%, transparent);
+  background: color-mix(in oklab, var(--background) 40%, transparent);
+  padding: 1.25rem 1rem;
+  text-align: center;
+  color: var(--muted-foreground);
+  font-size: 0.88rem;
+  line-height: 1.45;
+}
+
 /* Intelligence internal tabs: allow 6 compact labels on narrow screens */
 .intel-root .intel-tab {
   min-width: 4.1rem;

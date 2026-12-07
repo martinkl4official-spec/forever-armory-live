@@ -16,13 +16,13 @@ type FieldErrors = Partial<Record<Field, string>>;
 
 const COPY: Record<AuthMode, { title: string; subtitle: string; submit: string }> = {
   register: {
-    title: "Create your account",
-    subtitle: "Your Player ID is forged automatically.",
+    title: "Forge your Player ID",
+    subtitle: "Join Forever Armory Eclipse — armory, talents, and warband in one place.",
     submit: "Begin the Journey",
   },
   login: {
-    title: "Welcome back, hero",
-    subtitle: "Log in to return to your heroes.",
+    title: "Return to Azeroth",
+    subtitle: "Pick up your heroes, Intelligence, and social pulse.",
     submit: "Log In",
   },
 };

@@ -25,7 +25,7 @@ import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/app/social")({
   beforeLoad: () => guardJourney(["app"]),
-  head: () => ({ meta: [{ title: "Social — WoW Forever" }] }),
+  head: () => ({ meta: [{ title: "Social — Forever Armory Eclipse" }] }),
   component: SocialPage,
 });
 
@@ -197,7 +197,7 @@ function SocialPage() {
           {social.isLoading && (
             <p
               role="status"
-              className="panel flex items-center justify-center gap-2 py-8 text-sm text-muted-foreground"
+              className="eclipse-list-item flex items-center justify-center gap-2 py-8 text-sm text-muted-foreground"
             >
               <Loader2 className="size-4 animate-spin text-primary" />
               Gathering companions…
@@ -205,7 +205,7 @@ function SocialPage() {
           )}
 
           {social.isError && !snapshot && (
-            <p role="status" className="panel px-4 py-4 text-sm text-destructive">
+            <p role="status" className="eclipse-list-item px-4 py-4 text-sm text-destructive">
               Your friends and invitations couldn&apos;t load. Try reopening Social.
             </p>
           )}
@@ -214,7 +214,7 @@ function SocialPage() {
               {incomingInvites.map(({ invite, from }) => (
                 <div
                   key={invite.id}
-                  className="panel flex flex-col gap-3 p-3 sm:flex-row sm:items-center"
+                  className="eclipse-list-item flex flex-col gap-3 p-3 sm:flex-row sm:items-center"
                 >
                   <div className="min-w-0 flex-1">
                     <p className="truncate font-semibold text-foreground">{from.username}</p>
@@ -284,7 +284,7 @@ function SocialPage() {
           {outgoing.length > 0 && (
             <Section title="Outgoing requests" icon={Clock3}>
               {outgoing.map((req) => (
-                <div key={req.friendshipId} className="panel flex items-center gap-3 p-3">
+                <div key={req.friendshipId} className="eclipse-list-item flex items-center gap-3 p-3">
                   <AvatarMark name={req.profile.username} />
                   <div className="min-w-0 flex-1">
                     <p className="truncate font-semibold">{req.profile.username}</p>
@@ -315,9 +315,37 @@ function SocialPage() {
             </Section>
           )}
 
+          {friends.some((f) => f.heroes.length > 0) && (
+            <section className="eclipse-panel">
+              <p className="eclipse-kicker">Warband heroes</p>
+              <h2 className="mt-1 font-display text-lg text-foreground">Primary characters</h2>
+              <ul className="mt-3 flex gap-2 overflow-x-auto pb-1">
+                {friends.flatMap((f) => {
+                  const hero = f.heroes.find((h) => h.isPrimary) ?? f.heroes[0];
+                  if (!hero) return [];
+                  return [
+                    <li
+                      key={`${f.friendshipId}-${hero.firstName}`}
+                      className="eclipse-list-item min-w-[9.5rem] flex-col items-start gap-1"
+                    >
+                      <span className="text-[11px] text-muted-foreground">{f.profile.username}</span>
+                      <span className="text-sm font-semibold text-foreground">
+                        {hero.firstName} {hero.lastName}
+                      </span>
+                      <span className="text-xs text-muted-foreground">
+                        {hero.level != null ? `L${hero.level}` : "L—"}
+                        {hero.className ? ` · ${hero.className}` : ""}
+                      </span>
+                    </li>,
+                  ];
+                })}
+              </ul>
+            </section>
+          )}
+
           <Section title="Friends" icon={Users}>
             {!social.isLoading && (snapshot || !social.isError) && friends.length === 0 && (
-              <div className="panel flex items-center gap-3 px-4 py-5 text-sm text-muted-foreground">
+              <div className="eclipse-list-item flex items-center gap-3 px-4 py-5 text-sm text-muted-foreground">
                 <Users className="size-4 shrink-0 text-primary" aria-hidden />
                 No friends yet. Share your Player ID or add theirs above.
               </div>
@@ -370,8 +398,8 @@ function Section({
   children: ReactNode;
 }) {
   return (
-    <section className="flex flex-col gap-3 [&_button]:min-h-11">
-      <h2 className="flex items-center gap-2 text-lg font-semibold text-foreground">
+    <section className="eclipse-panel flex flex-col gap-3 [&_button]:min-h-11">
+      <h2 className="flex items-center gap-2 font-display text-lg text-foreground">
         <Icon className="size-4 text-primary" aria-hidden />
         {title}
       </h2>
@@ -400,7 +428,7 @@ function RequestRow({
   onDecline: () => void;
 }) {
   return (
-    <div className="panel flex flex-col gap-3 p-3 sm:flex-row sm:items-center">
+    <div className="eclipse-list-item flex flex-col gap-3 p-3 sm:flex-row sm:items-center">
       <div className="flex min-w-0 flex-1 items-center gap-3">
         <AvatarMark name={request.profile.username} />
         <div className="min-w-0">
@@ -492,7 +520,7 @@ function FriendRow({
   const primary = friend.heroes.find((h) => h.isPrimary) ?? friend.heroes[0];
 
   return (
-    <div className="panel flex flex-col gap-3 p-3">
+    <div className="eclipse-list-item flex flex-col gap-3 p-3">
       <div className="flex items-start gap-3">
         <span className="flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-border/60 bg-background/70">
           {primary?.avatarUrl ? (

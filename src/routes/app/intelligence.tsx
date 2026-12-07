@@ -72,6 +72,7 @@ import {
 import { totalPointsSpent } from "@/lib/intelligence/talent-rules";
 import { classLightKey } from "@/lib/ascension";
 import { buildAdvisorTips, countCoreEquipped } from "@/lib/eclipse-advisor";
+import { FOREVER_DUNGEON_STUBS } from "@/data/forever-dungeons-stub";
 import { ECLIPSE_EMPTY } from "@/lib/eclipse-copy";
 import { listMyHeroes } from "@/lib/heroes.functions";
 import { guardJourney } from "@/lib/journey-guard";
@@ -639,6 +640,17 @@ function IntelligencePage() {
                 <p className="intel-kicker">Dungeons</p>
                 <h2 className="intel-title text-base">Acquisition intel</h2>
                 <p className="intel-muted mt-2">{ECLIPSE_EMPTY.foreverDb}</p>
+                <ul className="mt-3 space-y-2">
+                  {FOREVER_DUNGEON_STUBS.map((d) => (
+                    <li key={d.id} className="eclipse-list-item flex-col items-start gap-1">
+                      <span className="text-sm font-semibold text-foreground">{d.name}</span>
+                      <span className="text-xs text-muted-foreground">
+                        {d.tier} · levels {d.levelHint}
+                      </span>
+                      <span className="text-xs text-muted-foreground">{d.notes}</span>
+                    </li>
+                  ))}
+                </ul>
               </div>
             </section>
           )}

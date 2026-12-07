@@ -20,6 +20,7 @@ import { IosInstallHint } from "@/components/pwa/IosInstallHint";
 import { Button } from "@/components/ui/button";
 import { classLightKey } from "@/lib/ascension";
 import { buildAdvisorTips } from "@/lib/eclipse-advisor";
+import { ECLIPSE_EMPTY } from "@/lib/eclipse-copy";
 import { loadEclipseSettings } from "@/lib/eclipse-settings";
 import { listMyHeroes } from "@/lib/heroes.functions";
 import {
@@ -149,9 +150,10 @@ function HomeHub() {
         ) : primary ? (
           <PrimaryHeroBand hero={primary} rosterCount={roster.length} />
         ) : (
-          <div className="eclipse-panel flex flex-col items-center gap-3 py-8 text-center">
+          <div className="eclipse-empty flex flex-col items-center gap-3">
             <Sparkles className="size-5 text-primary" aria-hidden />
             <p className="text-sm font-medium text-foreground">No heroes on your journey yet</p>
+            <p className="max-w-sm text-xs text-muted-foreground">{ECLIPSE_EMPTY.noHero}</p>
             <Button asChild variant="hero" size="sm">
               <Link to="/onboarding/hero" viewTransition>
                 <Plus />
