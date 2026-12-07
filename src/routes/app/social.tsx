@@ -5,6 +5,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { Check, Clock3, Loader2, Swords, UserPlus, UserRound, Users, X } from "lucide-react";
 
 import { AppShell } from "@/components/eclipse/AppShell";
+import { CopyPlayerId } from "@/components/eclipse/CopyPlayerId";
 import { PresenceStrip } from "@/components/eclipse/PresenceStrip";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -190,12 +191,10 @@ function SocialPage() {
               </Button>
             </div>
             {journey.profile && (
-              <p className="text-[11px] text-muted-foreground">
-                Your ID:{" "}
-                <span className="font-mono tracking-wider text-foreground">
-                  {formatPlayerId(journey.profile.playerId)}
-                </span>
-              </p>
+              <div className="space-y-1">
+                <p className="text-[11px] text-muted-foreground">Your Player ID</p>
+                <CopyPlayerId playerId={journey.profile.playerId} />
+              </div>
             )}
           </form>
 

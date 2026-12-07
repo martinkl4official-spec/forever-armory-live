@@ -13,6 +13,13 @@ export function EclipseBoot() {
     const s = loadEclipseSettings();
     saveEclipseSettings(s);
     applyEclipseDom(s);
+
+    function onStorage(e: StorageEvent) {
+      if (!e.key || !e.key.startsWith("fa-eclipse-")) return;
+      applyEclipseDom(loadEclipseSettings());
+    }
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
   }, []);
   return (
     <>

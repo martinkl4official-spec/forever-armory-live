@@ -16,7 +16,9 @@ import {
 import { ActivityJournal } from "@/components/eclipse/ActivityJournal";
 import { AppShell } from "@/components/eclipse/AppShell";
 import { FactionBadge } from "@/components/eclipse/FactionBadge";
+import { IntelQuickJump } from "@/components/eclipse/IntelQuickJump";
 import { PinnedRoster } from "@/components/eclipse/PinnedRoster";
+import { RosterFacts } from "@/components/eclipse/RosterFacts";
 import { HomeSkeleton } from "@/components/eclipse/SkeletonBlock";
 import { QuickFab } from "@/components/eclipse/QuickFab";
 import { IosInstallHint } from "@/components/pwa/IosInstallHint";
@@ -197,6 +199,14 @@ function HomeHub() {
         </div>
 
         <PinnedRoster heroes={pinnedHeroes} />
+        <RosterFacts heroes={roster} />
+
+        {primary && (
+          <section aria-label="Intelligence shortcuts" className="animate-fade-up [--delay:80ms]">
+            <p className="eclipse-kicker mb-2">Intelligence</p>
+            <IntelQuickJump heroId={primary.id} />
+          </section>
+        )}
 
         {socialBadge > 0 && (
           <Link to="/app/social" viewTransition className="eclipse-pulse pressable animate-fade-up [--delay:90ms]">
