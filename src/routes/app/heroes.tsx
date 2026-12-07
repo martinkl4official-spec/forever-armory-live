@@ -7,6 +7,7 @@ import { z } from "zod";
 
 import { ArmoryTools } from "@/components/eclipse/ArmoryTools";
 import { EquipmentGaps } from "@/components/eclipse/EquipmentGaps";
+import { HeroAvatar } from "@/components/eclipse/HeroAvatar";
 import { HeroNotes } from "@/components/eclipse/HeroNotes";
 import { HeroQuickStats } from "@/components/eclipse/HeroQuickStats";
 import { AppTabs } from "@/components/journey/AppTabs";
@@ -365,24 +366,13 @@ function HeroChip({
         className="pressable flex min-h-11 min-w-0 items-center gap-2 rounded-lg px-2 text-left"
         aria-current={selected ? "true" : undefined}
       >
-        <span
-          className={cn(
-            "flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border/50 bg-background/70",
-            hero.faction === "HORDE" && "border-destructive/40",
-            hero.faction === "ALLIANCE" && "border-accent/40",
-          )}
-        >
-          {hero.avatarUrl || hero.renderUrl ? (
-            <img
-              src={hero.avatarUrl ?? hero.renderUrl!}
-              alt=""
-              className="size-full object-cover object-top"
-              draggable={false}
-            />
-          ) : (
-            <Sparkles className="size-3.5 text-primary" aria-hidden />
-          )}
-        </span>
+        <HeroAvatar
+          url={hero.avatarUrl ?? hero.renderUrl}
+          faction={hero.faction}
+          name={hero.firstName}
+          size="sm"
+          className="rounded-lg"
+        />
         <span className="min-w-0">
           <span className="block max-w-[7rem] truncate text-xs font-semibold text-foreground sm:max-w-[9rem]">
             {hero.firstName}
