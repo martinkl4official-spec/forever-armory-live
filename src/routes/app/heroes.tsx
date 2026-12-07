@@ -44,6 +44,7 @@ function MyHeroes() {
   const [confirmId, setConfirmId] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [pinnedIds, setPinnedIds] = useState<string[]>([]);
+  const [filter, setFilter] = useState("");
 
   useEffect(() => {
     setPinnedIds(loadPinnedHeroIds());
@@ -55,16 +56,26 @@ function MyHeroes() {
     staleTime: 1000 * 30,
   });
 
-  const roster = sortHeroesByPins(rosterQuery.data ?? [], pinnedIds);
+  const rosterAll = sortHeroesByPins(rosterQuery.data ?? [], pinnedIds);
+  const filterQ = filter.trim().toLowerCase();
+  const roster = filterQ
+    ? rosterAll.filter((h) => {
+        const blob = `${h.firstName} ${h.lastName} ${h.className ?? ""} ${h.race ?? ""}`.toLowerCase();
+        return blob.includes(filterQ);
+      })
+    : rosterAll;
   const selected =
-    roster.find((h) => h.id === heroParam) ?? roster.find((h) => h.isPrimary) ?? roster[0] ?? null;
+    rosterAll.find((h) => h.id === heroParam) ??
+    rosterAll.find((h) => h.isPrimary) ??
+    rosterAll[0] ??
+    null;
 
   useEffect(() => {
-    if (!rosterQuery.isSuccess || roster.length === 0) return;
+    if (!rosterQuery.isSuccess || rosterAll.length === 0) return;
     if (selected && selected.id !== heroParam) {
       navigate({ search: { hero: selected.id }, replace: true });
     }
-  }, [rosterQuery.isSuccess, roster.length, selected, heroParam, navigate]);
+  }, [rosterQuery.isSuccess, rosterAll.length, selected, heroParam, navigate]);
 
   const armoryQuery = useQuery({
     queryKey: ["hero-armory", selected?.id],
@@ -126,6 +137,17 @@ function MyHeroes() {
       <AppTabs active="heroes" />
 
       <div className="eclipse-topbar relative shrink-0 border-t-0">
+        {(rosterAll.length > 4 || filter) && (
+          <div className="mx-auto w-full px-2 pb-1 pt-1">
+            <input
+              value={filter}
+              onChange={(e) => setFilter(e.target.value)}
+              placeholder="Filter heroes…"
+              aria-label="Filter heroes"
+              className="h-9 w-full rounded-lg border border-border/60 bg-background/70 px-3 text-sm outline-none placeholder:text-muted-foreground focus:border-primary/50"
+            />
+          </div>
+        )}
         <div className="mx-auto flex w-full items-center gap-2 py-0.5">
           <div className="min-w-0 flex-1 overflow-x-auto">
             <div className="flex w-max items-center gap-1.5 px-1 py-0.5">

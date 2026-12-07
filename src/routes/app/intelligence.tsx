@@ -77,6 +77,7 @@ import { copyText, downloadTextFile } from "@/lib/eclipse-clipboard";
 import { FOREVER_DUNGEON_STUBS } from "@/data/forever-dungeons-stub";
 import { ECLIPSE_EMPTY } from "@/lib/eclipse-copy";
 import { formatTalentBuildExport } from "@/lib/eclipse-export-build";
+import { formatGearSetExport } from "@/lib/eclipse-export-gear";
 import { loadEclipseSettings, saveEclipseSettings } from "@/lib/eclipse-settings";
 import { listMyHeroes } from "@/lib/heroes.functions";
 import { guardJourney } from "@/lib/journey-guard";
@@ -588,6 +589,24 @@ function IntelligencePage() {
                 void (async () => {
                   await runDeleteGear({ data: { id } });
                   await queryClient.invalidateQueries({ queryKey: ["intel-gear-sets"] });
+                })()
+              }
+              onDuplicateTalent={(b) =>
+                void (async () => {
+                  setBusy("dup-talent");
+                  const res = await runSaveTalent({
+                    data: {
+                      name: `${b.name} copy`,
+                      classSlug: b.classSlug as ForeverClassSlug,
+                      levelCap: b.levelCap,
+                      allocation: b.allocation,
+                      activity: b.activity,
+                      heroId: b.heroId,
+                    },
+                  });
+                  setBusy(null);
+                  setMessage(res.ok ? "Talent build duplicated." : res.message);
+                  await queryClient.invalidateQueries({ queryKey: ["intel-talent-builds"] });
                 })()
               }
               onDuplicateGear={(s) =>
@@ -1210,6 +1229,7 @@ function BuildsPanel({
   onShare,
   onDeleteTalent,
   onDeleteGear,
+  onDuplicateTalent,
   onDuplicateGear,
 }: {
   talentBuilds: TalentBuildDto[];
@@ -1222,6 +1242,7 @@ function BuildsPanel({
   onShare: (b: TalentBuildDto) => void;
   onDeleteTalent: (id: string) => void;
   onDeleteGear: (id: string) => void;
+  onDuplicateTalent: (b: TalentBuildDto) => void;
   onDuplicateGear: (s: GearSetDto) => void;
 }) {
   return (
@@ -1272,6 +1293,9 @@ function BuildsPanel({
                   <div className="intel-build-actions">
                     <button type="button" className="intel-mini-btn" onClick={() => onLoadTalent(b)}>
                       Load
+                    </button>
+                    <button type="button" className="intel-mini-btn" onClick={() => onDuplicateTalent(b)}>
+                      Duplicate
                     </button>
                     <button type="button" className="intel-mini-btn" onClick={() => onShare(b)}>
                       {b.shareEnabled ? "Unshare" : "Share"}
@@ -1352,6 +1376,23 @@ function BuildsPanel({
                       onClick={() => onDuplicateGear(s)}
                     >
                       Duplicate
+                    </button>
+                    <button
+                      type="button"
+                      className="intel-mini-btn"
+                      onClick={() => {
+                        const text = formatGearSetExport(s);
+                        void copyText(text).then((ok) => {
+                          if (!ok) {
+                            downloadTextFile(
+                              `${s.name.replace(/\s+/g, "-").toLowerCase()}-gear.txt`,
+                              text,
+                            );
+                          }
+                        });
+                      }}
+                    >
+                      Export
                     </button>
                     <button
                       type="button"

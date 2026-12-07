@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { History } from "lucide-react";
 
+import { StatDelta } from "@/components/eclipse/StatDelta";
 import { formatRelative } from "@/components/intelligence/intel-utils";
 
 export function ActivityJournal({
@@ -25,17 +26,25 @@ export function ActivityJournal({
         </p>
       ) : (
         <ul className="eclipse-list mt-3">
-          {entries.map((e) => (
-            <li key={e.id} className="eclipse-list-item text-sm">
-              <span className="min-w-0 flex-1">
-                <strong className="block text-foreground">{e.label}</strong>
-                <span className="text-xs text-muted-foreground">
-                  {formatRelative(e.capturedAt)}
-                  {e.itemLevel != null ? ` · ilvl ${e.itemLevel}` : ""}
+          {entries.map((e, index) => {
+            const prev = entries[index + 1];
+            const delta =
+              e.itemLevel != null && prev?.itemLevel != null
+                ? e.itemLevel - prev.itemLevel
+                : null;
+            return (
+              <li key={e.id} className="eclipse-list-item text-sm">
+                <span className="min-w-0 flex-1">
+                  <strong className="block text-foreground">{e.label}</strong>
+                  <span className="text-xs text-muted-foreground">
+                    {formatRelative(e.capturedAt)}
+                    {e.itemLevel != null ? ` · ilvl ${e.itemLevel}` : ""}
+                  </span>
                 </span>
-              </span>
-            </li>
-          ))}
+                <StatDelta value={delta} />
+              </li>
+            );
+          })}
         </ul>
       )}
       {heroId && (

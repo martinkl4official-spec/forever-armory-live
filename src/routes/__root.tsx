@@ -26,12 +26,21 @@ function NotFoundComponent() {
           <p className="eclipse-sub">
             The page you&apos;re looking for doesn&apos;t exist or has been moved.
           </p>
-          <div className="mt-6">
+          <p className="mt-3 text-xs text-muted-foreground">
+            Tip: Ctrl/Cmd+K opens the Eclipse command palette when you&apos;re signed in.
+          </p>
+          <div className="mt-6 flex flex-wrap justify-center gap-2">
             <Link
               to="/app"
               className="pressable bg-gold inline-flex min-h-11 items-center justify-center rounded-lg px-4 text-sm font-bold text-primary-foreground shadow-glow"
             >
               Go home
+            </Link>
+            <Link
+              to="/lookup"
+              className="pressable inline-flex min-h-11 items-center justify-center rounded-lg border border-border/70 px-4 text-sm font-semibold text-foreground"
+            >
+              Lookup
             </Link>
           </div>
         </div>

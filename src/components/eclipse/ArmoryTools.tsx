@@ -1,6 +1,6 @@
-import { useState } from "react";
 import { Copy, Download, Printer, Share2 } from "lucide-react";
 
+import { CopyToast, useCopyToast } from "@/components/eclipse/CopyToast";
 import { Button } from "@/components/ui/button";
 import {
   characterLookupUrl,
@@ -25,17 +25,12 @@ export function ArmoryTools({
   itemLevel,
   realm,
 }: ArmoryToolsProps) {
-  const [toast, setToast] = useState<string | null>(null);
-
-  function flash(msg: string) {
-    setToast(msg);
-    window.setTimeout(() => setToast(null), 1600);
-  }
+  const toast = useCopyToast();
 
   async function copyLink() {
     const url = characterLookupUrl(firstName, lastName);
     const ok = await copyText(url);
-    flash(ok ? "Lookup link copied." : "Could not copy link.");
+    toast.flash(ok ? "Lookup link copied." : "Could not copy link.");
   }
 
   async function shareLink() {
@@ -44,19 +39,19 @@ export function ArmoryTools({
     try {
       if (navigator.share) {
         await navigator.share({ title, url });
-        flash("Shared.");
+        toast.flash("Shared.");
         return;
       }
     } catch {
       /* user cancel or unsupported */
     }
     const ok = await copyText(url);
-    flash(ok ? "Lookup link copied." : "Share unavailable.");
+    toast.flash(ok ? "Lookup link copied." : "Share unavailable.");
   }
 
   function exportSheet() {
     const lines = [
-      `# ${firstName} ${lastName}`,
+      `# ${firstName} ${lastName}`.trim(),
       `Realm: ${realm ?? "Forever"}`,
       `Class: ${className ?? "—"}`,
       `Level: ${level ?? "—"}`,
@@ -65,15 +60,16 @@ export function ArmoryTools({
       "",
       "Exported from Forever Armory Eclipse. Verified Blizzard Forever profile only — no fabricated BiS.",
     ];
-    downloadTextFile(
-      `${firstName}-${lastName}-armory.txt`.toLowerCase().replace(/\s+/g, "-"),
-      lines.join("\n"),
-    );
-    flash("Sheet downloaded.");
+    const slug = `${firstName}-${lastName || "hero"}`
+      .toLowerCase()
+      .replace(/\s+/g, "-")
+      .replace(/-+/g, "-");
+    downloadTextFile(`${slug}-armory.txt`, lines.join("\n"));
+    toast.flash("Sheet downloaded.");
   }
 
   return (
-    <div className="eclipse-chip-row items-center gap-1.5 px-1">
+    <div className="eclipse-chip-row items-center gap-1.5 px-1" data-print-hide>
       <Button type="button" size="sm" variant="ghost" className="h-9 gap-1.5 px-2" onClick={() => void copyLink()}>
         <Copy className="size-3.5" aria-hidden />
         <span className="hidden sm:inline">Copy link</span>
@@ -96,11 +92,7 @@ export function ArmoryTools({
         <Printer className="size-3.5" aria-hidden />
         <span className="hidden sm:inline">Print</span>
       </Button>
-      {toast && (
-        <span className="text-[11px] text-primary" role="status">
-          {toast}
-        </span>
-      )}
+      <CopyToast message={toast.message} />
     </div>
   );
 }

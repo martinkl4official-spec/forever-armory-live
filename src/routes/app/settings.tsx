@@ -190,7 +190,7 @@ function SettingsPage() {
           <p className="text-sm text-muted-foreground">
             Press <kbd className="rounded border border-border/60 px-1 font-mono text-xs">?</kbd> for
             chords, or <kbd className="rounded border border-border/60 px-1 font-mono text-xs">Ctrl/Cmd+K</kbd>{" "}
-            for the command palette.
+            for the command palette. Lookup is <kbd className="rounded border border-border/60 px-1 font-mono text-xs">g l</kbd>.
           </p>
         </section>
 

@@ -586,3 +586,26 @@ html[data-eclipse-fab="hidden"] .eclipse-fab {
     color: black !important;
   }
 }
+
+.eclipse-root .panel-ascended,
+.eclipse-root .panel {
+  border-color: var(--eclipse-line);
+  background: var(--eclipse-panel);
+}
+
+.eclipse-chip.is-hot {
+  border-color: color-mix(in oklab, var(--primary) 55%, transparent);
+  color: var(--primary);
+}
+
+.eclipse-desktop-hint {
+  display: none;
+  font-size: 0.72rem;
+  color: var(--muted-foreground);
+}
+
+@media (min-width: 1024px) {
+  .eclipse-desktop-hint {
+    display: inline;
+  }
+}

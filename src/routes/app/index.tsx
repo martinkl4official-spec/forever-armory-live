@@ -24,6 +24,7 @@ import { Button } from "@/components/ui/button";
 import { classLightKey } from "@/lib/ascension";
 import { buildAdvisorTips } from "@/lib/eclipse-advisor";
 import { ECLIPSE_EMPTY } from "@/lib/eclipse-copy";
+import { eclipseGreeting } from "@/lib/eclipse-greeting";
 import { loadPinnedHeroIds } from "@/lib/eclipse-pins";
 import { loadEclipseSettings } from "@/lib/eclipse-settings";
 import { listMyHeroes } from "@/lib/heroes.functions";
@@ -56,7 +57,7 @@ function HomeHub() {
 
   useEffect(() => {
     const s = loadEclipseSettings();
-    setCompact(s.compactHome);
+    setCompact(s.compactHome || s.density === "compact");
     setHideFab(s.hideFab);
     setPinnedIds(loadPinnedHeroIds());
   }, []);
@@ -146,12 +147,15 @@ function HomeHub() {
     <AppShell profile={journey.profile} active="home" socialBadge={socialBadge} alerts={alerts}>
       <div className={cn("space-y-4", compact && "space-y-3")}>
         <header className="animate-fade-up">
-          <p className="eclipse-kicker">Command center</p>
+          <p className="eclipse-kicker">
+            {eclipseGreeting()} · Command center
+          </p>
           <h1 className="eclipse-title">
             {journey.profile ? `${journey.profile.username}` : "Adventurer"}
           </h1>
           <p className="eclipse-sub">
-            Forever EU armory, Intelligence, and warband — one atlas.
+            Forever EU armory, Intelligence, and warband — one atlas.{" "}
+            <span className="eclipse-desktop-hint">Ctrl/Cmd+K for commands.</span>
           </p>
         </header>
 
