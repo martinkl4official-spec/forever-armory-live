@@ -40,7 +40,7 @@ const QUALITY_CSS_VAR: Record<Quality, string> = {
  * Cinematic WoW-style item tooltip. Only renders fields present on the equipped
  * item payload — never invents missing Blizzard data.
  */
-export function ItemInspectPanel({ item }: { item: EquippedItem }) {
+export function ItemInspectPanel({ item, sample = false }: { item: EquippedItem; sample?: boolean }) {
   const quality = item.quality;
   const statLines: ItemStatLine[] =
     item.statLines && item.statLines.length > 0
@@ -262,9 +262,9 @@ export function ItemInspectPanel({ item }: { item: EquippedItem }) {
         </p>
       )}
 
-      <p className="mt-3 border-t border-border/40 pt-2 text-xs">
+      {!sample && <p className="mt-3 border-t border-border/40 pt-2 text-xs">
         <WowheadItemLink itemId={item.id} name="Wowhead Forever" className="text-muted-foreground" />
-      </p>
+      </p>}
     </div>
   );
 }

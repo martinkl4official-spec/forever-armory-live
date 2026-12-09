@@ -170,6 +170,7 @@ function Index() {
                 level={result.data.character.level}
                 itemLevel={result.data.character.itemLevel ?? null}
                 realm={result.data.character.realm}
+                source={result.data.source}
               />
               <CharacterArmory
                 key={searchedLabel}

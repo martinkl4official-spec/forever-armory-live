@@ -109,27 +109,12 @@ function SocialPage() {
   const incomingInvites = snapshot?.incomingInvites ?? [];
 
   const socialBadge = incoming.length + incomingInvites.length;
-  const alerts = [
-    ...incoming.map((r) => ({
-      id: `req-${r.friendshipId}`,
-      title: "Friend request",
-      detail: `From ${r.profile.username}`,
-      href: "/app/social",
-    })),
-    ...incomingInvites.map(({ invite, from }) => ({
-      id: `inv-${invite.id}`,
-      title: "Let’s Play invite",
-      detail: `From ${from.username}`,
-      href: "/app/social",
-    })),
-  ];
 
   return (
     <AppShell
       profile={journey.profile}
       active="social"
       socialBadge={socialBadge}
-      alerts={alerts}
     >
       <div className="animate-fade-up flex flex-col gap-5 pb-2 sm:gap-6">
           <header>

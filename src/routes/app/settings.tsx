@@ -1,331 +1,170 @@
-import { useEffect, useState } from "react";
-import { createFileRoute } from "@tanstack/react-router";
+﻿import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import { Link, createFileRoute } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { BookOpen, Check, Keyboard, SlidersHorizontal } from "lucide-react";
+import { z } from "zod";
 
 import { AppShell } from "@/components/eclipse/AppShell";
-import { DesktopChordHint } from "@/components/eclipse/DesktopChordHint";
-import { SoftDivider } from "@/components/eclipse/SoftDivider";
-import { SectionHeader } from "@/components/eclipse/SectionHeader";
-import { SurfaceCard } from "@/components/eclipse/SurfaceCard";
-import { Button } from "@/components/ui/button";
-import type { VisualQuality } from "@/lib/ascension";
 import { clearDismissedTips } from "@/lib/eclipse-dismissed-tips";
-import { qualityLabel } from "@/lib/eclipse-quality-label";
+import { KEYBOARD_SHORTCUTS } from "@/lib/keyboard-shortcuts";
 import {
+  DEFAULT_ECLIPSE_SETTINGS,
   loadEclipseSettings,
   saveEclipseSettings,
   type EclipseAccent,
-  type EclipseDensity,
+  type EclipseSettings,
 } from "@/lib/eclipse-settings";
+import { getIntelProviders } from "@/lib/intelligence.functions";
 import { guardJourney } from "@/lib/journey-guard";
+import "@/styles/personal-rebirth.css";
+
+const searchSchema = z.object({
+  section: z.enum(["appearance", "app", "sources"]).optional().catch(undefined),
+});
 
 export const Route = createFileRoute("/app/settings")({
+  validateSearch: searchSchema,
   beforeLoad: () => guardJourney(["app"]),
-  head: () => ({ meta: [{ title: "Settings — Forever Armory Eclipse" }] }),
+  head: () => ({ meta: [{ title: "Settings — Forever Armory" }] }),
   component: SettingsPage,
 });
 
+const sections = [
+  { id: "appearance", label: "Appearance", icon: SlidersHorizontal },
+  { id: "app", label: "App & shortcuts", icon: Keyboard },
+  { id: "sources", label: "Sources", icon: BookOpen },
+] as const;
+
+const accentColors: Record<EclipseAccent, string> = {
+  gold: "#c9ab72", ember: "#df855b", frost: "#84bdda",
+  verdant: "#85b78b", violet: "#b798d0", crimson: "#d6737c",
+};
+
 function SettingsPage() {
   const { journey } = Route.useRouteContext();
-  const [quality, setQuality] = useState<VisualQuality>("medium");
-  const [reduceMotion, setReduceMotion] = useState(false);
-  const [compactHome, setCompactHome] = useState(false);
-  const [density, setDensity] = useState<EclipseDensity>("comfortable");
-  const [accent, setAccent] = useState<EclipseAccent>("gold");
-  const [focusMode, setFocusMode] = useState(false);
-  const [hideFab, setHideFab] = useState(false);
-  const [saved, setSaved] = useState(false);
+  const section = Route.useSearch().section ?? "appearance";
+  const [settings, setSettings] = useState(DEFAULT_ECLIPSE_SETTINGS);
+  const [notice, setNotice] = useState("");
 
-  useEffect(() => {
-    const s = loadEclipseSettings();
-    setQuality(s.visualQuality);
-    setReduceMotion(s.preferReducedMotion);
-    setCompactHome(s.compactHome);
-    setDensity(s.density);
-    setAccent(s.accent);
-    setFocusMode(s.focusMode);
-    setHideFab(s.hideFab);
-  }, []);
+  useEffect(() => { setSettings(loadEclipseSettings()); }, []);
 
-  function persist(next?: Partial<{
-    visualQuality: VisualQuality;
-    preferReducedMotion: boolean;
-    compactHome: boolean;
-    density: EclipseDensity;
-    accent: EclipseAccent;
-    focusMode: boolean;
-    hideFab: boolean;
-  }>) {
-    saveEclipseSettings({
-      visualQuality: next?.visualQuality ?? quality,
-      preferReducedMotion: next?.preferReducedMotion ?? reduceMotion,
-      compactHome: next?.compactHome ?? compactHome,
-      density: next?.density ?? density,
-      accent: next?.accent ?? accent,
-      focusMode: next?.focusMode ?? focusMode,
-      hideFab: next?.hideFab ?? hideFab,
-    });
-    setSaved(true);
-    window.setTimeout(() => setSaved(false), 1600);
+  function update(patch: Partial<EclipseSettings>, message = "Preferences saved on this device.") {
+    setSettings(saveEclipseSettings(patch));
+    setNotice(message);
   }
 
   return (
-    <AppShell profile={journey.profile} active="home">
-      <SectionHeader
-        kicker="Eclipse"
-        title="Settings"
-        subtitle="Motion, density, accent, focus mode, and Home chrome. Stored on this device."
-      />
-
-      <div className="eclipse-settings-grid">
-        <section className="eclipse-panel space-y-3">
-          <p className="eclipse-kicker">Visual quality</p>
-          <div className="flex flex-wrap gap-2">
-            {(["high", "medium", "low"] as VisualQuality[]).map((q) => (
-              <Button
-                key={q}
-                type="button"
-                size="sm"
-                variant={quality === q ? "default" : "secondary"}
-                onClick={() => {
-                  setQuality(q);
-                  persist({ visualQuality: q });
-                }}
-              >
-                {qualityLabel(q)}
-              </Button>
+    <AppShell profile={journey.profile} active="settings">
+      <div className="personal-page">
+        <header className="personal-heading">
+          <h1>Settings</h1>
+          <p>Preferences for this device.</p>
+        </header>
+        <div className="personal-settings-layout">
+          <nav className="personal-settings-nav" aria-label="Settings categories">
+            {sections.map(({ id, label, icon: Icon }) => (
+              <Link key={id} to="/app/settings" search={{ section: id }}
+                aria-current={section === id ? "page" : undefined}>
+                <Icon size={17} aria-hidden />{label}
+              </Link>
             ))}
-          </div>
-          <p className="text-xs text-muted-foreground">
-            High keeps atmosphere; Low respects battery and reduced effects.
-          </p>
-        </section>
-
-        <section className="eclipse-panel space-y-3">
-          <p className="eclipse-kicker">Accent</p>
-          <div className="flex flex-wrap gap-2">
-            {(["gold", "ember", "frost", "verdant", "violet", "crimson"] as EclipseAccent[]).map((a) => {
-              const labels: Record<EclipseAccent, string> = {
-                gold: "Gold ✦",
-                ember: "Ember 🔥",
-                frost: "Frost ❄",
-                verdant: "Verdant 🌿",
-                violet: "Violet 💜",
-                crimson: "Crimson 🔴",
-              };
-              return (
-                <Button
-                  key={a}
-                  type="button"
-                  size="sm"
-                  variant={accent === a ? "default" : "secondary"}
-                  onClick={() => {
-                    setAccent(a);
-                    persist({ accent: a });
-                  }}
-                >
-                  {labels[a]}
-                </Button>
-              );
-            })}
-          </div>
-          <p className="text-xs text-muted-foreground">
-            Gold is the Eclipse default. Accents retint primary chrome only — never invents game data.
-          </p>
-        </section>
-
-        <section className="eclipse-panel space-y-3">
-          <p className="eclipse-kicker">Density</p>
-          <div className="flex flex-wrap gap-2">
-            {(["comfortable", "compact"] as EclipseDensity[]).map((d) => (
-              <Button
-                key={d}
-                type="button"
-                size="sm"
-                variant={density === d ? "default" : "secondary"}
-                onClick={() => {
-                  setDensity(d);
-                  persist({ density: d });
-                }}
-              >
-                {d}
-              </Button>
-            ))}
-          </div>
-        </section>
-
-        <ToggleRow
-          title="Prefer reduced motion"
-          detail="Disables decorative pulsing and softens transitions."
-          on={reduceMotion}
-          onToggle={() => {
-            const next = !reduceMotion;
-            setReduceMotion(next);
-            persist({ preferReducedMotion: next });
-          }}
-        />
-
-        <ToggleRow
-          title="Compact Home"
-          detail="Tighter command-center spacing on Home."
-          on={compactHome}
-          onToggle={() => {
-            const next = !compactHome;
-            setCompactHome(next);
-            persist({ compactHome: next });
-          }}
-        />
-
-        <ToggleRow
-          title="Intelligence focus mode"
-          detail="Dims decorative chrome on Intelligence so talents and gear stay front."
-          on={focusMode}
-          onToggle={() => {
-            const next = !focusMode;
-            setFocusMode(next);
-            persist({ focusMode: next });
-          }}
-        />
-
-        <ToggleRow
-          title="Hide quick actions FAB"
-          detail="Removes the floating Home action button on this device."
-          on={hideFab}
-          onToggle={() => {
-            const next = !hideFab;
-            setHideFab(next);
-            persist({ hideFab: next });
-          }}
-        />
-
-        {saved && <p className="text-sm text-primary">Saved on this device.</p>}
-
-        <section className="eclipse-panel space-y-3">
-          <p className="eclipse-kicker">Keyboard Shortcuts</p>
-          <p className="text-xs text-muted-foreground mb-2">Desktop only. Press <kbd className="rounded border border-border/60 px-1 font-mono text-xs">?</kbd> anywhere for the full chord sheet.</p>
-          <div className="grid grid-cols-1 gap-1 sm:grid-cols-2">
-            {[
-              ["Ctrl/Cmd + K", "Command palette"],
-              ["g h", "Go Home"],
-              ["g r", "Go Heroes"],
-              ["g i", "Go Intelligence"],
-              ["g l", "Lookup (search)"],
-              ["g s", "Go Settings"],
-              ["?", "Show keyboard chords"],
-              ["Esc", "Close / back"],
-              ["↑ / ↓", "Navigate lists"],
-              ["Enter", "Open / confirm"],
-            ].map(([key, desc]) => (
-              <div key={key} className="flex items-center gap-2 py-1 border-b border-border/20 last:border-0">
-                <kbd className="rounded border border-border/60 bg-muted px-1.5 py-0.5 font-mono text-xs whitespace-nowrap">{key}</kbd>
-                <span className="text-xs text-muted-foreground">{desc}</span>
+          </nav>
+          <div className="personal-settings-content">
+            {section === "appearance" && <>
+              <h2 className="personal-section-title">Appearance</h2>
+              <Setting label="Visual quality">
+                <select aria-label="Visual quality" value={settings.visualQuality}
+                  onChange={e => update({ visualQuality: e.target.value as EclipseSettings["visualQuality"] })}>
+                  <option value="high">High</option><option value="medium">Balanced</option><option value="low">Battery saver</option>
+                </select>
+              </Setting>
+              <Setting label="Accent color">
+                <div className="personal-colors" role="radiogroup" aria-label="Accent color">
+                  {(Object.keys(accentColors) as EclipseAccent[]).map(color => (
+                    <label className="personal-color" key={color} title={color}>
+                      <input type="radio" name="accent" value={color} aria-label={color}
+                        checked={settings.accent === color} onChange={() => update({ accent: color })} />
+                      <span style={{ "--swatch": accentColors[color] } as CSSProperties}>
+                        {settings.accent === color && <Check size={15} strokeWidth={3} aria-hidden />}
+                      </span>
+                    </label>
+                  ))}
+                </div>
+              </Setting>
+              <Setting label="Layout density">
+                <select aria-label="Layout density" value={settings.density}
+                  onChange={e => update({ density: e.target.value as EclipseSettings["density"] })}>
+                  <option value="comfortable">Comfortable</option><option value="compact">Compact</option>
+                </select>
+              </Setting>
+              <Toggle label="Reduce motion" detail="Soften transitions and turn off decorative animation."
+                checked={settings.preferReducedMotion} onChange={v => update({ preferReducedMotion: v })} />
+              <Toggle label="Compact Home" detail="Use tighter spacing in your personal overview."
+                checked={settings.compactHome} onChange={v => update({ compactHome: v })} />
+              <Toggle label="Intelligence focus mode" detail="Dim decorative elements around game tools."
+                checked={settings.focusMode} onChange={v => update({ focusMode: v })} />
+              <Toggle label="Mobile quick actions" detail="Show shortcuts on Home."
+                checked={!settings.hideFab} onChange={v => update({ hideFab: !v })} />
+              <div className="personal-setting-actions">
+                <button type="button" className="personal-subtle-button"
+                  onClick={() => update(DEFAULT_ECLIPSE_SETTINGS, "Default preferences restored.")}>
+                  Restore defaults
+                </button>
+                <button type="button" className="personal-subtle-button"
+                  onClick={() => { clearDismissedTips(); setNotice("Dismissed advisor tips restored."); }}>
+                  Restore advisor tips
+                </button>
               </div>
-            ))}
+            </>}
+            {section === "app" && <>
+              <h2 className="personal-section-title">App &amp; shortcuts</h2>
+              <div className="personal-install">
+                <img width="64" height="64" src="/icons/rebirth-apple.png" alt="" />
+                <div><h3>Install Forever Armory</h3>
+                <p>On iPhone, open Share in Safari and choose Add to Home Screen. On Android, choose Install app or Add to Home screen in the browser menu.</p></div>
+              </div>
+              <h3 className="personal-subtitle">Keyboard shortcuts</h3>
+              <dl className="personal-shortcuts">
+                {KEYBOARD_SHORTCUTS.map(({ keys, label }) => <div key={keys}><dt>{label}</dt><dd><kbd>{keys}</kbd></dd></div>)}
+              </dl>
+            </>}
+            {section === "sources" && <SourceCredits />}
+            <p role="status" className="personal-notice">{notice}</p>
           </div>
-        </section>
-
-        <section className="eclipse-panel space-y-2">
-          <p className="eclipse-kicker">Install</p>
-          <p className="text-sm text-muted-foreground">
-            Forever Armory is a PWA. On supported phones, use your browser&apos;s Add to Home Screen /
-            Install app action. iOS users see an install hint on Home when relevant.
-          </p>
-        </section>
-
-        <SurfaceCard kicker="About Eclipse">
-          <p className="text-sm text-muted-foreground">
-            Forever Armory Eclipse redesigns the full companion experience while keeping Blizzard Forever
-            data, Supabase auth, and Intelligence providers provenance-first. ForeverDB stays offline until
-            configured.
-          </p>
-        </SurfaceCard>
-
-        <section className="eclipse-panel space-y-3">
-          <p className="eclipse-kicker">Reset</p>
-          <p className="text-xs text-muted-foreground">
-            Clears Eclipse device preferences on this browser (pins, notes, and What&apos;s New stay).
-          </p>
-          <div className="flex flex-wrap gap-2">
-            <Button
-              type="button"
-              size="sm"
-              variant="secondary"
-              onClick={() => {
-                setQuality("medium");
-                setReduceMotion(false);
-                setCompactHome(false);
-                setDensity("comfortable");
-                setAccent("gold");
-                setFocusMode(false);
-                setHideFab(false);
-                saveEclipseSettings({
-                  visualQuality: "medium",
-                  preferReducedMotion: false,
-                  compactHome: false,
-                  density: "comfortable",
-                  accent: "gold",
-                  focusMode: false,
-                  hideFab: false,
-                });
-                setSaved(true);
-                window.setTimeout(() => setSaved(false), 1600);
-              }}
-            >
-              Reset Eclipse prefs
-            </Button>
-            <Button
-              type="button"
-              size="sm"
-              variant="ghost"
-              onClick={() => {
-                clearDismissedTips();
-                setSaved(true);
-                window.setTimeout(() => setSaved(false), 1600);
-              }}
-            >
-              Restore Advisor tips
-            </Button>
-          </div>
-        </section>
-
-        <SoftDivider />
-        <DesktopChordHint />
+        </div>
       </div>
     </AppShell>
   );
 }
 
-function ToggleRow({
-  title,
-  detail,
-  on,
-  onToggle,
-}: {
-  title: string;
-  detail: string;
-  on: boolean;
-  onToggle: () => void;
-}) {
-  return (
-    <div className="eclipse-toggle-row">
-      <div>
-        <p className="text-sm font-semibold text-foreground">{title}</p>
-        <p className="text-xs text-muted-foreground">{detail}</p>
-      </div>
-      <button
-        type="button"
-        role="switch"
-        aria-checked={on}
-        className={`pressable relative h-7 w-12 rounded-full border border-border/60 transition-colors ${
-          on ? "bg-primary" : "bg-background"
-        }`}
-        onClick={onToggle}
-      >
-        <span
-          className={`absolute top-0.5 size-5 rounded-full bg-foreground transition-transform ${
-            on ? "translate-x-6" : "translate-x-0.5"
-          }`}
-        />
-      </button>
-    </div>
-  );
+function Setting({label, detail, children}: {label: string; detail?: string; children: ReactNode}) {
+  return <div className="personal-setting"><div><h3>{label}</h3>{detail && <p>{detail}</p>}</div>{children}</div>;
+}
+
+function Toggle({ label, detail, checked, onChange }: { label: string; detail: string; checked: boolean; onChange: (value: boolean) => void }) {
+  return <Setting label={label} detail={detail}>
+    <button className="personal-switch" type="button" role="switch" aria-label={label}
+      aria-checked={checked} onClick={() => onChange(!checked)}><span aria-hidden /></button>
+  </Setting>;
+}
+
+function SourceCredits() {
+  const load = useServerFn(getIntelProviders);
+  const report = useQuery({ queryKey: ["intel-providers"], queryFn: () => load(), staleTime: 300_000 });
+  return <>
+    <h2 className="personal-section-title">Data sources</h2>
+    <dl className="personal-sources">
+      <div><dt>Blizzard Entertainment</dt><dd>World of Warcraft Forever EU character profiles, equipment, specialization data and official artwork.</dd></div>
+      <div><dt><a href="https://foreverdb.net" target="_blank" rel="noreferrer">ForeverDB.net</a></dt><dd>Item records, best-in-slot rankings and dungeon loot.</dd></div>
+      <div><dt><a href="https://talentsforever.com" target="_blank" rel="noreferrer">Talents Forever</a></dt><dd>Talent tree data licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>.</dd></div>
+      <div><dt><a href="https://www.wowhead.com/forever/" target="_blank" rel="noreferrer">Wowhead</a></dt><dd>Item links, game icons and tooltips.</dd></div>
+    </dl>
+    <details className="personal-details"><summary>Provider configuration</summary>
+      {report.isPending && <p role="status">Loading configuration…</p>}
+      {report.isError && <p role="status">Configuration unavailable. <button onClick={() => void report.refetch()}>Retry</button></p>}
+      <dl className="personal-shortcuts">{report.data?.providers.map(p => <div key={p.id}><dt>{p.label}</dt>
+        <dd>{p.status === "available" && (p.id === "blizzard" || p.id === "foreverdb") ? "Configured" : p.status}</dd></div>)}</dl>
+    </details>
+  </>;
 }

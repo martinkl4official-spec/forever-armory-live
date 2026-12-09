@@ -3,17 +3,21 @@
 @import "tw-animate-css";
 @import "./styles/intelligence.css";
 @import "./styles/eclipse.css";
+@import "./styles/rebirth-shell.css";
+@import "./styles/personal-rebirth.css";
+@import "./styles/heroes-rebirth.css";
+@import "./styles/intel-rebirth.css";
 
 @custom-variant dark (&:is(.dark *));
 
 /*
- * WoW Forever Armory design system: obsidian night, forged gold, parchment text.
+ * Forever Armory 6.0 Rebirth: Hedvig + DM Sans, obsidian, forged gold.
  * All colors are oklch tokens; components use semantic classes only.
  */
 
 @theme inline {
-  --font-display: "Cinzel", "Times New Roman", serif;
-  --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Hedvig Letters Serif", "Times New Roman", serif;
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
 
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);

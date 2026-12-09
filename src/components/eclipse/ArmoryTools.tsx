@@ -1,7 +1,7 @@
-import { Copy, Download, Printer, Share2 } from "lucide-react";
+import { Copy, Download, Ellipsis, Printer, Share2 } from "lucide-react";
 
 import { CopyToast, useCopyToast } from "@/components/eclipse/CopyToast";
-import { Button } from "@/components/ui/button";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import {
   characterLookupUrl,
   copyText,
@@ -15,6 +15,7 @@ type ArmoryToolsProps = {
   level?: number | null | undefined;
   itemLevel?: number | null | undefined;
   realm?: string | null | undefined;
+  source: "blizzard" | "sample";
 };
 
 export function ArmoryTools({
@@ -24,6 +25,7 @@ export function ArmoryTools({
   level,
   itemLevel,
   realm,
+  source,
 }: ArmoryToolsProps) {
   const toast = useCopyToast();
 
@@ -42,8 +44,8 @@ export function ArmoryTools({
         toast.flash("Shared.");
         return;
       }
-    } catch {
-      /* user cancel or unsupported */
+    } catch (error) {
+      if (error instanceof DOMException && error.name === "AbortError") return;
     }
     const ok = await copyText(url);
     toast.flash(ok ? "Lookup link copied." : "Share unavailable.");
@@ -58,7 +60,7 @@ export function ArmoryTools({
       `Item level: ${itemLevel ?? "—"}`,
       `Lookup: ${characterLookupUrl(firstName, lastName)}`,
       "",
-      "Exported from Forever Armory Eclipse. Verified Blizzard Forever profile only — no fabricated BiS.",
+      source === "blizzard" ? "Source: Blizzard Forever EU." : "Source: sample character.",
     ];
     const slug = `${firstName}-${lastName || "hero"}`
       .toLowerCase()
@@ -69,29 +71,20 @@ export function ArmoryTools({
   }
 
   return (
-    <div className="eclipse-chip-row items-center gap-1.5 px-1" data-print-hide>
-      <Button type="button" size="sm" variant="ghost" className="h-9 gap-1.5 px-2" onClick={() => void copyLink()}>
-        <Copy className="size-3.5" aria-hidden />
-        <span className="hidden sm:inline">Copy link</span>
-      </Button>
-      <Button type="button" size="sm" variant="ghost" className="h-9 gap-1.5 px-2" onClick={() => void shareLink()}>
-        <Share2 className="size-3.5" aria-hidden />
-        <span className="hidden sm:inline">Share</span>
-      </Button>
-      <Button type="button" size="sm" variant="ghost" className="h-9 gap-1.5 px-2" onClick={exportSheet}>
-        <Download className="size-3.5" aria-hidden />
-        <span className="hidden sm:inline">Export</span>
-      </Button>
-      <Button
-        type="button"
-        size="sm"
-        variant="ghost"
-        className="h-9 gap-1.5 px-2"
-        onClick={() => window.print()}
-      >
-        <Printer className="size-3.5" aria-hidden />
-        <span className="hidden sm:inline">Print</span>
-      </Button>
+    <div className="armory-tools" data-print-hide>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <button type="button" className="armory-action" aria-label="Character actions">
+            <Ellipsis size={20} aria-hidden />
+          </button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="armory-menu">
+          <DropdownMenuItem onSelect={() => void copyLink()}><Copy />Copy lookup link</DropdownMenuItem>
+          <DropdownMenuItem onSelect={() => void shareLink()}><Share2 />Share character</DropdownMenuItem>
+          <DropdownMenuItem onSelect={exportSheet}><Download />Export character</DropdownMenuItem>
+          <DropdownMenuItem onSelect={() => window.print()}><Printer />Print armory</DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
       <CopyToast message={toast.message} />
     </div>
   );

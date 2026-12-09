@@ -3,6 +3,21 @@ import { describe, expect, it } from "vitest";
 import { buildAdvisorTips } from "@/lib/eclipse-advisor";
 
 describe("eclipse advisor", () => {
+  it("only advises on gear and saved plans when their counts are known", () => {
+    const tips = buildAdvisorTips({
+      hasHero: true,
+      level: 60,
+      itemLevel: 42,
+      equippedCount: null,
+      liveTalentPoints: null,
+      liveTalentState: null,
+      talentBuildCount: null,
+      gearSetCount: null,
+      socialAlerts: 0,
+    });
+    expect(tips).toEqual([]);
+  });
+
   it("prompts to claim a hero when roster is empty", () => {
     const tips = buildAdvisorTips({
       hasHero: false,

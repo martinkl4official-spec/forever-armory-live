@@ -46,7 +46,7 @@ function AbilityRow({ name, rank, level, description, icon, spellId }: AbilityRo
           <span className="text-[11px] text-muted-foreground">Level {level}</span>
         </div>
         {description && (
-          <p className="text-xs text-muted-foreground mt-0.5 line-clamp-2">{description}</p>
+          <p className="text-xs text-muted-foreground mt-0.5">{description}</p>
         )}
       </div>
       {url && (
@@ -71,7 +71,7 @@ interface ClassSpellbookProps {
 
 export function ClassSpellbook({ className, level }: ClassSpellbookProps) {
   const [filter, setFilter] = useState("");
-  const [activeBand, setActiveBand] = useState(0);
+  const [activeBand, setActiveBand] = useState(() => Math.max(0, LEVEL_BANDS.findIndex((band) => level != null && level >= band.min && level <= band.max)));
   const getFn = useServerFn(fdbGetClassFn);
 
   const query = useQuery({
@@ -124,14 +124,9 @@ export function ClassSpellbook({ className, level }: ClassSpellbookProps) {
 
   // Get active band
   const band = LEVEL_BANDS[activeBand];
-  const bandAbilities = band
+  const bandAbilities = band && !q
     ? filteredAbilities.filter((a) => a.level >= band.min && a.level <= band.max)
     : filteredAbilities;
-
-  // Auto-select most relevant band for current level
-  const autoActiveBand = level
-    ? Math.max(0, LEVEL_BANDS.findIndex((b) => level >= b.min && level <= b.max))
-    : 0;
 
   return (
     <section className="intel-panel space-y-3">
@@ -185,7 +180,7 @@ export function ClassSpellbook({ className, level }: ClassSpellbookProps) {
         </p>
       )}
 
-      <ul className="space-y-1 max-h-96 overflow-y-auto">
+      <ul className="space-y-1">
         {bandAbilities.map((a, i) => (
           <AbilityRow
             key={`${a.name}-${a.rank}-${i}`}

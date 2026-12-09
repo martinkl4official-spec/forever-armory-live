@@ -3,11 +3,9 @@
  * Defensive against incomplete API payloads (missing best / arrays).
  */
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
-import { useServerFn } from "@tanstack/react-start";
 import { ExternalLink, Loader2, Shield, Star } from "lucide-react";
 
-import { fdbGetHeroBisFn } from "@/lib/foreverdb.functions";
+import { useHeroBis } from "@/components/intelligence/use-hero-bis";
 import type { FdbBisSlot } from "@/lib/foreverdb.functions";
 import { cn } from "@/lib/utils";
 
@@ -72,19 +70,9 @@ interface BiSPanelProps {
 
 export function BiSPanel({ className, spec, level, compact = false }: BiSPanelProps) {
   const [expanded, setExpanded] = useState<string | null>(null);
-  const getBis = useServerFn(fdbGetHeroBisFn);
 
-  const query = useQuery({
-    queryKey: ["fdb-bis", className, spec, level],
-    queryFn: () => {
-      const data: { className: string; spec?: string; level?: number } = { className };
-      if (spec) data.spec = spec;
-      if (level != null) data.level = level;
-      return getBis({ data });
-    },
-    staleTime: 1000 * 60 * 10,
-    enabled: Boolean(className && spec),
-  });
+
+  const query = useHeroBis(className, spec, level);
 
   if (!className || !spec) {
     return (
@@ -185,6 +173,7 @@ export function BiSPanel({ className, spec, level, compact = false }: BiSPanelPr
                   "w-full rounded-lg border border-border/40 px-3 py-2 text-left transition-colors hover:border-border",
                   isExpanded && "border-primary/40 bg-primary/5",
                 )}
+                aria-expanded={isExpanded}
                 onClick={() => setExpanded(isExpanded ? null : s.slot)}
               >
                 <div className="flex items-center gap-3">
@@ -203,6 +192,7 @@ export function BiSPanel({ className, spec, level, compact = false }: BiSPanelPr
                   <EaseChip ease={s.best.ease} />
                 </div>
 
+              </button>
                 {isExpanded && (
                   <div className="mt-2 space-y-1 border-t border-border/30 pt-2">
                     {alternatives.length > 0 && (
@@ -239,14 +229,15 @@ export function BiSPanel({ className, spec, level, compact = false }: BiSPanelPr
                         <p className="mb-1 text-[11px] font-semibold text-muted-foreground">
                           Best {enhancements[0]?.kind ?? "enhancement"}
                         </p>
-                        {enhancements.slice(0, 2).map((e) => {
+                        {enhancements.map((e) => {
                           const hard = Array.isArray(e.hardToGet) ? e.hardToGet : [];
                           return (
                             <p key={e.id ?? e.name} className="text-xs text-foreground/80">
                               {e.name}{e.effect ? ` — ${e.effect}` : ""}
+                              {e.profession && <span className="ml-1 text-muted-foreground">{e.profession}{e.skill ? ` (${e.skill})` : ""}</span>}
                               {hard.length > 0 && (
                                 <span className="ml-1 text-muted-foreground">
-                                  ({hard[0]})
+                                  ({hard.join(", ")})
                                 </span>
                               )}
                             </p>
@@ -269,7 +260,6 @@ export function BiSPanel({ className, spec, level, compact = false }: BiSPanelPr
                     )}
                   </div>
                 )}
-              </button>
             </li>
           );
         })}
@@ -302,19 +292,9 @@ export function BiSSummaryWidget({
   spec: string | null | undefined;
   level?: number | null;
 }) {
-  const getBis = useServerFn(fdbGetHeroBisFn);
 
-  const query = useQuery({
-    queryKey: ["fdb-bis-summary", className, spec, level],
-    queryFn: () => {
-      const data: { className: string; spec?: string; level?: number } = { className };
-      if (spec) data.spec = spec;
-      if (level != null) data.level = level;
-      return getBis({ data });
-    },
-    staleTime: 1000 * 60 * 10,
-    enabled: Boolean(className && spec),
-  });
+
+  const query = useHeroBis(className, spec, level);
 
   if (!className || !spec) return null;
   if (query.isLoading) {

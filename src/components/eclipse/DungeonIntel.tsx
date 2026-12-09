@@ -7,7 +7,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { ExternalLink, Loader2, Swords } from "lucide-react";
 
 import { fdbGetDungeonFn, fdbListDungeonsFn } from "@/lib/foreverdb.functions";
-import type { FdbDungeonDetail, FdbDungeonStub } from "@/lib/foreverdb.functions";
+import type { FdbDungeonDrop } from "@/lib/intelligence/providers/foreverdb-api";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 
@@ -46,7 +46,7 @@ function DungeonDetail({ dungeonId }: { dungeonId: number }) {
   }
 
   const { dungeon } = query.data;
-  const allDrops: Array<{ boss: string | null; drop: (typeof dungeon.drops extends Array<infer T> ? T : { itemId: number; name: string; quality: string; qualityId: number; itemLevel: number; slot: string | null; seenInForever: boolean; url: string; boss: string | null }) }> = [];
+  const allDrops: Array<{ boss: string | null; drop: FdbDungeonDrop }> = [];
 
   if (Array.isArray(dungeon.bosses)) {
     for (const boss of dungeon.bosses) {
@@ -55,7 +55,8 @@ function DungeonDetail({ dungeonId }: { dungeonId: number }) {
         allDrops.push({ boss: boss.name, drop: { ...drop, boss: boss.name } });
       }
     }
-  } else if (Array.isArray(dungeon.drops)) {
+  }
+  if (!allDrops.length && Array.isArray(dungeon.drops)) {
     for (const drop of dungeon.drops) {
       allDrops.push({ boss: drop.boss, drop });
     }
@@ -85,7 +86,7 @@ function DungeonDetail({ dungeonId }: { dungeonId: number }) {
             {bossName}
           </p>
           <ul className="space-y-0.5">
-            {bossDrops.slice(0, 12).map(({ drop }) => (
+            {bossDrops.map(({ drop }) => (
               <li key={drop.itemId} className="flex items-center gap-2 text-xs">
                 <span className={cn("flex-1 truncate", qualityStyle(drop.quality))}>
                   {drop.name}
@@ -119,11 +120,6 @@ function DungeonDetail({ dungeonId }: { dungeonId: number }) {
                 </a>
               </li>
             ))}
-            {bossDrops.length > 12 && (
-              <li className="text-[11px] text-muted-foreground">
-                +{bossDrops.length - 12} more drops…
-              </li>
-            )}
           </ul>
         </div>
       ))}
@@ -154,7 +150,7 @@ export function DungeonIntel() {
         <Swords className="size-4 text-gold shrink-0" aria-hidden />
         <div>
           <p className="intel-kicker">Dungeons & Raids</p>
-          <h2 className="intel-title text-base">Acquisition intel</h2>
+          <h2 className="intel-title text-base">Instance loot</h2>
         </div>
       </div>
 
@@ -184,6 +180,7 @@ export function DungeonIntel() {
             <li key={d.id}>
               <button
                 type="button"
+                aria-expanded={isExpanded}
                 onClick={() => setSelected(isExpanded ? null : d.id)}
                 className={cn(
                   "w-full rounded-lg border px-3 py-2 text-left transition-colors",
@@ -204,8 +201,8 @@ export function DungeonIntel() {
                   </span>
                 </div>
 
-                {isExpanded && <DungeonDetail dungeonId={d.id} />}
               </button>
+              {isExpanded && <DungeonDetail dungeonId={d.id} />}
             </li>
           );
         })}

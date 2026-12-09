@@ -7,7 +7,8 @@ import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { ExternalLink, Heart, HeartOff, Loader2, Search, X } from "lucide-react";
 
-import { fdbLookupItem, fdbSearchItemsFn } from "@/lib/foreverdb.functions";
+import { useCatalogItem } from "@/components/intelligence/use-catalog-item";
+import { fdbSearchItemsFn } from "@/lib/foreverdb.functions";
 import type { FdbItem, FdbItemSearchResult } from "@/lib/foreverdb.functions";
 import {
   addToWishlist,
@@ -223,7 +224,7 @@ export function ItemExplorer({ initialQuery = "", compact = false }: ItemExplore
   const inputRef = useRef<HTMLInputElement>(null);
 
   const searchFn = useServerFn(fdbSearchItemsFn);
-  const lookupFn = useServerFn(fdbLookupItem);
+
 
   const searchQuery = useQuery({
     queryKey: ["fdb-item-search", committed],
@@ -232,16 +233,13 @@ export function ItemExplorer({ initialQuery = "", compact = false }: ItemExplore
     staleTime: 1000 * 60 * 5,
   });
 
-  const detailQuery = useQuery({
-    queryKey: ["fdb-item-detail", selectedId],
-    queryFn: () => lookupFn({ data: { itemId: selectedId! } }),
-    enabled: selectedId != null,
-    staleTime: 1000 * 60 * 10,
-  });
+  const detailQuery = useCatalogItem(selectedId);
 
   function handleSearch() {
     const q = query.trim();
-    if (q.length >= 2) setCommitted(q);
+    if (q.length < 2) return;
+    if (q !== committed) setSelectedId(null);
+    setCommitted(q);
   }
 
   type SearchResult = { ok: true; items: FdbItemSearchResult[]; build: string } | { ok: false; reason: string; items: FdbItemSearchResult[] };
@@ -258,6 +256,8 @@ export function ItemExplorer({ initialQuery = "", compact = false }: ItemExplore
           <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input
             ref={inputRef}
+            maxLength={100}
+            enterKeyHint="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={(e) => { if (e.key === "Enter") handleSearch(); }}
@@ -292,12 +292,13 @@ export function ItemExplorer({ initialQuery = "", compact = false }: ItemExplore
         </p>
       )}
 
+      {searchQuery.isError && <p role="alert">Could not complete the search. Please try again.</p>}
       {searchData && !searchData.ok && (
         <p className="intel-muted text-destructive">{searchData.reason}</p>
       )}
 
       {results.length > 0 && (
-        <div className={cn("space-y-1", compact ? "max-h-52 overflow-y-auto" : "max-h-72 overflow-y-auto")}>
+        <div className="space-y-1">
           {results.map((item) => (
             <SearchResultRow
               key={item.id}
@@ -309,7 +310,7 @@ export function ItemExplorer({ initialQuery = "", compact = false }: ItemExplore
         </div>
       )}
 
-      {results.length === 0 && committed.length >= 2 && !searchQuery.isLoading && (
+      {searchData?.ok && results.length === 0 && (
         <p className="intel-muted">No items found for "{committed}".</p>
       )}
 

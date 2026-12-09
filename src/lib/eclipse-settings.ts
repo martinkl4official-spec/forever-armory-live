@@ -24,6 +24,16 @@ export type EclipseSettings = {
   hideFab: boolean;
 };
 
+export const DEFAULT_ECLIPSE_SETTINGS: EclipseSettings = {
+  visualQuality: "medium",
+  preferReducedMotion: false,
+  compactHome: false,
+  density: "comfortable",
+  accent: "gold",
+  focusMode: false,
+  hideFab: false,
+};
+
 const ACCENT_CSS: Record<EclipseAccent, string> = {
   gold: "",
   ember: "oklch(0.72 0.16 45)",
@@ -62,15 +72,7 @@ function readAccent(): EclipseAccent {
 
 export function loadEclipseSettings(): EclipseSettings {
   if (typeof window === "undefined") {
-    return {
-      visualQuality: "medium",
-      preferReducedMotion: false,
-      compactHome: false,
-      density: "comfortable",
-      accent: "gold",
-      focusMode: false,
-      hideFab: false,
-    };
+    return { ...DEFAULT_ECLIPSE_SETTINGS };
   }
   return {
     visualQuality: resolveVisualQuality(),

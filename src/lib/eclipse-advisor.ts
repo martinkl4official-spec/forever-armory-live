@@ -16,11 +16,11 @@ export function buildAdvisorTips(input: {
   hasHero: boolean;
   level: number | null;
   itemLevel: number | null;
-  equippedCount: number;
+  equippedCount: number | null;
   liveTalentPoints: number | null;
   liveTalentState: "loaded" | "empty" | "unavailable" | null;
-  talentBuildCount: number;
-  gearSetCount: number;
+  talentBuildCount: number | null;
+  gearSetCount: number | null;
   socialAlerts: number;
 }): AdvisorTip[] {
   const tips: AdvisorTip[] = [];
@@ -76,16 +76,16 @@ export function buildAdvisorTips(input: {
     });
   }
 
-  const emptySlots = Math.max(0, CORE_SLOT_COUNT - input.equippedCount);
-  if (emptySlots > 0) {
+  const emptySlots = input.equippedCount === null ? null : Math.max(0, CORE_SLOT_COUNT - input.equippedCount);
+  if (emptySlots !== null && emptySlots > 0) {
     tips.push({
       id: "empty-slots",
       title: `${emptySlots} core slot${emptySlots === 1 ? "" : "s"} empty`,
-      detail: "Open Gear Intelligence to track personal targets — never fabricated loot advice.",
+      detail: "Review your equipment and save the items you want to collect.",
       href: "/app/intelligence",
       tone: "action",
     });
-  } else if (input.equippedCount > 0) {
+  } else if (emptySlots === 0) {
     tips.push({
       id: "gear-full",
       title: "Core slots filled",
@@ -107,7 +107,7 @@ export function buildAdvisorTips(input: {
     });
   }
 
-  if (input.gearSetCount === 0 && input.equippedCount > 0) {
+  if (input.gearSetCount === 0 && input.equippedCount !== null && input.equippedCount > 0) {
     tips.push({
       id: "save-gear-set",
       title: "No personal gear targets",
@@ -138,9 +138,9 @@ export function buildAdvisorTips(input: {
   }
 
   if (
-    input.talentBuildCount > 0 &&
-    input.gearSetCount > 0 &&
-    input.equippedCount >= CORE_SLOT_COUNT &&
+    (input.talentBuildCount ?? 0) > 0 &&
+    (input.gearSetCount ?? 0) > 0 &&
+    emptySlots === 0 &&
     input.socialAlerts === 0
   ) {
     tips.push({
@@ -152,7 +152,7 @@ export function buildAdvisorTips(input: {
     });
   }
 
-  if (input.itemLevel != null && input.itemLevel > 0 && input.equippedCount < CORE_SLOT_COUNT) {
+  if (input.itemLevel != null && input.itemLevel > 0 && emptySlots !== null && emptySlots > 0) {
     tips.push({
       id: "ilvl-gaps",
       title: `Item level ${input.itemLevel} with open slots`,

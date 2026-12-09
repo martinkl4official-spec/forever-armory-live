@@ -2,11 +2,9 @@
  * Gear Gap Analysis — compares equipped items vs ForeverDB BiS per slot.
  * Shows upgrade potential clearly: green (at BiS), yellow (close), red (gap).
  */
-import { useQuery } from "@tanstack/react-query";
-import { useServerFn } from "@tanstack/react-start";
 import { ArrowUp, CheckCircle2, ExternalLink, Loader2, Minus, TrendingUp } from "lucide-react";
 
-import { fdbGetHeroBisFn } from "@/lib/foreverdb.functions";
+import { useHeroBis } from "@/components/intelligence/use-hero-bis";
 import type { FdbBisSlot } from "@/lib/foreverdb.functions";
 import { cn } from "@/lib/utils";
 import type { EquippedItem } from "@/lib/wow-types";
@@ -50,7 +48,7 @@ function slotLabel(slot: string): string {
 }
 
 export function GearGapAnalysis({ className, spec, level, equipped }: GearGapProps) {
-  const getBis = useServerFn(fdbGetHeroBisFn);
+
 
   const equippedMap = new Map<string, EquippedItem>();
   for (const item of equipped) {
@@ -59,17 +57,7 @@ export function GearGapAnalysis({ className, spec, level, equipped }: GearGapPro
     if (fdbSlot) equippedMap.set(fdbSlot, item);
   }
 
-  const bisQuery = useQuery({
-    queryKey: ["fdb-bis-gap", className, spec, level],
-    queryFn: () => {
-      const data: { className: string; spec?: string; level?: number } = { className };
-      if (spec) data.spec = spec;
-      if (level != null) data.level = level;
-      return getBis({ data });
-    },
-    staleTime: 1000 * 60 * 10,
-    enabled: Boolean(className && spec),
-  });
+  const bisQuery = useHeroBis(className, spec, level);
 
   if (!className || !spec) {
     return (

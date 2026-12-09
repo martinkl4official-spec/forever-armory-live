@@ -1,0 +1,276 @@
+/* Forever Armory 6.0 — Rebirth application shell */
+
+@font-face {
+  font-family: "Hedvig Letters Serif";
+  src: url("/fonts/hedvig-letters-serif.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "DM Sans";
+  src: url("/fonts/dm-sans.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+.rb-shell,
+.eclipse-shell.eclipse-root {
+  --rb-line: color-mix(in oklab, var(--border) 80%, transparent);
+  --rb-panel: color-mix(in oklab, var(--card) 92%, transparent);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100dvh;
+  max-height: 100dvh;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 80% 45% at 50% -8%, color-mix(in oklab, var(--primary) 12%, transparent), transparent 60%),
+    var(--background);
+  color: var(--foreground);
+}
+
+.rb-bar {
+  position: relative;
+  z-index: 40;
+  flex: 0 0 auto;
+  padding-top: var(--safe-top, env(safe-area-inset-top, 0px));
+  border-bottom: 1px solid var(--rb-line);
+  background: color-mix(in oklab, var(--background) 88%, transparent);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.rb-bar-inner {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 3.25rem;
+  max-width: 72rem;
+  margin-inline: auto;
+  padding: 0.45rem max(1rem, env(safe-area-inset-left)) 0.45rem max(1rem, env(safe-area-inset-right));
+}
+
+.rb-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 2.75rem;
+  color: var(--foreground);
+  text-decoration: none;
+}
+
+.rb-brand img {
+  width: 1.85rem;
+  height: 1.85rem;
+  border-radius: 0.45rem;
+}
+
+.rb-brand span {
+  display: none;
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  letter-spacing: 0.02em;
+  font-weight: 500;
+}
+
+.rb-bar-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-left: auto;
+}
+
+.rb-icon-button,
+.rb-account {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-height: 2.75rem;
+  border: 1px solid var(--rb-line);
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--card) 70%, transparent);
+  color: var(--muted-foreground);
+  padding-inline: 0.75rem;
+  transition: color 160ms ease, border-color 160ms ease, background 160ms ease;
+}
+
+.rb-icon-button {
+  width: 2.75rem;
+  padding-inline: 0;
+}
+
+.rb-icon-button:hover,
+.rb-account:hover {
+  color: var(--foreground);
+  border-color: color-mix(in oklab, var(--primary) 35%, var(--border));
+}
+
+.rb-account span {
+  display: none;
+  max-width: 8rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.rb-nav {
+  display: none;
+  align-items: center;
+  gap: 0.2rem;
+}
+
+.rb-nav a {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.6rem;
+  padding: 0.35rem 0.85rem;
+  border-radius: 999px;
+  color: var(--muted-foreground);
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: color 160ms ease, background 160ms ease;
+}
+
+.rb-nav a[data-selected="true"],
+.rb-nav a[aria-current="page"] {
+  color: var(--primary-foreground);
+  background: var(--primary);
+}
+
+.rb-nav a:not([data-selected="true"]):hover {
+  color: var(--foreground);
+  background: color-mix(in oklab, var(--foreground) 6%, transparent);
+}
+
+.rb-count {
+  min-width: 1.1rem;
+  height: 1.1rem;
+  border-radius: 999px;
+  background: var(--destructive);
+  color: white;
+  font-size: 0.62rem;
+  font-weight: 800;
+  line-height: 1.1rem;
+  text-align: center;
+  padding-inline: 0.25rem;
+}
+
+.rb-content,
+.eclipse-shell > .eclipse-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.rb-content {
+  width: 100%;
+  max-width: 42rem;
+  margin-inline: auto;
+  padding:
+    1rem
+    max(1rem, env(safe-area-inset-right))
+    max(5.5rem, calc(env(safe-area-inset-bottom, 0px) + 4.75rem))
+    max(1rem, env(safe-area-inset-left));
+  scroll-padding-bottom: 5.5rem;
+}
+
+.rb-content.is-wide {
+  max-width: 72rem;
+}
+
+.rb-account-sheet a,
+.rb-account-sheet button {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-height: 2.85rem;
+  width: 100%;
+  border-radius: 0.65rem;
+  padding: 0.65rem 0.75rem;
+  color: var(--foreground);
+  text-align: left;
+}
+
+.rb-account-sheet a:hover,
+.rb-account-sheet button:hover {
+  background: color-mix(in oklab, var(--foreground) 5%, transparent);
+}
+
+/* Phone: primary nav becomes a bottom dock */
+@media (max-width: 767px) {
+  .rb-bar .rb-nav {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 45;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.15rem;
+    margin: 0;
+    padding:
+      0.4rem max(0.55rem, env(safe-area-inset-right))
+      max(0.45rem, env(safe-area-inset-bottom))
+      max(0.55rem, env(safe-area-inset-left));
+    border-top: 1px solid var(--rb-line);
+    background: color-mix(in oklab, var(--background) 92%, transparent);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+  }
+
+  .rb-bar .rb-nav a {
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.2rem;
+    min-height: 3.15rem;
+    border-radius: 0.75rem;
+    padding: 0.35rem 0.25rem;
+    font-size: 0.62rem;
+    font-weight: 700;
+  }
+
+  .rb-bar .rb-nav a[data-selected="true"],
+  .rb-bar .rb-nav a[aria-current="page"] {
+    color: var(--primary);
+    background: color-mix(in oklab, var(--primary) 12%, transparent);
+  }
+
+  /* Hide legacy bottom AppTabs when using rebirth top-bar dock */
+  .eclipse-shell > .rb-nav,
+  .eclipse-shell > nav.eclipse-tabs {
+    display: none;
+  }
+}
+
+@media (min-width: 768px) {
+  .rb-brand span,
+  .rb-account span {
+    display: inline;
+  }
+
+  .rb-bar .rb-nav {
+    display: inline-flex;
+    margin-inline: 0.5rem auto 0;
+  }
+
+  .rb-content {
+    max-width: 56rem;
+    padding-bottom: max(2rem, env(safe-area-inset-bottom));
+    scroll-padding-bottom: 2rem;
+  }
+
+  .rb-content.is-wide {
+    max-width: 72rem;
+  }
+}

@@ -1,62 +1,24 @@
 import { Link } from "@tanstack/react-router";
-import { Home, Sparkles, Swords, Users } from "lucide-react";
-import type { CSSProperties } from "react";
+import { BookOpen, House, Shield, Users } from "lucide-react";
 
-import { cn } from "@/lib/utils";
-
-const TABS = [
-  { to: "/app", label: "Home", icon: Home, id: "home" },
-  { to: "/app/heroes", label: "Heroes", icon: Swords, id: "heroes" },
-  { to: "/app/intelligence", label: "Intel", icon: Sparkles, id: "intelligence" },
+const tabs = [
+  { to: "/app", label: "Home", icon: House, id: "home" },
+  { to: "/app/heroes", label: "Heroes", icon: Shield, id: "heroes" },
+  { to: "/app/intelligence", label: "Intelligence", icon: BookOpen, id: "intelligence" },
   { to: "/app/social", label: "Social", icon: Users, id: "social" },
 ] as const;
 
-export function AppTabs({
-  active,
-  socialBadge = 0,
-}: {
-  active: "home" | "heroes" | "intelligence" | "social";
-  socialBadge?: number;
-}) {
-  const index = Math.max(
-    0,
-    TABS.findIndex((tab) => tab.id === active),
-  );
-
+export type AppArea = (typeof tabs)[number]["id"] | "settings";
+export function AppTabs({ active, socialBadge = 0 }: { active: AppArea; socialBadge?: number }) {
   return (
-    <nav
-      aria-label="App"
-      className="eclipse-tabs [view-transition-name:app-tabs]"
-    >
-      <div className="eclipse-tabs-grid">
-        <span
-          aria-hidden
-          className="eclipse-tabs-indicator"
-          style={{ "--tab-index": index } as CSSProperties}
-        />
-        {TABS.map((tab) => {
-          const Icon = tab.icon;
-          const selected = tab.id === active;
-          const badge = tab.id === "social" && socialBadge > 0 ? socialBadge : 0;
-          return (
-            <Link
-              key={tab.id}
-              to={tab.to}
-              viewTransition
-              aria-current={selected ? "page" : undefined}
-              className={cn("eclipse-tab pressable", selected && "is-active")}
-            >
-              <Icon className="size-4 shrink-0 sm:size-3.5" aria-hidden />
-              <span className="truncate">{tab.label}</span>
-              {badge > 0 && (
-                <span className="eclipse-tab-badge" aria-label={`${badge} notifications`}>
-                  {badge > 9 ? "9+" : badge}
-                </span>
-              )}
-            </Link>
-          );
-        })}
-      </div>
+    <nav aria-label="Primary" className="rb-nav">
+      {tabs.map(({ to, label, icon: Icon, id }) => (
+        <Link key={id} to={to} activeOptions={{ exact: true }} aria-current={active === id ? "page" : undefined} data-selected={active === id} viewTransition>
+          <Icon size={17} strokeWidth={1.6} aria-hidden />
+          <span>{label}</span>
+          {id === "social" && socialBadge > 0 && <span className="rb-count" aria-label={`${socialBadge} pending invitations`}>{socialBadge > 9 ? "9+" : socialBadge}</span>}
+        </Link>
+      ))}
     </nav>
   );
 }

@@ -1,0 +1,562 @@
+/* Forever Armory 6.0 — Heroes / Armory rebirth */
+
+.heroes-page {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  max-width: 56rem;
+  margin-inline: auto;
+}
+
+.heroes-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.heroes-heading h1 {
+  font-family: var(--font-display);
+  font-size: clamp(1.8rem, 4vw, 2.4rem);
+  font-weight: 400;
+  letter-spacing: -0.03em;
+}
+
+.roster-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 2.65rem;
+  border: 1px solid color-mix(in oklab, var(--border) 75%, transparent);
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--card) 78%, transparent);
+  padding: 0.3rem 0.75rem 0.3rem 0.35rem;
+  color: var(--foreground);
+  font-size: 0.8rem;
+  font-weight: 650;
+}
+
+.hero-views {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.3rem;
+  padding: 0.25rem;
+  border: 1px solid color-mix(in oklab, var(--border) 70%, transparent);
+  border-radius: 0.9rem;
+  background: color-mix(in oklab, var(--card) 65%, transparent);
+}
+
+.hero-views a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-height: 2.55rem;
+  border-radius: 0.7rem;
+  color: var(--muted-foreground);
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.hero-views a[data-active="true"],
+.hero-views a[aria-current="page"] {
+  color: var(--primary-foreground);
+  background: var(--primary);
+}
+
+.heroes-message {
+  border: 1px solid color-mix(in oklab, var(--border) 70%, transparent);
+  border-radius: 0.85rem;
+  background: color-mix(in oklab, var(--card) 75%, transparent);
+  padding: 1rem;
+  color: var(--muted-foreground);
+  font-size: 0.9rem;
+}
+
+.heroes-message a,
+.heroes-message button {
+  color: var(--primary);
+  font-weight: 650;
+}
+
+.armory-loading {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-height: 8rem;
+  color: var(--muted-foreground);
+  font-size: 0.9rem;
+}
+
+.armory-spread {
+  display: grid;
+  gap: 1rem;
+}
+
+.armory-gallery {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.armory-picture {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 4 / 5;
+  max-height: min(68vh, 34rem);
+  border: 1px solid color-mix(in oklab, var(--border) 70%, transparent);
+  border-radius: 1.05rem;
+  background:
+    radial-gradient(ellipse 70% 55% at 50% 18%, color-mix(in oklab, var(--class-light, var(--primary)) 22%, transparent), transparent 70%),
+    linear-gradient(180deg, #22231f, #121310 78%);
+}
+
+.armory-official-portrait {
+  transition: opacity 240ms ease;
+}
+
+.armory-gallery-top {
+  position: absolute;
+  inset: 0.7rem 0.7rem auto;
+  z-index: 2;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.armory-faction {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-height: 1.85rem;
+  border-radius: 999px;
+  background: rgba(10, 11, 9, 0.62);
+  color: #efe8d8;
+  padding: 0.2rem 0.65rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  backdrop-filter: blur(8px);
+}
+
+.armory-preview {
+  position: absolute;
+  inset: auto 50% 1.25rem auto;
+  z-index: 2;
+  transform: translateX(50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.5rem;
+  border: 1px solid color-mix(in oklab, white 22%, transparent);
+  border-radius: 999px;
+  background: rgba(12, 12, 10, 0.55);
+  color: #f2ebe0;
+  padding: 0.4rem 0.9rem;
+  font-size: 0.8rem;
+  font-weight: 650;
+  backdrop-filter: blur(8px);
+}
+
+.armory-model-status {
+  position: absolute;
+  inset: auto 1rem 1.25rem;
+  z-index: 2;
+  color: #d7d1c3;
+  font-size: 0.82rem;
+  text-align: center;
+}
+
+.armory-identity h2 {
+  font-family: var(--font-display);
+  font-size: clamp(1.55rem, 3.4vw, 2.15rem);
+  font-weight: 400;
+  letter-spacing: -0.028em;
+  line-height: 1.1;
+}
+
+.armory-eyebrow {
+  color: var(--primary);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.armory-identity p {
+  color: var(--muted-foreground);
+  font-size: 0.9rem;
+}
+
+.armory-guild {
+  color: color-mix(in oklab, var(--foreground) 78%, transparent);
+}
+
+.armory-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.45rem;
+  margin: 0;
+}
+
+.armory-stats div {
+  border: 1px solid color-mix(in oklab, var(--border) 65%, transparent);
+  border-radius: 0.8rem;
+  background: color-mix(in oklab, var(--card) 72%, transparent);
+  padding: 0.7rem 0.75rem;
+}
+
+.armory-stats dt {
+  color: var(--muted-foreground);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.armory-stats dd {
+  margin: 0.2rem 0 0;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  letter-spacing: -0.02em;
+}
+
+.armory-inventory {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.armory-inventory-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.armory-inventory-heading h2 {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+}
+
+.armory-inventory-heading span {
+  color: var(--muted-foreground);
+  font-size: 0.78rem;
+}
+
+.armory-groups {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.3rem;
+}
+
+.armory-groups button {
+  min-height: 2.5rem;
+  border: 1px solid color-mix(in oklab, var(--border) 70%, transparent);
+  border-radius: 0.7rem;
+  background: transparent;
+  color: var(--muted-foreground);
+  font-size: 0.78rem;
+  font-weight: 650;
+}
+
+.armory-groups button[aria-pressed="true"] {
+  color: var(--primary-foreground);
+  background: var(--primary);
+  border-color: var(--primary);
+}
+
+.armory-equipment {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.armory-equipment[data-visible="false"] {
+  display: none;
+}
+
+.gear-row {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  width: 100%;
+  min-height: 3.35rem;
+  border: 1px solid color-mix(in oklab, var(--border) 65%, transparent);
+  border-radius: 0.8rem;
+  background: color-mix(in oklab, var(--card) 78%, transparent);
+  padding: 0.45rem 0.65rem;
+  text-align: left;
+  color: inherit;
+}
+
+.gear-row.is-empty {
+  opacity: 0.62;
+}
+
+.gear-row:not(.is-empty):hover {
+  border-color: color-mix(in oklab, var(--primary) 35%, var(--border));
+}
+
+.gear-art {
+  display: grid;
+  place-items: center;
+  width: 2.55rem;
+  height: 2.55rem;
+  border-radius: 0.55rem;
+  border: 1px solid color-mix(in oklab, var(--border) 80%, transparent);
+  background: #151612;
+  overflow: hidden;
+  color: var(--muted-foreground);
+  flex: 0 0 auto;
+}
+
+.gear-art[data-quality="uncommon"] { box-shadow: inset 0 0 0 1px #1eff00aa; }
+.gear-art[data-quality="rare"] { box-shadow: inset 0 0 0 1px #0070ddaa; }
+.gear-art[data-quality="epic"] { box-shadow: inset 0 0 0 1px #a335eeaa; }
+.gear-art[data-quality="legendary"] { box-shadow: inset 0 0 0 1px #ff8000aa; }
+
+.gear-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.gear-text {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.05rem;
+}
+
+.gear-slot-name {
+  color: var(--muted-foreground);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.gear-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.9rem;
+  font-weight: 650;
+}
+
+.gear-chevron {
+  color: var(--muted-foreground);
+  flex: 0 0 auto;
+}
+
+.armory-tools {
+  display: inline-flex;
+}
+
+.armory-action {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 1px solid color-mix(in oklab, white 18%, transparent);
+  border-radius: 999px;
+  background: rgba(12, 12, 10, 0.55);
+  color: #f2ebe0;
+  backdrop-filter: blur(8px);
+}
+
+.armory-menu {
+  min-width: 12rem;
+}
+
+.armory-text-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 2.5rem;
+  color: var(--primary);
+  font-size: 0.84rem;
+  font-weight: 650;
+}
+
+.hero-secondary {
+  display: grid;
+  gap: 1rem;
+}
+
+.hero-context-title h2 {
+  font-family: var(--font-display);
+  font-size: 1.45rem;
+  font-weight: 400;
+  letter-spacing: -0.025em;
+}
+
+.hero-tool-list {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.hero-tool-list a {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-height: 3.15rem;
+  border: 1px solid color-mix(in oklab, var(--border) 65%, transparent);
+  border-radius: 0.8rem;
+  background: color-mix(in oklab, var(--card) 75%, transparent);
+  padding: 0.55rem 0.75rem;
+  color: inherit;
+  text-decoration: none;
+  font-size: 0.9rem;
+  font-weight: 650;
+}
+
+.hero-tool-list a span {
+  flex: 1;
+}
+
+.hero-tool-list a:hover {
+  border-color: color-mix(in oklab, var(--primary) 35%, var(--border));
+}
+
+/* Roster sheet */
+.rebirth-roster-sheet .roster-filter {
+  width: 100%;
+  min-height: 2.7rem;
+  margin-bottom: 0.75rem;
+  border: 1px solid color-mix(in oklab, var(--border) 75%, transparent);
+  border-radius: 0.7rem;
+  background: color-mix(in oklab, var(--card) 80%, transparent);
+  color: var(--foreground);
+  padding: 0.45rem 0.75rem;
+}
+
+.roster-list {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  max-height: min(50vh, 24rem);
+  overflow-y: auto;
+}
+
+.roster-entry {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.roster-select {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex: 1;
+  min-width: 0;
+  min-height: 3.1rem;
+  border-radius: 0.75rem;
+  padding: 0.35rem 0.45rem;
+  text-align: left;
+}
+
+.roster-select[aria-current="true"] {
+  background: color-mix(in oklab, var(--primary) 12%, transparent);
+}
+
+.roster-select span {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.roster-select strong {
+  font-size: 0.9rem;
+}
+
+.roster-select small {
+  color: var(--muted-foreground);
+  font-size: 0.74rem;
+}
+
+.roster-confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0.15rem 0 0.45rem 3rem;
+  font-size: 0.82rem;
+}
+
+.roster-confirm button {
+  min-height: 2.25rem;
+  border-radius: 999px;
+  padding: 0.3rem 0.75rem;
+  font-weight: 650;
+}
+
+.roster-confirm button:first-of-type {
+  background: color-mix(in oklab, var(--destructive) 18%, transparent);
+  color: var(--destructive);
+}
+
+.roster-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 0.85rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid color-mix(in oklab, var(--border) 60%, transparent);
+}
+
+.roster-footer button {
+  color: var(--muted-foreground);
+  font-size: 0.82rem;
+  font-weight: 650;
+}
+
+@media (min-width: 900px) {
+  .armory-spread {
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+    align-items: start;
+    gap: 1.35rem;
+  }
+
+  .armory-picture {
+    aspect-ratio: 3 / 4;
+    max-height: min(72vh, 38rem);
+  }
+
+  .hero-views a {
+    font-size: 0.8rem;
+  }
+}
+
+@media (max-width: 420px) {
+  .hero-views a svg {
+    display: none;
+  }
+
+  .hero-views a {
+    font-size: 0.68rem;
+  }
+}
+
+@media print {
+  [data-print-hide] {
+    display: none !important;
+  }
+
+  .armory-picture {
+    max-height: none;
+    break-inside: avoid;
+  }
+}
