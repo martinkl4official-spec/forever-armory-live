@@ -24,8 +24,8 @@ export function foreverDbStatus(): ProviderCapabilityReport {
     id: "foreverdb",
     label: "ForeverDB API",
     status: "available",
-    capabilities: ["items", "bis", "dungeons", "loot", "enchants"],
-    detail: "Configured. Authenticated calls not verified in this build until a live sync succeeds.",
+    capabilities: ["items", "bis", "dungeons", "loot", "enchants", "buffs-nerfs", "item-sets"],
+    detail: "Active — BiS, item search, dungeon loot, and class changes available.",
     attributionHtml: 'Data from <a href="https://foreverdb.net">ForeverDB.net</a>.',
   };
 }
@@ -37,6 +37,7 @@ export async function foreverDbFetchJson(
     return { ok: false, reason: "ForeverDB is unconfigured." };
   }
   const key = process.env["FOREVERDB_API_KEY"]!.trim();
+  // ForeverDB REST API lives at /api/v1/ — callers pass e.g. "/api/v1/bis/warrior-fury"
   const url = path.startsWith("http") ? path : `https://api.foreverdb.net${path}`;
   try {
     const res = await fetch(url, {

@@ -638,3 +638,178 @@ html[data-eclipse-fab="hidden"] .eclipse-fab {
     display: inline;
   }
 }
+
+/* ─── APEX V5 — ForeverDB panel polish ─────────────────────────────────── */
+
+.foreverdb-panel {
+  border-radius: 0.9rem;
+  border: 1px solid var(--eclipse-line);
+  background: var(--eclipse-panel);
+  overflow: hidden;
+}
+
+.foreverdb-panel .fdb-slot-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--eclipse-line);
+  transition: background 0.15s;
+}
+
+.foreverdb-panel .fdb-slot-row:last-child {
+  border-bottom: none;
+}
+
+.foreverdb-panel .fdb-slot-row:hover {
+  background: color-mix(in oklab, var(--primary) 6%, transparent);
+}
+
+/* ─── APEX V5 — mobile overhaul ────────────────────────────────────────── */
+
+/* Safe bottom inset for home indicator on iPhone */
+.eclipse-tabs {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.eclipse-tabs-grid {
+  padding-bottom: 0;
+}
+
+/* Minimum 44px touch targets on all interactive elements */
+.eclipse-tab {
+  min-height: 44px;
+}
+
+/* Better mobile scrolling */
+.hero-scroll,
+.armory-scroll,
+.intel-scroll,
+.eclipse-scroll {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+}
+
+/* Avoid 300ms tap delay */
+.pressable {
+  touch-action: manipulation;
+}
+
+/* Responsive intel grid — always single column on xs, 2-col on md+ */
+@media (max-width: 639px) {
+  .intel-grid-2 {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Better mobile padding on intel panels */
+@media (max-width: 479px) {
+  .intel-panel {
+    padding: 1rem;
+  }
+  .intel-chrome {
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+  }
+}
+
+/* Hero band on small screens — compact layout */
+@media (max-width: 479px) {
+  .eclipse-hero-band {
+    border-radius: 0.9rem;
+  }
+}
+
+/* ─── APEX V5 — visual elevation & motion polish ───────────────────────── */
+
+/* Layered card elevation */
+.eclipse-panel[data-elevated] {
+  box-shadow:
+    0 1px 2px color-mix(in oklab, var(--background) 60%, transparent),
+    0 4px 12px color-mix(in oklab, var(--primary) 8%, transparent);
+}
+
+/* Smooth BiS row expand */
+.bis-row-expanded {
+  animation: fadeSlideDown 0.18s ease;
+}
+
+@keyframes fadeSlideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ForeverDB attribution badge */
+.fdb-attribution {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  font-size: 0.72rem;
+  color: var(--muted-foreground);
+}
+
+.fdb-attribution a {
+  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* Ease chip colors */
+.ease-easy { background: color-mix(in oklab, #22c55e 15%, transparent); color: #4ade80; }
+.ease-effort { background: color-mix(in oklab, #eab308 15%, transparent); color: #facc15; }
+.ease-unknown { background: color-mix(in oklab, var(--muted) 60%, transparent); color: var(--muted-foreground); }
+
+/* Dungeon loot quality markers */
+.loot-uncommon { color: #4ade80; }
+.loot-rare     { color: #60a5fa; }
+.loot-epic     { color: #c084fc; }
+.loot-legendary { color: #fb923c; }
+
+/* ─── APEX V5 — global improvements ────────────────────────────────────── */
+
+/* Better eclipse-action grid on small screens */
+@media (max-width: 479px) {
+  .eclipse-action-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* Stat delta positive/negative colors */
+.stat-delta-positive { color: #4ade80; }
+.stat-delta-negative { color: #f87171; }
+.stat-delta-neutral  { color: var(--muted-foreground); }
+
+/* Wider scrollbar on desktop for intel */
+@media (min-width: 768px) {
+  .intel-scroll::-webkit-scrollbar { width: 6px; }
+  .intel-scroll::-webkit-scrollbar-track { background: transparent; }
+  .intel-scroll::-webkit-scrollbar-thumb {
+    background: color-mix(in oklab, var(--border) 70%, transparent);
+    border-radius: 3px;
+  }
+}
+
+/* ─── APEX V5 — command palette backdrop ───────────────────────────────── */
+
+.palette-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 49;
+  background: color-mix(in oklab, var(--background) 70%, transparent);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+/* ─── APEX V5 — class intel direction chips ────────────────────────────── */
+
+.direction-buff   { background: color-mix(in oklab, #22c55e 15%, transparent); color: #4ade80; }
+.direction-nerf   { background: color-mix(in oklab, #ef4444 15%, transparent); color: #f87171; }
+.direction-new    { background: color-mix(in oklab, #3b82f6 15%, transparent); color: #60a5fa; }
+.direction-removed { background: color-mix(in oklab, var(--muted) 60%, transparent); color: var(--muted-foreground); }
+.direction-changed { background: color-mix(in oklab, #eab308 15%, transparent); color: #facc15; }

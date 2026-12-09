@@ -1,0 +1,221 @@
+/**
+ * ForeverDB server functions — APEX V5
+ * All calls are server-side only. API key never reaches the client.
+ */
+import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
+
+import {
+  fdbGetBis,
+  fdbGetClass,
+  fdbGetDungeon,
+  fdbGetItem,
+  fdbGetItemSet,
+  fdbListBisSpecs,
+  fdbListDungeons,
+  fdbSearchItemSets,
+  fdbSearchItems,
+  fdbGetBuffsNerfs,
+  heroToBisSpecId,
+  type FdbBisResponse,
+  type FdbBisSlot,
+  type FdbBuffNerfEntry,
+  type FdbDungeonDetail,
+  type FdbDungeonStub,
+  type FdbItem,
+  type FdbItemSearchResult,
+} from "./intelligence/providers/foreverdb-api";
+import { isForeverDbConfigured } from "./intelligence/providers/foreverdb";
+
+// ─── Item lookup ─────────────────────────────────────────────────────────────
+
+export const fdbLookupItem = createServerFn({ method: "GET" })
+  .validator((data: unknown) =>
+    z.object({ itemId: z.number().int().positive() }).parse(data),
+  )
+  .handler(async ({ data }) => {
+    if (!isForeverDbConfigured()) {
+      return { ok: false as const, reason: "ForeverDB is not configured." };
+    }
+  const res = await fdbGetItem(data.itemId);
+  if (!res.ok) return { ok: false as const, reason: res.reason };
+  return { ok: true as const, item: res.item, build: res.meta.build };
+  });
+
+export const fdbSearchItemsFn = createServerFn({ method: "GET" })
+  .validator((data: unknown) =>
+    z.object({ query: z.string().min(1).max(100), limit: z.number().int().min(1).max(50).optional() }).parse(data),
+  )
+  .handler(async ({ data }) => {
+    if (!isForeverDbConfigured()) {
+      return { ok: false as const, reason: "ForeverDB is not configured.", items: [] as FdbItemSearchResult[] };
+    }
+    const res = await fdbSearchItems(data.query, data.limit ?? 20);
+    if (!res.ok) return { ok: false as const, reason: res.reason, items: [] as FdbItemSearchResult[] };
+    return { ok: true as const, items: res.items, build: res.meta.build };
+  });
+
+// ─── BiS ─────────────────────────────────────────────────────────────────────
+
+export const fdbListBisSpecsFn = createServerFn({ method: "GET" }).handler(async () => {
+  if (!isForeverDbConfigured()) {
+    return { ok: false as const, reason: "ForeverDB is not configured.", specs: [] };
+  }
+  const res = await fdbListBisSpecs();
+  if (!res.ok) return { ok: false as const, reason: res.reason, specs: [] };
+  return { ok: true as const, specs: res.specs, build: res.meta.build };
+});
+
+export const fdbGetBisFn = createServerFn({ method: "GET" })
+  .validator((data: unknown) =>
+    z
+      .object({
+        specId: z.string().min(1),
+        mode: z.enum(["pve", "pvp"]).optional(),
+        level: z.number().int().min(1).max(60).optional(),
+        easy: z.boolean().optional(),
+        side: z.enum(["a", "h"]).optional(),
+      })
+      .parse(data),
+  )
+  .handler(async ({ data }) => {
+    if (!isForeverDbConfigured()) {
+      return { ok: false as const, reason: "ForeverDB is not configured." };
+    }
+  const opts: Parameters<typeof fdbGetBis>[1] = {};
+  if (data.mode) opts.mode = data.mode;
+  if (data.level) opts.level = data.level;
+  if (data.easy) opts.easy = data.easy;
+  if (data.side) opts.side = data.side;
+  const res = await fdbGetBis(data.specId, opts);
+    if (!res.ok) return { ok: false as const, reason: res.reason };
+    return { ok: true as const, bis: res.bis, build: res.meta.build };
+  });
+
+/** Get BiS for a hero by class name + spec name */
+export const fdbGetHeroBisFn = createServerFn({ method: "GET" })
+  .validator((data: unknown) =>
+    z
+      .object({
+        className: z.string().min(1),
+        spec: z.string().optional(),
+        level: z.number().int().min(1).max(60).optional(),
+        mode: z.enum(["pve", "pvp"]).optional(),
+      })
+      .parse(data),
+  )
+  .handler(async ({ data }) => {
+    if (!isForeverDbConfigured()) {
+      return { ok: false as const, reason: "ForeverDB is not configured.", configured: false };
+    }
+    const specId = heroToBisSpecId(data.className, data.spec ?? null);
+    if (!specId) {
+      return { ok: false as const, reason: `No BiS spec for ${data.className} / ${data.spec ?? "unknown spec"}`, configured: true };
+    }
+    const bisOpts: Parameters<typeof fdbGetBis>[1] = { mode: data.mode ?? "pve" };
+    if (data.level) bisOpts.level = data.level;
+    const res = await fdbGetBis(specId, bisOpts);
+    if (!res.ok) return { ok: false as const, reason: res.reason, configured: true };
+    return { ok: true as const, bis: res.bis, specId, build: res.meta.build, configured: true };
+  });
+
+// ─── Dungeons ────────────────────────────────────────────────────────────────
+
+export const fdbListDungeonsFn = createServerFn({ method: "GET" }).handler(async () => {
+  if (!isForeverDbConfigured()) {
+    return { ok: false as const, reason: "ForeverDB is not configured.", dungeons: [] as FdbDungeonStub[] };
+  }
+  const res = await fdbListDungeons({ limit: 60 });
+  if (!res.ok) return { ok: false as const, reason: res.reason, dungeons: [] as FdbDungeonStub[] };
+  return { ok: true as const, dungeons: res.dungeons, build: res.meta.build };
+});
+
+export const fdbGetDungeonFn = createServerFn({ method: "GET" })
+  .validator((data: unknown) =>
+    z.object({ dungeonId: z.number().int().positive() }).parse(data),
+  )
+  .handler(async ({ data }) => {
+    if (!isForeverDbConfigured()) {
+      return { ok: false as const, reason: "ForeverDB is not configured." };
+    }
+    const res = await fdbGetDungeon(data.dungeonId);
+    if (!res.ok) return { ok: false as const, reason: res.reason };
+    return { ok: true as const, dungeon: res.dungeon, build: res.meta.build };
+  });
+
+// ─── Classes & buffs/nerfs ───────────────────────────────────────────────────
+
+export const fdbGetClassFn = createServerFn({ method: "GET" })
+  .validator((data: unknown) =>
+    z.object({ className: z.string().min(1) }).parse(data),
+  )
+  .handler(async ({ data }) => {
+    if (!isForeverDbConfigured()) {
+      return { ok: false as const, reason: "ForeverDB is not configured." };
+    }
+    const res = await fdbGetClass(data.className);
+    if (!res.ok) return { ok: false as const, reason: res.reason };
+    return { ok: true as const, classData: res.classData, build: res.meta.build };
+  });
+
+export const fdbGetBuffsNerfsFn = createServerFn({ method: "GET" })
+  .validator((data: unknown) =>
+    z
+      .object({
+        className: z.string().optional(),
+        direction: z.enum(["buff", "nerf", "changed", "new", "removed"]).optional(),
+        limit: z.number().int().min(1).max(100).optional(),
+      })
+      .parse(data),
+  )
+  .handler(async ({ data }) => {
+    if (!isForeverDbConfigured()) {
+      return { ok: false as const, reason: "ForeverDB is not configured.", entries: [] as FdbBuffNerfEntry[] };
+    }
+    const buffOpts: Parameters<typeof fdbGetBuffsNerfs>[0] = { limit: data.limit ?? 20 };
+    if (data.className) buffOpts.className = data.className;
+    if (data.direction) buffOpts.direction = data.direction;
+    const res = await fdbGetBuffsNerfs(buffOpts);
+    if (!res.ok) return { ok: false as const, reason: res.reason, entries: [] as FdbBuffNerfEntry[] };
+    return { ok: true as const, entries: res.entries, build: res.meta.build };
+  });
+
+// ─── Item sets ───────────────────────────────────────────────────────────────
+
+export const fdbSearchItemSetsFn = createServerFn({ method: "GET" })
+  .validator((data: unknown) =>
+    z.object({ query: z.string().min(1).max(100) }).parse(data),
+  )
+  .handler(async ({ data }) => {
+    if (!isForeverDbConfigured()) {
+      return { ok: false as const, reason: "ForeverDB is not configured.", sets: [] };
+    }
+    const res = await fdbSearchItemSets(data.query);
+    if (!res.ok) return { ok: false as const, reason: res.reason, sets: [] };
+    return { ok: true as const, sets: res.sets, build: res.meta.build };
+  });
+
+export const fdbGetItemSetFn = createServerFn({ method: "GET" })
+  .validator((data: unknown) =>
+    z.object({ setId: z.number().int().positive() }).parse(data),
+  )
+  .handler(async ({ data }) => {
+    if (!isForeverDbConfigured()) {
+      return { ok: false as const, reason: "ForeverDB is not configured." };
+    }
+    const res = await fdbGetItemSet(data.setId);
+    if (!res.ok) return { ok: false as const, reason: res.reason };
+    return { ok: true as const, set: res.set, build: res.meta.build };
+  });
+
+// ─── Re-exports for convenience ──────────────────────────────────────────────
+
+export type {
+  FdbBisResponse,
+  FdbBisSlot,
+  FdbBuffNerfEntry,
+  FdbDungeonDetail,
+  FdbDungeonStub,
+  FdbItem,
+  FdbItemSearchResult,
+};

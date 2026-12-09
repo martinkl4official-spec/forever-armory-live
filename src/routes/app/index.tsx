@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import {
   ArrowRight,
+  Database,
   GitCompare,
   Loader2,
   Plus,
@@ -272,6 +273,13 @@ function HomeHub() {
               </span>
               <strong>Lookup</strong>
               <span>Any Forever hero</span>
+            </Link>
+            <Link to="/app/items" viewTransition className="eclipse-action pressable">
+              <span className="eclipse-action-icon">
+                <Database className="size-3.5" />
+              </span>
+              <strong>Items</strong>
+              <span>ForeverDB explorer</span>
             </Link>
           </div>
         </section>
