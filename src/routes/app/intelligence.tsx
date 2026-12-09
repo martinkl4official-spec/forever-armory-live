@@ -16,6 +16,7 @@ import {
 import { BiSPanel } from "@/components/eclipse/BiSPanel";
 import { ClassIntel } from "@/components/eclipse/ClassIntel";
 import { DungeonIntel } from "@/components/eclipse/DungeonIntel";
+import { GearGapAnalysis } from "@/components/eclipse/GearGapAnalysis";
 import { ItemExplorer } from "@/components/eclipse/ItemExplorer";
 import { z } from "zod";
 
@@ -734,6 +735,7 @@ function IntelligencePage() {
               spec={selectedHero?.spec ?? (liveTalents?.activeSpecName ?? null)}
               level={level}
               classSlug={effectiveClass}
+              equipped={equipped}
             />
           )}
 
@@ -1497,13 +1499,15 @@ function ForeverDBTab({
   spec,
   level,
   classSlug,
+  equipped,
 }: {
   className: string;
   spec: string | null;
   level: number;
   classSlug: ForeverClassSlug;
+  equipped: EquippedItem[];
 }) {
-  const [fdbSection, setFdbSection] = useState<"bis" | "items" | "dungeons" | "changes">("bis");
+  const [fdbSection, setFdbSection] = useState<"bis" | "gaps" | "items" | "dungeons" | "changes">("bis");
 
   return (
     <div className="space-y-3">
@@ -1520,7 +1524,7 @@ function ForeverDBTab({
           Factual only; nothing invented.
         </p>
         <div className="mt-3 flex flex-wrap gap-1.5">
-          {(["bis", "items", "dungeons", "changes"] as const).map((s) => (
+          {(["bis", "gaps", "items", "dungeons", "changes"] as const).map((s) => (
             <button
               key={s}
               type="button"
@@ -1532,11 +1536,13 @@ function ForeverDBTab({
             >
               {s === "bis"
                 ? "Best in Slot"
-                : s === "items"
-                  ? "Item Explorer"
-                  : s === "dungeons"
-                    ? "Dungeons"
-                    : "Class Changes"}
+                : s === "gaps"
+                  ? "Gear Gaps"
+                  : s === "items"
+                    ? "Item Explorer"
+                    : s === "dungeons"
+                      ? "Dungeons"
+                      : "Class Changes"}
             </button>
           ))}
         </div>
@@ -1544,6 +1550,15 @@ function ForeverDBTab({
 
       {fdbSection === "bis" && (
         <BiSPanel className={className} spec={spec} level={level} />
+      )}
+
+      {fdbSection === "gaps" && (
+        <GearGapAnalysis
+          className={className}
+          spec={spec}
+          level={level}
+          equipped={equipped}
+        />
       )}
 
       {fdbSection === "items" && (

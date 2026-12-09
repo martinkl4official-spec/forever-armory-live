@@ -14,6 +14,7 @@ import {
   Users,
 } from "lucide-react";
 
+
 import { ActivityJournal } from "@/components/eclipse/ActivityJournal";
 import { AppShell } from "@/components/eclipse/AppShell";
 import { FactionBadge } from "@/components/eclipse/FactionBadge";
@@ -208,7 +209,13 @@ function HomeHub() {
 
         {primary && (
           <section aria-label="Intelligence shortcuts" className="animate-fade-up [--delay:80ms]">
-            <p className="eclipse-kicker mb-2">Intelligence</p>
+            <div className="mb-2 flex items-center gap-2">
+              <p className="eclipse-kicker">Intelligence</p>
+              <span className="inline-flex items-center gap-1 rounded-full border border-green-500/30 bg-green-500/10 px-2 py-0.5 text-[10px] font-medium text-green-400">
+                <span className="size-1.5 rounded-full bg-green-400" aria-hidden />
+                ForeverDB live
+              </span>
+            </div>
             <IntelQuickJump heroId={primary.id} />
           </section>
         )}
