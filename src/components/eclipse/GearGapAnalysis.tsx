@@ -61,14 +61,12 @@ export function GearGapAnalysis({ className, spec, level, equipped }: GearGapPro
 
   const bisQuery = useQuery({
     queryKey: ["fdb-bis-gap", className, spec, level],
-    queryFn: () =>
-      getBis({
-        data: {
-          className,
-          spec: spec ?? undefined,
-          level: level ?? undefined,
-        },
-      }),
+    queryFn: () => {
+      const data: { className: string; spec?: string; level?: number } = { className };
+      if (spec) data.spec = spec;
+      if (level != null) data.level = level;
+      return getBis({ data });
+    },
     staleTime: 1000 * 60 * 10,
     enabled: Boolean(className && spec),
   });
@@ -106,9 +104,13 @@ export function GearGapAnalysis({ className, spec, level, equipped }: GearGapPro
   }
 
   const { bis } = bisQuery.data;
+  const rawSlots = (Array.isArray(bis?.slots) ? bis.slots : []).filter(
+    (s): s is FdbBisSlot & { best: NonNullable<FdbBisSlot["best"]> } =>
+      Boolean(s?.best && typeof s.best === "object" && s.best.name != null && s.best.itemLevel != null),
+  );
 
   // Sort slots: upgrades first, then close, then at BiS, then empty
-  const slots = [...bis.slots].sort((a, b) => {
+  const slots = [...rawSlots].sort((a, b) => {
     const aEquip = equippedMap.get(a.slot);
     const bEquip = equippedMap.get(b.slot);
     const aStatus = getGapStatus(aEquip?.itemLevel ?? null, a.best.itemLevel);
@@ -126,6 +128,15 @@ export function GearGapAnalysis({ className, spec, level, equipped }: GearGapPro
     const equip = equippedMap.get(s.slot);
     return getGapStatus(equip?.itemLevel ?? null, s.best.itemLevel) === "bis";
   }).length;
+
+  if (!slots.length) {
+    return (
+      <div className="intel-panel">
+        <p className="intel-kicker">Gear Gap Analysis</p>
+        <p className="intel-muted mt-2">No usable BiS slots returned for this spec.</p>
+      </div>
+    );
+  }
 
   return (
     <section className="intel-panel space-y-3">
@@ -183,7 +194,9 @@ export function GearGapAnalysis({ className, spec, level, equipped }: GearGapPro
               </div>
               <div className="shrink-0 text-right">
                 <p className="text-xs font-medium text-foreground">
-                  {slot.best.name.length > 20 ? slot.best.name.slice(0, 18) + "…" : slot.best.name}
+                  {(slot.best.name ?? "Unknown").length > 20
+                    ? (slot.best.name ?? "Unknown").slice(0, 18) + "…"
+                    : (slot.best.name ?? "Unknown")}
                 </p>
                 <p className={cn(
                   "text-[11px]",
@@ -192,15 +205,17 @@ export function GearGapAnalysis({ className, spec, level, equipped }: GearGapPro
                   {gapLabel(status, diff)}
                 </p>
               </div>
-              <a
-                href={slot.best.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="shrink-0 text-primary hover:text-primary/80"
-                aria-label={`View ${slot.best.name} on ForeverDB`}
-              >
-                <ExternalLink className="size-3" />
-              </a>
+              {slot.best.url ? (
+                <a
+                  href={slot.best.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="shrink-0 text-primary hover:text-primary/80"
+                  aria-label={`View ${slot.best.name} on ForeverDB`}
+                >
+                  <ExternalLink className="size-3" />
+                </a>
+              ) : null}
             </li>
           );
         })}

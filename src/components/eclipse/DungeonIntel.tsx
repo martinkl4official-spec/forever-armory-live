@@ -11,8 +11,8 @@ import type { FdbDungeonDetail, FdbDungeonStub } from "@/lib/foreverdb.functions
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 
-function qualityStyle(quality: string): string {
-  switch (quality.toLowerCase()) {
+function qualityStyle(quality: string | null | undefined): string {
+  switch ((quality ?? "").toLowerCase()) {
     case "uncommon": return "text-green-500";
     case "rare": return "text-blue-400";
     case "epic": return "text-purple-400";
@@ -48,13 +48,14 @@ function DungeonDetail({ dungeonId }: { dungeonId: number }) {
   const { dungeon } = query.data;
   const allDrops: Array<{ boss: string | null; drop: (typeof dungeon.drops extends Array<infer T> ? T : { itemId: number; name: string; quality: string; qualityId: number; itemLevel: number; slot: string | null; seenInForever: boolean; url: string; boss: string | null }) }> = [];
 
-  if (dungeon.bosses) {
+  if (Array.isArray(dungeon.bosses)) {
     for (const boss of dungeon.bosses) {
-      for (const drop of boss.drops) {
+      const drops = Array.isArray(boss.drops) ? boss.drops : [];
+      for (const drop of drops) {
         allDrops.push({ boss: boss.name, drop: { ...drop, boss: boss.name } });
       }
     }
-  } else if (dungeon.drops) {
+  } else if (Array.isArray(dungeon.drops)) {
     for (const drop of dungeon.drops) {
       allDrops.push({ boss: drop.boss, drop });
     }

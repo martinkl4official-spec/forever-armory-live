@@ -148,13 +148,13 @@ export function ItemSetsPanel({ equipped = [] }: ItemSetsPanelProps) {
                 <p className="font-display text-base font-semibold text-foreground">{detail.name}</p>
                 {equippedPieceCount > 0 && (
                   <span className="text-xs font-semibold text-green-400">
-                    {equippedPieceCount}/{detail.pieces.length} equipped
+                    {equippedPieceCount}/{(detail.pieces ?? []).length} equipped
                   </span>
                 )}
               </div>
 
               {/* Set bonuses */}
-              {detail.bonuses.length > 0 && (
+              {Array.isArray(detail.bonuses) && detail.bonuses.length > 0 && (
                 <div>
                   <p className="text-[11px] font-semibold text-muted-foreground mb-1 uppercase">Set bonuses</p>
                   <ul className="space-y-1">
@@ -172,7 +172,7 @@ export function ItemSetsPanel({ equipped = [] }: ItemSetsPanelProps) {
               <div>
                 <p className="text-[11px] font-semibold text-muted-foreground mb-1 uppercase">Pieces</p>
                 <ul className="space-y-0.5">
-                  {detail.pieces.map((p) => {
+                  {(Array.isArray(detail.pieces) ? detail.pieces : []).map((p) => {
                     const isEquipped = equippedIds.has(p.itemId);
                     return (
                       <li key={p.itemId} className="flex items-center gap-2 text-xs">

@@ -20,6 +20,7 @@ import { DungeonIntel } from "@/components/eclipse/DungeonIntel";
 import { GearGapAnalysis } from "@/components/eclipse/GearGapAnalysis";
 import { ItemExplorer } from "@/components/eclipse/ItemExplorer";
 import { ItemSetsPanel } from "@/components/eclipse/ItemSetsPanel";
+import { PanelErrorBoundary } from "@/components/eclipse/PanelErrorBoundary";
 import { WishlistPanel } from "@/components/eclipse/WishlistPanel";
 import { z } from "zod";
 
@@ -372,12 +373,11 @@ function IntelligencePage() {
   });
 
   return (
-    <div className="relative flex min-h-dvh flex-col">
+    <div className="relative flex h-dvh max-h-dvh flex-col overflow-hidden">
       <JourneyTopBar profile={journey.profile} />
-      <AppTabs active="intelligence" socialBadge={socialBadge} />
 
       <div
-        className={cn("intel-root eclipse-root flex-1", focusMode && "is-focus")}
+        className={cn("intel-root eclipse-root min-h-0 flex-1", focusMode && "is-focus")}
         data-class={classKey}
       >
         <div className="intel-chrome">
@@ -780,6 +780,8 @@ function IntelligencePage() {
           )}
         </div>
       </div>
+
+      <AppTabs active="intelligence" socialBadge={socialBadge} />
 
       <Dialog open={sourcesOpen} onOpenChange={setSourcesOpen}>
         <DialogContent variant="sheet">
@@ -1501,11 +1503,24 @@ function treeDistributionFromBuild(b: TalentBuildDto): string | null {
   return fromKeys.join("/");
 }
 
+const FDB_SECTIONS = [
+  { id: "bis", label: "Best in Slot" },
+  { id: "gaps", label: "Gear gaps" },
+  { id: "items", label: "Item search" },
+  { id: "sets", label: "Item sets" },
+  { id: "dungeons", label: "Dungeons" },
+  { id: "changes", label: "Class changes" },
+  { id: "spellbook", label: "Spellbook" },
+  { id: "wishlist", label: "Wishlist" },
+] as const;
+
+type FdbSectionId = (typeof FDB_SECTIONS)[number]["id"];
+
 function ForeverDBTab({
   className,
   spec,
   level,
-  classSlug,
+  classSlug: _classSlug,
   equipped,
 }: {
   className: string;
@@ -1514,92 +1529,89 @@ function ForeverDBTab({
   classSlug: ForeverClassSlug;
   equipped: EquippedItem[];
 }) {
-  const [fdbSection, setFdbSection] = useState<
-    "bis" | "gaps" | "items" | "sets" | "dungeons" | "changes" | "spellbook" | "wishlist"
-  >("bis");
+  const [fdbSection, setFdbSection] = useState<FdbSectionId>("bis");
+  const sectionLabel = FDB_SECTIONS.find((s) => s.id === fdbSection)?.label ?? "ForeverDB";
 
   return (
     <div className="space-y-3">
-      <section className="intel-panel">
+      <section className="intel-panel space-y-3">
         <div className="flex items-center gap-2">
-          <Database className="size-4 text-gold shrink-0" aria-hidden />
-          <div>
+          <Database className="size-4 shrink-0 text-gold" aria-hidden />
+          <div className="min-w-0 flex-1">
             <p className="intel-kicker">ForeverDB</p>
             <h2 className="intel-title text-base">Live game data</h2>
           </div>
         </div>
-        <p className="intel-muted mt-1">
-          Authenticated ForeverDB data — items, BiS, dungeons, and class patch history.
-          Factual only; nothing invented.
-        </p>
-        <div className="mt-3 flex flex-wrap gap-1.5">
-          {(["bis", "gaps", "items", "sets", "dungeons", "changes", "spellbook", "wishlist"] as const).map((s) => (
+
+        {/* Compact section switcher — one row on desktop, select on phone */}
+        <label className="intel-field sm:hidden">
+          Section
+          <select
+            value={fdbSection}
+            onChange={(e) => setFdbSection(e.target.value as FdbSectionId)}
+          >
+            {FDB_SECTIONS.map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.label}
+              </option>
+            ))}
+          </select>
+        </label>
+
+        <div className="hidden gap-1 overflow-x-auto pb-0.5 sm:flex" role="tablist" aria-label="ForeverDB sections">
+          {FDB_SECTIONS.map((s) => (
             <button
-              key={s}
+              key={s.id}
               type="button"
-              onClick={() => setFdbSection(s)}
+              role="tab"
+              aria-selected={fdbSection === s.id}
+              onClick={() => setFdbSection(s.id)}
               className={cn(
-                "intel-chip pressable text-[11px] capitalize",
-                fdbSection === s && "border-primary/60 bg-primary/15 text-primary",
+                "shrink-0 rounded-full border border-border/50 px-3 py-1.5 text-[11px] font-medium transition-colors",
+                fdbSection === s.id
+                  ? "border-primary/50 bg-primary/12 text-primary"
+                  : "text-muted-foreground hover:border-border hover:text-foreground",
               )}
             >
-              {s === "bis" ? "Best in Slot"
-                : s === "gaps" ? "Gear Gaps"
-                : s === "items" ? "Item Search"
-                : s === "sets" ? "Item Sets"
-                : s === "dungeons" ? "Dungeons"
-                : s === "changes" ? "Class Changes"
-                : s === "spellbook" ? "Spellbook"
-                : "Wishlist"}
+              {s.label}
             </button>
           ))}
         </div>
       </section>
 
-      {fdbSection === "bis" && (
-        <BiSPanel className={className} spec={spec} level={level} />
-      )}
-
-      {fdbSection === "gaps" && (
-        <GearGapAnalysis
-          className={className}
-          spec={spec}
-          level={level}
-          equipped={equipped}
-        />
-      )}
-
-      {fdbSection === "items" && (
-        <section className="intel-panel">
-          <p className="intel-kicker">Item Explorer</p>
-          <h2 className="intel-title text-base mb-3">Search Forever items</h2>
-          <ItemExplorer />
-        </section>
-      )}
-
-      {fdbSection === "sets" && (
-        <ItemSetsPanel equipped={equipped} />
-      )}
-
-      {fdbSection === "dungeons" && <DungeonIntel />}
-
-      {fdbSection === "changes" && (
-        <section className="intel-panel">
-          <p className="intel-kicker">Class Changes</p>
-          <h2 className="intel-title text-base mb-3">
-            {className} patch history
-          </h2>
-          <ClassIntel className={className} limit={20} />
-        </section>
-      )}
-
-      {fdbSection === "spellbook" && (
-        <ClassSpellbook className={className} level={level} />
-      )}
-
-      {fdbSection === "wishlist" && (
-        <WishlistPanel />
-      )}
+      <PanelErrorBoundary title={sectionLabel} key={fdbSection}>
+        {fdbSection === "bis" && (
+          <BiSPanel className={className} spec={spec} level={level} />
+        )}
+        {fdbSection === "gaps" && (
+          <GearGapAnalysis
+            className={className}
+            spec={spec}
+            level={level}
+            equipped={equipped}
+          />
+        )}
+        {fdbSection === "items" && (
+          <section className="intel-panel">
+            <p className="intel-kicker">Item Explorer</p>
+            <h2 className="intel-title mb-3 text-base">Search Forever items</h2>
+            <ItemExplorer />
+          </section>
+        )}
+        {fdbSection === "sets" && <ItemSetsPanel equipped={equipped} />}
+        {fdbSection === "dungeons" && <DungeonIntel />}
+        {fdbSection === "changes" && (
+          <section className="intel-panel">
+            <p className="intel-kicker">Class Changes</p>
+            <h2 className="intel-title mb-3 text-base">{className} patch history</h2>
+            <ClassIntel className={className} limit={20} />
+          </section>
+        )}
+        {fdbSection === "spellbook" && (
+          <ClassSpellbook className={className} level={level} />
+        )}
+        {fdbSection === "wishlist" && <WishlistPanel />}
+      </PanelErrorBoundary>
     </div>
   );
 }

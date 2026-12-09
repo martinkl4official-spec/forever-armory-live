@@ -124,7 +124,7 @@ export function ClassIntel({ className, limit = 15 }: ClassIntelProps) {
                 <p className="text-[11px] text-muted-foreground">
                   {entry.date} · build {entry.build}
                 </p>
-                {entry.changes.length > 0 && (
+                {Array.isArray(entry.changes) && entry.changes.length > 0 && (
                   <ul className="mt-1 space-y-0.5">
                     {entry.changes.map((c, ci) => (
                       <li key={ci} className="text-xs">

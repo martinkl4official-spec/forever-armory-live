@@ -58,10 +58,10 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
-  padding-bottom: max(1.25rem, var(--safe-bottom));
+  padding-bottom: 1.5rem;
   padding-left: max(var(--gutter), var(--safe-left));
   padding-right: max(var(--gutter), var(--safe-right));
-  scroll-padding-bottom: 1rem;
+  scroll-padding-bottom: 1.5rem;
 }
 
 .eclipse-stage {
@@ -337,9 +337,16 @@
   flex: 0 0 auto;
   padding-left: max(var(--gutter), var(--safe-left));
   padding-right: max(var(--gutter), var(--safe-right));
-  background: linear-gradient(180deg, var(--surface), color-mix(in oklab, var(--background) 92%, transparent));
-  border-bottom: 1px solid color-mix(in oklab, var(--border) 58%, transparent);
-  backdrop-filter: blur(10px);
+  padding-bottom: max(0.35rem, env(safe-area-inset-bottom, 0px));
+  background:
+    linear-gradient(
+      0deg,
+      color-mix(in oklab, var(--background) 94%, transparent),
+      color-mix(in oklab, var(--surface) 88%, transparent)
+    );
+  border-top: 1px solid color-mix(in oklab, var(--border) 58%, transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
 }
 
 .eclipse-tabs-grid {
@@ -667,13 +674,46 @@ html[data-eclipse-fab="hidden"] .eclipse-fab {
 
 /* ─── APEX V5 — mobile overhaul ────────────────────────────────────────── */
 
-/* Safe bottom inset for home indicator on iPhone */
-.eclipse-tabs {
-  padding-bottom: env(safe-area-inset-bottom, 0px);
-}
-
 .eclipse-tabs-grid {
   padding-bottom: 0;
+}
+
+/* Premium shell atmosphere */
+.eclipse-shell {
+  background:
+    radial-gradient(ellipse 90% 50% at 50% -10%, color-mix(in oklab, var(--primary) 10%, transparent), transparent 55%),
+    var(--background);
+}
+
+.eclipse-stage {
+  padding-bottom: 0.5rem;
+}
+
+/* Tighter, cleaner panels on phone */
+@media (max-width: 639px) {
+  .eclipse-title {
+    font-size: 1.55rem;
+    letter-spacing: 0.01em;
+  }
+
+  .eclipse-sub {
+    font-size: 0.85rem;
+    line-height: 1.45;
+    max-width: 36ch;
+  }
+
+  .eclipse-action-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.55rem;
+  }
+
+  .eclipse-stat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .eclipse-tab span:not(.eclipse-tab-badge) {
+    font-size: 0.62rem;
+  }
 }
 
 /* Minimum 44px touch targets on all interactive elements */

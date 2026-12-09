@@ -74,8 +74,8 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
-  padding-bottom: max(1.25rem, var(--safe-bottom));
-  scroll-padding-bottom: 5rem;
+  padding-bottom: 1.5rem;
+  scroll-padding-bottom: 1.5rem;
 }
 
 /* —— Hero context —— */

@@ -47,7 +47,6 @@ export function AppShell({
           onOpenLookup={() => setLookupOpen(true)}
           onOpenAlerts={() => setAlertsOpen(true)}
         />
-        <AppTabs active={active} socialBadge={socialBadge} />
         <div className="eclipse-scroll">
           <div className={cn("eclipse-stage", wide && "is-wide")} id="eclipse-main">
             <div className="mb-3">
@@ -56,6 +55,7 @@ export function AppShell({
             {children}
           </div>
         </div>
+        <AppTabs active={active} socialBadge={socialBadge} />
       </div>
 
       <Dialog open={lookupOpen} onOpenChange={setLookupOpen}>

@@ -46,7 +46,7 @@ export function AppTabs({
               aria-current={selected ? "page" : undefined}
               className={cn("eclipse-tab pressable", selected && "is-active")}
             >
-              <Icon className="size-3.5 shrink-0" aria-hidden />
+              <Icon className="size-4 shrink-0 sm:size-3.5" aria-hidden />
               <span className="truncate">{tab.label}</span>
               {badge > 0 && (
                 <span className="eclipse-tab-badge" aria-label={`${badge} notifications`}>

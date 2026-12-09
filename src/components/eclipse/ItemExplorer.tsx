@@ -107,24 +107,28 @@ function ItemDetailPanel({ item }: { item: FdbItem }) {
         </p>
       )}
 
-      {item.stats.length > 0 && (
+      {Array.isArray(item.stats) && item.stats.length > 0 && (
         <ul className="space-y-0.5 text-sm">
           {item.stats.map((s) => (
-            <li key={s.statId} className="text-green-400">
+            <li key={s.statId ?? `${s.stat}-${s.value}`} className="text-green-400">
               +{s.value} {s.stat}
             </li>
           ))}
         </ul>
       )}
 
-      {item.effects.length > 0 && (
+      {Array.isArray(item.effects) && item.effects.length > 0 && (
         <ul className="space-y-1">
-          {item.effects.map((e) => (
-            <li key={e.spellId} className="text-xs text-yellow-300/90 italic">
-              <span className="text-muted-foreground capitalize">{e.trigger}:</span> {e.text.slice(0, 200)}
-              {e.text.length > 200 ? "…" : ""}
-            </li>
-          ))}
+          {item.effects.map((e) => {
+            const text = e.text ?? "";
+            return (
+              <li key={e.spellId ?? text.slice(0, 24)} className="text-xs text-yellow-300/90 italic">
+                <span className="text-muted-foreground capitalize">{e.trigger ?? "effect"}:</span>{" "}
+                {text.slice(0, 200)}
+                {text.length > 200 ? "…" : ""}
+              </li>
+            );
+          })}
         </ul>
       )}
 

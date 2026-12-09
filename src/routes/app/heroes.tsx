@@ -139,7 +139,6 @@ function MyHeroes() {
   return (
     <main className="eclipse-shell eclipse-root flex h-dvh max-h-dvh w-full flex-col overflow-hidden bg-background">
       <JourneyTopBar profile={journey.profile} />
-      <AppTabs active="heroes" />
 
       <div className="eclipse-topbar relative shrink-0 border-t-0">
         {(rosterAll.length > 4 || filter) && (
@@ -351,6 +350,8 @@ function MyHeroes() {
           )}
         </div>
       </div>
+
+      <AppTabs active="heroes" />
     </main>
   );
 }

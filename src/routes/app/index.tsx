@@ -5,22 +5,16 @@ import { useServerFn } from "@tanstack/react-start";
 import {
   ArrowRight,
   Database,
-  GitCompare,
-  Loader2,
   Plus,
   Search,
   Sparkles,
   Swords,
-  Trophy,
-  Users,
 } from "lucide-react";
 
 import { ActivityJournal } from "@/components/eclipse/ActivityJournal";
 import { AppShell } from "@/components/eclipse/AppShell";
 import { FactionBadge } from "@/components/eclipse/FactionBadge";
-import { IntelQuickJump } from "@/components/eclipse/IntelQuickJump";
 import { PinnedRoster } from "@/components/eclipse/PinnedRoster";
-import { RosterFacts } from "@/components/eclipse/RosterFacts";
 import { HomeSkeleton } from "@/components/eclipse/SkeletonBlock";
 import { TipTone } from "@/components/eclipse/TipTone";
 import { QuickFab } from "@/components/eclipse/QuickFab";
@@ -154,17 +148,11 @@ function HomeHub() {
   return (
     <AppShell profile={journey.profile} active="home" socialBadge={socialBadge} alerts={alerts}>
       <div className={cn("space-y-4", compact && "space-y-3")}>
-        <header className="animate-fade-up">
-          <p className="eclipse-kicker">
-            {eclipseGreeting()} · Command center
-          </p>
+        <header className="animate-fade-up space-y-1">
+          <p className="eclipse-kicker">{eclipseGreeting()}</p>
           <h1 className="eclipse-title">
-            {journey.profile ? `${journey.profile.username}` : "Adventurer"}
+            {journey.profile ? journey.profile.username : "Adventurer"}
           </h1>
-          <p className="eclipse-sub">
-            Forever EU armory, Intelligence, and warband — one atlas.{" "}
-            <span className="eclipse-desktop-hint">Ctrl/Cmd+K for commands.</span>
-          </p>
         </header>
 
         <QuickSearchBar />
@@ -176,7 +164,7 @@ function HomeHub() {
         ) : (
           <div className="eclipse-empty flex flex-col items-center gap-3">
             <Sparkles className="size-5 text-primary" aria-hidden />
-            <p className="text-sm font-medium text-foreground">No heroes on your journey yet</p>
+            <p className="text-sm font-medium text-foreground">No heroes yet</p>
             <p className="max-w-sm text-xs text-muted-foreground">{ECLIPSE_EMPTY.noHero}</p>
             <Button asChild variant="hero" size="sm">
               <Link to="/onboarding/hero" viewTransition>
@@ -187,63 +175,20 @@ function HomeHub() {
           </div>
         )}
 
-        <div className="eclipse-stat-grid animate-fade-up [--delay:60ms]">
-          <div className="eclipse-stat">
-            <strong>{roster.length}</strong>
-            <span>Heroes</span>
-          </div>
-          <div className="eclipse-stat">
-            <strong>{buildsQuery.data?.builds?.length ?? 0}</strong>
-            <span>Talent builds</span>
-          </div>
-          <div className="eclipse-stat">
-            <strong>{gearSetsQuery.data?.sets?.length ?? 0}</strong>
-            <span>Gear targets</span>
-          </div>
-          <div className={cn("eclipse-stat", tips.length > 0 && "text-primary")}>
-            <strong className={tips.length > 0 ? "text-primary" : undefined}>{tips.length}</strong>
-            <span>Advisor tips</span>
-          </div>
-        </div>
-
-        <PinnedRoster heroes={pinnedHeroes} />
-        <RosterFacts heroes={roster} />
-
-        {primary && (
-          <section aria-label="Intelligence shortcuts" className="animate-fade-up [--delay:80ms]">
-            <div className="mb-2 flex items-center gap-2">
-              <p className="eclipse-kicker">Intelligence</p>
-              <span className="inline-flex items-center gap-1 rounded-full border border-green-500/30 bg-green-500/10 px-2 py-0.5 text-[10px] font-medium text-green-400">
-                <span className="size-1.5 rounded-full bg-green-400" aria-hidden />
-                ForeverDB live
-              </span>
-            </div>
-            <IntelQuickJump heroId={primary.id} />
-          </section>
-        )}
-
         {socialBadge > 0 && (
-          <Link to="/app/social" viewTransition className="eclipse-pulse pressable animate-fade-up [--delay:90ms]">
+          <Link to="/app/social" viewTransition className="eclipse-pulse pressable animate-fade-up [--delay:70ms]">
             <span className="eclipse-pulse-dot" aria-hidden />
             <span className="min-w-0 flex-1">
-              <strong className="block text-sm text-foreground">Social pulse</strong>
-              <span className="block text-xs text-muted-foreground">
-                {[
-                  incomingRequests > 0 &&
-                    `${incomingRequests} friend request${incomingRequests === 1 ? "" : "s"}`,
-                  incomingInvites > 0 &&
-                    `${incomingInvites} Let’s Play invite${incomingInvites === 1 ? "" : "s"}`,
-                ]
-                  .filter(Boolean)
-                  .join(" · ")}
-              </span>
+              <strong className="block text-sm text-foreground">
+                {incomingRequests + incomingInvites} waiting in Social
+              </strong>
+              <span className="block text-xs text-muted-foreground">Friend requests & invites</span>
             </span>
             <ArrowRight className="size-4 text-primary" aria-hidden />
           </Link>
         )}
 
-        <section aria-label="Quick actions" className="animate-fade-up [--delay:110ms]">
-          <p className="eclipse-kicker mb-2">Launch</p>
+        <section aria-label="Quick actions" className="animate-fade-up [--delay:90ms]">
           <div className="eclipse-action-grid">
             <Link
               to="/app/heroes"
@@ -255,7 +200,19 @@ function HomeHub() {
                 <Swords className="size-3.5" />
               </span>
               <strong>Armory</strong>
-              <span>Official Forever paperdoll</span>
+              <span>Your heroes</span>
+            </Link>
+            <Link
+              to="/app/intelligence"
+              search={primary ? { tab: "foreverdb", hero: primary.id } : { tab: "foreverdb" }}
+              viewTransition
+              className="eclipse-action pressable"
+            >
+              <span className="eclipse-action-icon">
+                <Database className="size-3.5" />
+              </span>
+              <strong>ForeverDB</strong>
+              <span>BiS & items</span>
             </Link>
             <Link
               to="/app/intelligence"
@@ -267,113 +224,78 @@ function HomeHub() {
                 <Sparkles className="size-3.5" />
               </span>
               <strong>Talents</strong>
-              <span>Forever calculator</span>
-            </Link>
-            <Link to="/app/social" viewTransition className="eclipse-action pressable">
-              <span className="eclipse-action-icon">
-                <Users className="size-3.5" />
-              </span>
-              <strong>Warband</strong>
-              <span>Friends & invites</span>
-            </Link>
-            <Link to="/lookup" viewTransition className="eclipse-action pressable">
-              <span className="eclipse-action-icon">
-                <Search className="size-3.5" />
-              </span>
-              <strong>Lookup</strong>
-              <span>Any Forever hero</span>
+              <span>Calculator</span>
             </Link>
             <Link to="/app/items" viewTransition className="eclipse-action pressable">
               <span className="eclipse-action-icon">
-                <Database className="size-3.5" />
+                <Search className="size-3.5" />
               </span>
               <strong>Items</strong>
-              <span>ForeverDB explorer</span>
+              <span>Search loot</span>
             </Link>
-            {primary && (
-              <Link
-                to="/app/heroes"
-                search={{ hero: primary.id }}
-                viewTransition
-                className="eclipse-action pressable"
-              >
-                <span className="eclipse-action-icon">
-                  <Trophy className="size-3.5" />
-                </span>
-                <strong>Journey</strong>
-                <span>Hero milestones</span>
-              </Link>
-            )}
           </div>
         </section>
 
-        {roster.length >= 2 && (
-          <Link
-            to="/app/compare"
-            viewTransition
-            className="eclipse-panel pressable flex items-center gap-3 animate-fade-up [--delay:130ms]"
-          >
-            <span className="eclipse-action-icon">
-              <GitCompare className="size-3.5" />
-            </span>
-            <span className="min-w-0 flex-1">
-              <strong className="block text-sm">Compare heroes</strong>
-              <span className="block text-xs text-muted-foreground">
-                Level, item level, class — factual roster stats
-              </span>
-            </span>
-            <ArrowRight className="size-4 text-primary" />
-          </Link>
+        {pinnedHeroes.length > 0 && <PinnedRoster heroes={pinnedHeroes} />}
+
+        {tips.length > 0 && (
+          <section className="eclipse-panel animate-fade-up [--delay:120ms]">
+            <div className="mb-2 flex items-baseline justify-between gap-2">
+              <p className="eclipse-kicker">Next</p>
+              {tips.length > 2 && (
+                <Link
+                  to="/app/intelligence"
+                  search={primary ? { tab: "advisor", hero: primary.id } : { tab: "advisor" }}
+                  viewTransition
+                  className="text-[11px] text-primary hover:underline"
+                >
+                  All tips
+                </Link>
+              )}
+            </div>
+            <ul className="space-y-2">
+              {tips.slice(0, 2).map((tip) => (
+                <li key={tip.id} className="flex items-start gap-2">
+                  {tip.href ? (
+                    tip.href === "/app/intelligence" && primary ? (
+                      <Link
+                        to="/app/intelligence"
+                        search={{ tab: "overview", hero: primary.id }}
+                        viewTransition
+                        className="eclipse-list-item pressable flex-1"
+                      >
+                        <TipBody tip={tip} />
+                      </Link>
+                    ) : (
+                      <Link to={tip.href} viewTransition className="eclipse-list-item pressable flex-1">
+                        <TipBody tip={tip} />
+                      </Link>
+                    )
+                  ) : (
+                    <div className="eclipse-list-item flex-1">
+                      <TipBody tip={tip} />
+                    </div>
+                  )}
+                  <button
+                    type="button"
+                    className="shrink-0 px-1 pt-2 text-[11px] text-muted-foreground underline-offset-2 hover:underline"
+                    onClick={() => setDismissedTips(dismissTip(tip.id))}
+                  >
+                    Dismiss
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </section>
         )}
 
-        <div className="animate-fade-up [--delay:140ms]">
-          <ActivityJournal entries={journalEntries} {...(primary ? { heroId: primary.id } : {})} />
-        </div>
+        {journalEntries.length > 0 && (
+          <div className="animate-fade-up [--delay:140ms]">
+            <ActivityJournal entries={journalEntries} {...(primary ? { heroId: primary.id } : {})} />
+          </div>
+        )}
 
-        <section className="eclipse-panel animate-fade-up [--delay:150ms]">
-          <p className="eclipse-kicker">Azeroth Advisor</p>
-          <h2 className="mt-1 font-display text-lg text-foreground">Next moves</h2>
-          <ul className="mt-3 space-y-2">
-            {tips.length === 0 && (
-              <li className="text-sm text-muted-foreground">
-                No open tips right now. New signals will appear as your roster and builds change.
-              </li>
-            )}
-            {tips.map((tip) => (
-              <li key={tip.id} className="space-y-1">
-                {tip.href ? (
-                  tip.href === "/app/intelligence" && primary ? (
-                    <Link
-                      to="/app/intelligence"
-                      search={{ tab: "overview", hero: primary.id }}
-                      viewTransition
-                      className="eclipse-list-item pressable"
-                    >
-                      <TipBody tip={tip} />
-                    </Link>
-                  ) : (
-                    <Link to={tip.href} viewTransition className="eclipse-list-item pressable">
-                      <TipBody tip={tip} />
-                    </Link>
-                  )
-                ) : (
-                  <div className="eclipse-list-item">
-                    <TipBody tip={tip} />
-                  </div>
-                )}
-                <button
-                  type="button"
-                  className="px-1 text-[11px] text-muted-foreground underline-offset-2 hover:underline"
-                  onClick={() => setDismissedTips(dismissTip(tip.id))}
-                >
-                  Dismiss tip
-                </button>
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        <IosInstallHint className="animate-fade-up [--delay:180ms]" />
+        <IosInstallHint className="animate-fade-up [--delay:160ms]" />
       </div>
       {!hideFab && <QuickFab {...(primary ? { heroId: primary.id } : {})} />}
     </AppShell>
