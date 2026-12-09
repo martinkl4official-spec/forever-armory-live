@@ -6,11 +6,18 @@ import {
   BookOpen,
   ChevronDown,
   Copy,
+  Database,
   Info,
   Loader2,
   Swords,
   Trash2,
 } from "lucide-react";
+
+import { BiSPanel } from "@/components/eclipse/BiSPanel";
+import { ClassIntel } from "@/components/eclipse/ClassIntel";
+import { DungeonIntel } from "@/components/eclipse/DungeonIntel";
+import { GearGapAnalysis } from "@/components/eclipse/GearGapAnalysis";
+import { ItemExplorer } from "@/components/eclipse/ItemExplorer";
 import { z } from "zod";
 
 import { ProgressRing } from "@/components/eclipse/ProgressRing";
@@ -92,7 +99,7 @@ import type { EquippedItem, SlotType } from "@/lib/wow-types";
 
 const searchSchema = z.object({
   tab: z
-    .enum(["overview", "talents", "gear", "builds", "progression", "advisor"])
+    .enum(["overview", "talents", "gear", "builds", "progression", "advisor", "foreverdb"])
     .catch("overview"),
   hero: z.string().uuid().optional().catch(undefined),
 });
@@ -112,6 +119,7 @@ const TABS: { id: IntelTab; label: string }[] = [
   { id: "gear", label: "Gear" },
   { id: "builds", label: "Builds" },
   { id: "progression", label: "Progress" },
+  { id: "foreverdb", label: "ForeverDB" },
   { id: "advisor", label: "Advisor" },
 ];
 
@@ -721,6 +729,16 @@ function IntelligencePage() {
             </section>
           )}
 
+          {tab === "foreverdb" && (
+            <ForeverDBTab
+              className={character?.className ?? selectedHero?.className ?? CLASS_LABEL[effectiveClass]}
+              spec={selectedHero?.spec ?? (liveTalents?.activeSpecName ?? null)}
+              level={level}
+              classSlug={effectiveClass}
+              equipped={equipped}
+            />
+          )}
+
           {tab === "advisor" && (
             <section className="intel-panel">
               <p className="intel-kicker">Azeroth Advisor</p>
@@ -991,6 +1009,10 @@ function OverviewPanel({
           </button>
           <button type="button" className="intel-chip" onClick={() => onOpenTab("builds")}>
             Build library
+          </button>
+          <button type="button" className="intel-chip" onClick={() => onOpenTab("foreverdb")}>
+            <Database className="size-3 mr-1" aria-hidden />
+            ForeverDB
           </button>
           {liveSummary.canLoad && (
             <button type="button" className="intel-chip" onClick={onLoadLive}>
@@ -1474,4 +1496,94 @@ function treeDistributionFromBuild(b: TalentBuildDto): string | null {
   const fromKeys = treeDistributionFromKeys(b.allocation);
   if (fromKeys.every((n) => n === 0)) return null;
   return fromKeys.join("/");
+}
+
+function ForeverDBTab({
+  className,
+  spec,
+  level,
+  classSlug,
+  equipped,
+}: {
+  className: string;
+  spec: string | null;
+  level: number;
+  classSlug: ForeverClassSlug;
+  equipped: EquippedItem[];
+}) {
+  const [fdbSection, setFdbSection] = useState<"bis" | "gaps" | "items" | "dungeons" | "changes">("bis");
+
+  return (
+    <div className="space-y-3">
+      <section className="intel-panel">
+        <div className="flex items-center gap-2">
+          <Database className="size-4 text-gold shrink-0" aria-hidden />
+          <div>
+            <p className="intel-kicker">ForeverDB</p>
+            <h2 className="intel-title text-base">Live game data</h2>
+          </div>
+        </div>
+        <p className="intel-muted mt-1">
+          Authenticated ForeverDB data — items, BiS, dungeons, and class patch history.
+          Factual only; nothing invented.
+        </p>
+        <div className="mt-3 flex flex-wrap gap-1.5">
+          {(["bis", "gaps", "items", "dungeons", "changes"] as const).map((s) => (
+            <button
+              key={s}
+              type="button"
+              onClick={() => setFdbSection(s)}
+              className={cn(
+                "intel-chip pressable text-[11px] capitalize",
+                fdbSection === s && "border-primary/60 bg-primary/15 text-primary",
+              )}
+            >
+              {s === "bis"
+                ? "Best in Slot"
+                : s === "gaps"
+                  ? "Gear Gaps"
+                  : s === "items"
+                    ? "Item Explorer"
+                    : s === "dungeons"
+                      ? "Dungeons"
+                      : "Class Changes"}
+            </button>
+          ))}
+        </div>
+      </section>
+
+      {fdbSection === "bis" && (
+        <BiSPanel className={className} spec={spec} level={level} />
+      )}
+
+      {fdbSection === "gaps" && (
+        <GearGapAnalysis
+          className={className}
+          spec={spec}
+          level={level}
+          equipped={equipped}
+        />
+      )}
+
+      {fdbSection === "items" && (
+        <section className="intel-panel">
+          <p className="intel-kicker">Item Explorer</p>
+          <h2 className="intel-title text-base mb-3">Search Forever items</h2>
+          <ItemExplorer />
+        </section>
+      )}
+
+      {fdbSection === "dungeons" && <DungeonIntel />}
+
+      {fdbSection === "changes" && (
+        <section className="intel-panel">
+          <p className="intel-kicker">Class Changes</p>
+          <h2 className="intel-title text-base mb-3">
+            {className} patch history
+          </h2>
+          <ClassIntel className={className} limit={20} />
+        </section>
+      )}
+    </div>
+  );
 }

@@ -18,6 +18,10 @@ describe("App routing", () => {
     ["/app", "/app/"],
     ["/app/heroes", "/app/heroes"],
     ["/app/social", "/app/social"],
+    ["/app/intelligence", "/app/intelligence"],
+    ["/app/compare", "/app/compare"],
+    ["/app/settings", "/app/settings"],
+    ["/app/items", "/app/items"],
   ])("matches a page for %s", (path, routeId) => {
     const leaf = router.matchRoutes(path).at(-1)?.routeId;
 

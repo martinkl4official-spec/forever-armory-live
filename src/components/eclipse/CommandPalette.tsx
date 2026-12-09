@@ -81,6 +81,25 @@ export function CommandPalette() {
         run: () => void navigate({ to: "/lookup", viewTransition: true }),
       },
       {
+        id: "items",
+        label: "Item Explorer",
+        hint: "ForeverDB item search & dungeons",
+        keywords: "items foreverdb bis dungeon loot search",
+        run: () => void navigate({ to: "/app/items", viewTransition: true }),
+      },
+      {
+        id: "intel-foreverdb",
+        label: "ForeverDB BiS",
+        hint: "Best-in-slot from ForeverDB",
+        keywords: "bis best in slot foreverdb gear",
+        run: () =>
+          void navigate({
+            to: "/app/intelligence",
+            search: { tab: "foreverdb" },
+            viewTransition: true,
+          }),
+      },
+      {
         id: "add-hero",
         label: "Add hero",
         hint: "Claim another Forever character",

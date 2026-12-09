@@ -6,6 +6,7 @@ import { Check, Loader2, Pencil, Pin, Plus, Sparkles, Trash2, X } from "lucide-r
 import { z } from "zod";
 
 import { ArmoryTools } from "@/components/eclipse/ArmoryTools";
+import { BiSSummaryWidget } from "@/components/eclipse/BiSPanel";
 import { EquipmentGaps } from "@/components/eclipse/EquipmentGaps";
 import { HeroAvatar } from "@/components/eclipse/HeroAvatar";
 import { HeroNotes } from "@/components/eclipse/HeroNotes";
@@ -302,7 +303,33 @@ function MyHeroes() {
                 <Link to="/app/compare" viewTransition className="eclipse-chip pressable">
                   Compare
                 </Link>
+                <Link
+                  to="/app/intelligence"
+                  search={{ tab: "foreverdb", hero: selected.id }}
+                  viewTransition
+                  className="eclipse-chip pressable"
+                >
+                  ForeverDB BiS
+                </Link>
+                <Link
+                  to="/app/items"
+                  viewTransition
+                  className="eclipse-chip pressable"
+                >
+                  Item Explorer
+                </Link>
               </div>
+
+              {selected.className && selected.spec && (
+                <div className="px-1">
+                  <BiSSummaryWidget
+                    className={selected.className}
+                    spec={selected.spec}
+                    level={selected.level}
+                  />
+                </div>
+              )}
+
               <ArmoryTools
                 firstName={selected.firstName}
                 lastName={selected.lastName}

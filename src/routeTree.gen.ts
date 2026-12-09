@@ -17,6 +17,7 @@ import { Route as AppIndexRouteImport } from './routes/app/index'
 import { Route as AppCompareRouteImport } from './routes/app/compare'
 import { Route as AppHeroesRouteImport } from './routes/app/heroes'
 import { Route as AppIntelligenceRouteImport } from './routes/app/intelligence'
+import { Route as AppItemsRouteImport } from './routes/app/items'
 import { Route as AppSettingsRouteImport } from './routes/app/settings'
 import { Route as AppSocialRouteImport } from './routes/app/social'
 import { Route as OnboardingHeroRouteImport } from './routes/onboarding/hero'
@@ -61,6 +62,11 @@ const AppIntelligenceRoute = AppIntelligenceRouteImport.update({
   path: '/app/intelligence',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AppItemsRoute = AppItemsRouteImport.update({
+  id: '/app/items',
+  path: '/app/items',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AppSettingsRoute = AppSettingsRouteImport.update({
   id: '/app/settings',
   path: '/app/settings',
@@ -85,6 +91,7 @@ export interface FileRoutesByFullPath {
   '/app/compare': typeof AppCompareRoute
   '/app/heroes': typeof AppHeroesRoute
   '/app/intelligence': typeof AppIntelligenceRoute
+  '/app/items': typeof AppItemsRoute
   '/app/settings': typeof AppSettingsRoute
   '/app/social': typeof AppSocialRoute
   '/onboarding/hero': typeof OnboardingHeroRoute
@@ -98,6 +105,7 @@ export interface FileRoutesByTo {
   '/app/compare': typeof AppCompareRoute
   '/app/heroes': typeof AppHeroesRoute
   '/app/intelligence': typeof AppIntelligenceRoute
+  '/app/items': typeof AppItemsRoute
   '/app/settings': typeof AppSettingsRoute
   '/app/social': typeof AppSocialRoute
   '/onboarding/hero': typeof OnboardingHeroRoute
@@ -112,6 +120,7 @@ export interface FileRoutesById {
   '/app/compare': typeof AppCompareRoute
   '/app/heroes': typeof AppHeroesRoute
   '/app/intelligence': typeof AppIntelligenceRoute
+  '/app/items': typeof AppItemsRoute
   '/app/settings': typeof AppSettingsRoute
   '/app/social': typeof AppSocialRoute
   '/onboarding/hero': typeof OnboardingHeroRoute
@@ -127,6 +136,7 @@ export interface FileRouteTypes {
     | '/app/compare'
     | '/app/heroes'
     | '/app/intelligence'
+    | '/app/items'
     | '/app/settings'
     | '/app/social'
     | '/onboarding/hero'
@@ -140,6 +150,7 @@ export interface FileRouteTypes {
     | '/app/compare'
     | '/app/heroes'
     | '/app/intelligence'
+    | '/app/items'
     | '/app/settings'
     | '/app/social'
     | '/onboarding/hero'
@@ -153,6 +164,7 @@ export interface FileRouteTypes {
     | '/app/compare'
     | '/app/heroes'
     | '/app/intelligence'
+    | '/app/items'
     | '/app/settings'
     | '/app/social'
     | '/onboarding/hero'
@@ -167,6 +179,7 @@ export interface RootRouteChildren {
   AppCompareRoute: typeof AppCompareRoute
   AppHeroesRoute: typeof AppHeroesRoute
   AppIntelligenceRoute: typeof AppIntelligenceRoute
+  AppItemsRoute: typeof AppItemsRoute
   AppSettingsRoute: typeof AppSettingsRoute
   AppSocialRoute: typeof AppSocialRoute
   OnboardingHeroRoute: typeof OnboardingHeroRoute
@@ -231,6 +244,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppIntelligenceRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/app/items': {
+      id: '/app/items'
+      path: '/app/items'
+      fullPath: '/app/items'
+      preLoaderRoute: typeof AppItemsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/app/settings': {
       id: '/app/settings'
       path: '/app/settings'
@@ -263,6 +283,7 @@ const rootRouteChildren: RootRouteChildren = {
   AppCompareRoute: AppCompareRoute,
   AppHeroesRoute: AppHeroesRoute,
   AppIntelligenceRoute: AppIntelligenceRoute,
+  AppItemsRoute: AppItemsRoute,
   AppSettingsRoute: AppSettingsRoute,
   AppSocialRoute: AppSocialRoute,
   OnboardingHeroRoute: OnboardingHeroRoute,
