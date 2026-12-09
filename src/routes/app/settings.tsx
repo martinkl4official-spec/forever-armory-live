@@ -103,20 +103,30 @@ function SettingsPage() {
         <section className="eclipse-panel space-y-3">
           <p className="eclipse-kicker">Accent</p>
           <div className="flex flex-wrap gap-2">
-            {(["gold", "ember", "frost", "verdant"] as EclipseAccent[]).map((a) => (
-              <Button
-                key={a}
-                type="button"
-                size="sm"
-                variant={accent === a ? "default" : "secondary"}
-                onClick={() => {
-                  setAccent(a);
-                  persist({ accent: a });
-                }}
-              >
-                {a}
-              </Button>
-            ))}
+            {(["gold", "ember", "frost", "verdant", "violet", "crimson"] as EclipseAccent[]).map((a) => {
+              const labels: Record<EclipseAccent, string> = {
+                gold: "Gold ✦",
+                ember: "Ember 🔥",
+                frost: "Frost ❄",
+                verdant: "Verdant 🌿",
+                violet: "Violet 💜",
+                crimson: "Crimson 🔴",
+              };
+              return (
+                <Button
+                  key={a}
+                  type="button"
+                  size="sm"
+                  variant={accent === a ? "default" : "secondary"}
+                  onClick={() => {
+                    setAccent(a);
+                    persist({ accent: a });
+                  }}
+                >
+                  {labels[a]}
+                </Button>
+              );
+            })}
           </div>
           <p className="text-xs text-muted-foreground">
             Gold is the Eclipse default. Accents retint primary chrome only — never invents game data.
@@ -189,13 +199,28 @@ function SettingsPage() {
 
         {saved && <p className="text-sm text-primary">Saved on this device.</p>}
 
-        <section className="eclipse-panel space-y-2">
-          <p className="eclipse-kicker">Shortcuts</p>
-          <p className="text-sm text-muted-foreground">
-            Press <kbd className="rounded border border-border/60 px-1 font-mono text-xs">?</kbd> for
-            chords, or <kbd className="rounded border border-border/60 px-1 font-mono text-xs">Ctrl/Cmd+K</kbd>{" "}
-            for the command palette. Lookup is <kbd className="rounded border border-border/60 px-1 font-mono text-xs">g l</kbd>.
-          </p>
+        <section className="eclipse-panel space-y-3">
+          <p className="eclipse-kicker">Keyboard Shortcuts</p>
+          <p className="text-xs text-muted-foreground mb-2">Desktop only. Press <kbd className="rounded border border-border/60 px-1 font-mono text-xs">?</kbd> anywhere for the full chord sheet.</p>
+          <div className="grid grid-cols-1 gap-1 sm:grid-cols-2">
+            {[
+              ["Ctrl/Cmd + K", "Command palette"],
+              ["g h", "Go Home"],
+              ["g r", "Go Heroes"],
+              ["g i", "Go Intelligence"],
+              ["g l", "Lookup (search)"],
+              ["g s", "Go Settings"],
+              ["?", "Show keyboard chords"],
+              ["Esc", "Close / back"],
+              ["↑ / ↓", "Navigate lists"],
+              ["Enter", "Open / confirm"],
+            ].map(([key, desc]) => (
+              <div key={key} className="flex items-center gap-2 py-1 border-b border-border/20 last:border-0">
+                <kbd className="rounded border border-border/60 bg-muted px-1.5 py-0.5 font-mono text-xs whitespace-nowrap">{key}</kbd>
+                <span className="text-xs text-muted-foreground">{desc}</span>
+              </div>
+            ))}
+          </div>
         </section>
 
         <section className="eclipse-panel space-y-2">

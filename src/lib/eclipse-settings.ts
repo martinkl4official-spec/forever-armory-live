@@ -12,7 +12,7 @@ const FOCUS_MODE_KEY = "fa-eclipse-focus-mode";
 const HIDE_FAB_KEY = "fa-eclipse-hide-fab";
 
 export type EclipseDensity = "comfortable" | "compact";
-export type EclipseAccent = "gold" | "ember" | "frost" | "verdant";
+export type EclipseAccent = "gold" | "ember" | "frost" | "verdant" | "violet" | "crimson";
 
 export type EclipseSettings = {
   visualQuality: VisualQuality;
@@ -29,6 +29,8 @@ const ACCENT_CSS: Record<EclipseAccent, string> = {
   ember: "oklch(0.72 0.16 45)",
   frost: "oklch(0.78 0.09 230)",
   verdant: "oklch(0.74 0.12 145)",
+  violet: "oklch(0.73 0.14 295)",
+  crimson: "oklch(0.65 0.20 20)",
 };
 
 function readFlag(key: string): boolean {
@@ -51,7 +53,7 @@ function readDensity(): EclipseDensity {
 function readAccent(): EclipseAccent {
   try {
     const v = window.localStorage.getItem(ACCENT_KEY);
-    if (v === "ember" || v === "frost" || v === "verdant" || v === "gold") return v;
+    if (v === "ember" || v === "frost" || v === "verdant" || v === "gold" || v === "violet" || v === "crimson") return v;
   } catch {
     /* private mode */
   }

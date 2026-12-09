@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
-import { Link, createFileRoute } from "@tanstack/react-router";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import {
@@ -11,9 +11,9 @@ import {
   Search,
   Sparkles,
   Swords,
+  Trophy,
   Users,
 } from "lucide-react";
-
 
 import { ActivityJournal } from "@/components/eclipse/ActivityJournal";
 import { AppShell } from "@/components/eclipse/AppShell";
@@ -167,6 +167,8 @@ function HomeHub() {
           </p>
         </header>
 
+        <QuickSearchBar />
+
         {heroesQuery.isLoading ? (
           <HomeSkeleton />
         ) : primary ? (
@@ -198,9 +200,9 @@ function HomeHub() {
             <strong>{gearSetsQuery.data?.sets?.length ?? 0}</strong>
             <span>Gear targets</span>
           </div>
-          <div className="eclipse-stat">
-            <strong>{socialBadge}</strong>
-            <span>Alerts</span>
+          <div className={cn("eclipse-stat", tips.length > 0 && "text-primary")}>
+            <strong className={tips.length > 0 ? "text-primary" : undefined}>{tips.length}</strong>
+            <span>Advisor tips</span>
           </div>
         </div>
 
@@ -288,6 +290,20 @@ function HomeHub() {
               <strong>Items</strong>
               <span>ForeverDB explorer</span>
             </Link>
+            {primary && (
+              <Link
+                to="/app/heroes"
+                search={{ hero: primary.id }}
+                viewTransition
+                className="eclipse-action pressable"
+              >
+                <span className="eclipse-action-icon">
+                  <Trophy className="size-3.5" />
+                </span>
+                <strong>Journey</strong>
+                <span>Hero milestones</span>
+              </Link>
+            )}
           </div>
         </section>
 
@@ -376,6 +392,45 @@ function TipBody({ tip }: { tip: { title: string; detail: string; tone: "info" |
   );
 }
 
+function QuickSearchBar() {
+  const [q, setQ] = useState("");
+  const navigate = useNavigate();
+
+  function handleSearch(e: FormEvent) {
+    e.preventDefault();
+    const query = q.trim();
+    if (!query) return;
+    // Dispatch to item explorer with pre-filled query
+    void navigate({ to: "/app/items", search: { q: query, section: "items" } });
+    setQ("");
+  }
+
+  return (
+    <form
+      onSubmit={handleSearch}
+      className="relative animate-fade-up [--delay:40ms]"
+      role="search"
+      aria-label="Quick item search"
+    >
+      <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+      <input
+        value={q}
+        onChange={(e) => setQ(e.target.value)}
+        placeholder="Search Forever items, spells, sets…"
+        className="h-11 w-full rounded-xl border border-border/60 bg-background/70 pl-9 pr-16 text-sm outline-none placeholder:text-muted-foreground focus:border-primary/50 focus:ring-1 focus:ring-primary/30"
+      />
+      {q && (
+        <button
+          type="submit"
+          className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg bg-primary/15 px-2 py-1 text-[11px] font-medium text-primary hover:bg-primary/25"
+        >
+          Search
+        </button>
+      )}
+    </form>
+  );
+}
+
 function PrimaryHeroBand({ hero, rosterCount }: { hero: Hero; rosterCount: number }) {
   return (
     <article
@@ -414,6 +469,17 @@ function PrimaryHeroBand({ hero, rosterCount }: { hero: Hero; rosterCount: numbe
           <p className="mt-1 text-[11px] text-muted-foreground">
             Primary · {rosterCount} in roster
           </p>
+          {hero.level != null && hero.level < 60 && (
+            <div className="mt-2 flex items-center gap-2">
+              <div className="relative h-1.5 flex-1 overflow-hidden rounded-full bg-border/40">
+                <div
+                  className="absolute inset-y-0 left-0 rounded-full bg-primary/60 transition-[width]"
+                  style={{ width: `${Math.round((hero.level / 60) * 100)}%` }}
+                />
+              </div>
+              <span className="text-[10px] tabular-nums text-muted-foreground">{hero.level}/60</span>
+            </div>
+          )}
         </div>
       </div>
       <div className="relative z-[1] flex flex-wrap gap-2 border-t border-border/40 px-4 py-3 sm:px-5">

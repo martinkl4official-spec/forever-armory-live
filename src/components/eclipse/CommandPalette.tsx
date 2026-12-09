@@ -100,6 +100,37 @@ export function CommandPalette() {
           }),
       },
       {
+        id: "intel-foreverdb-spellbook",
+        label: "Class Spellbook",
+        hint: "All abilities for your class",
+        keywords: "spellbook abilities spells class",
+        run: () =>
+          void navigate({
+            to: "/app/intelligence",
+            search: { tab: "foreverdb" },
+            viewTransition: true,
+          }),
+      },
+      {
+        id: "hero-journey",
+        label: "Personal Journey",
+        hint: "Hero milestones & achievements",
+        keywords: "journey milestones achievements hero",
+        run: () => void navigate({ to: "/app/heroes", viewTransition: true }),
+      },
+      {
+        id: "wishlist",
+        label: "Gear Wishlist",
+        hint: "Items saved from explorer",
+        keywords: "wishlist gear items saved",
+        run: () =>
+          void navigate({
+            to: "/app/intelligence",
+            search: { tab: "foreverdb" },
+            viewTransition: true,
+          }),
+      },
+      {
         id: "add-hero",
         label: "Add hero",
         hint: "Claim another Forever character",

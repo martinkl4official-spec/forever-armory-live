@@ -5,10 +5,15 @@
 import { useState, useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { ExternalLink, Loader2, Search, X } from "lucide-react";
+import { ExternalLink, Heart, HeartOff, Loader2, Search, X } from "lucide-react";
 
 import { fdbLookupItem, fdbSearchItemsFn } from "@/lib/foreverdb.functions";
 import type { FdbItem, FdbItemSearchResult } from "@/lib/foreverdb.functions";
+import {
+  addToWishlist,
+  isInWishlist,
+  removeFromWishlist,
+} from "@/lib/eclipse-wishlist";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 
@@ -21,6 +26,46 @@ function qualityStyle(qualityId: number): string {
     case 5: return "text-yellow-400";
     default: return "text-foreground";
   }
+}
+
+function WishButton({ item }: { item: FdbItem }) {
+  const [wished, setWished] = useState(() => isInWishlist(item.id));
+
+  function toggle() {
+    if (wished) {
+      removeFromWishlist(item.id);
+      setWished(false);
+    } else {
+      addToWishlist({
+        itemId: item.id,
+        itemName: item.name,
+        itemLevel: item.itemLevel,
+        quality: item.quality,
+        qualityId: item.qualityId,
+        slot: item.inventoryType ?? null,
+        iconUrl: item.icon ?? null,
+        url: item.url,
+      });
+      setWished(true);
+    }
+  }
+
+  return (
+    <button
+      type="button"
+      onClick={toggle}
+      className={cn(
+        "flex items-center gap-1 text-xs px-2 py-1 rounded-lg border transition-colors",
+        wished
+          ? "border-red-400/50 bg-red-400/10 text-red-400"
+          : "border-border/50 text-muted-foreground hover:border-red-400/30 hover:text-red-400",
+      )}
+      aria-label={wished ? `Remove ${item.name} from wishlist` : `Add ${item.name} to wishlist`}
+    >
+      {wished ? <HeartOff className="size-3" /> : <Heart className="size-3" />}
+      {wished ? "Wishlisted" : "Wishlist"}
+    </button>
+  );
 }
 
 function ItemDetailPanel({ item }: { item: FdbItem }) {
@@ -99,7 +144,8 @@ function ItemDetailPanel({ item }: { item: FdbItem }) {
         <p className="text-xs text-yellow-500/80">⚠ Speculation — not confirmed in Forever</p>
       )}
 
-      <div className="flex gap-3 pt-1">
+      <div className="flex flex-wrap gap-3 pt-1 items-center">
+        <WishButton item={item} />
         <a
           href={item.url}
           target="_blank"

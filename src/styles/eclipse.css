@@ -813,3 +813,134 @@ html[data-eclipse-fab="hidden"] .eclipse-fab {
 .direction-new    { background: color-mix(in oklab, #3b82f6 15%, transparent); color: #60a5fa; }
 .direction-removed { background: color-mix(in oklab, var(--muted) 60%, transparent); color: var(--muted-foreground); }
 .direction-changed { background: color-mix(in oklab, #eab308 15%, transparent); color: #facc15; }
+
+/* ─── APEX V5 wave 2 — Personal Journey timeline ──────────────────────── */
+
+.journey-timeline {
+  position: relative;
+  padding-left: 1.25rem;
+}
+
+.journey-timeline::before {
+  content: "";
+  position: absolute;
+  left: 0.4rem;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--eclipse-line);
+}
+
+.journey-node {
+  position: absolute;
+  left: -0.9rem;
+  top: 0.35rem;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 50%;
+  border: 2px solid var(--background);
+  background: var(--primary);
+}
+
+/* ─── APEX V5 wave 2 — Wishlist & Item Sets ───────────────────────────── */
+
+.wishlist-slot-header {
+  font-size: 0.72rem;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+  margin-bottom: 0.4rem;
+}
+
+.item-set-bonus {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-start;
+  font-size: 0.8rem;
+}
+
+.item-set-bonus-count {
+  flex-shrink: 0;
+  font-weight: 700;
+  color: var(--primary);
+  min-width: 1.5em;
+}
+
+/* ─── APEX V5 wave 2 — Quick Search Bar ──────────────────────────────── */
+
+.quick-search-bar {
+  position: relative;
+}
+
+.quick-search-bar input:focus {
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--primary) 20%, transparent);
+}
+
+/* ─── APEX V5 wave 2 — Spellbook ability rows ────────────────────────── */
+
+.ability-row-enter {
+  animation: fadeSlideDown 0.15s ease;
+}
+
+/* ─── APEX V5 wave 2 — Hero band improvements ────────────────────────── */
+
+.eclipse-hero-band {
+  position: relative;
+  overflow: hidden;
+}
+
+.eclipse-hero-band::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse at 20% 50%,
+    color-mix(in oklab, var(--primary) 12%, transparent) 0%,
+    transparent 70%
+  );
+  pointer-events: none;
+}
+
+/* ─── APEX V5 wave 2 — Intel panel hover elevation ───────────────────── */
+
+.intel-panel {
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+@media (hover: hover) {
+  .intel-panel:hover {
+    border-color: color-mix(in oklab, var(--border) 85%, var(--primary));
+  }
+}
+
+/* ─── APEX V5 wave 2 — Smooth tab indicator ──────────────────────────── */
+
+.intel-tabs {
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.intel-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+/* ─── APEX V5 wave 2 — Progress ring animation ───────────────────────── */
+
+.progress-ring-track {
+  transition: stroke-dashoffset 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ─── APEX V5 wave 2 — responsive action grid ────────────────────────── */
+
+@media (min-width: 480px) {
+  .eclipse-action-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (min-width: 768px) {
+  .eclipse-action-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}

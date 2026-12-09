@@ -15,9 +15,12 @@ import {
 
 import { BiSPanel } from "@/components/eclipse/BiSPanel";
 import { ClassIntel } from "@/components/eclipse/ClassIntel";
+import { ClassSpellbook } from "@/components/eclipse/ClassSpellbook";
 import { DungeonIntel } from "@/components/eclipse/DungeonIntel";
 import { GearGapAnalysis } from "@/components/eclipse/GearGapAnalysis";
 import { ItemExplorer } from "@/components/eclipse/ItemExplorer";
+import { ItemSetsPanel } from "@/components/eclipse/ItemSetsPanel";
+import { WishlistPanel } from "@/components/eclipse/WishlistPanel";
 import { z } from "zod";
 
 import { ProgressRing } from "@/components/eclipse/ProgressRing";
@@ -1511,7 +1514,9 @@ function ForeverDBTab({
   classSlug: ForeverClassSlug;
   equipped: EquippedItem[];
 }) {
-  const [fdbSection, setFdbSection] = useState<"bis" | "gaps" | "items" | "dungeons" | "changes">("bis");
+  const [fdbSection, setFdbSection] = useState<
+    "bis" | "gaps" | "items" | "sets" | "dungeons" | "changes" | "spellbook" | "wishlist"
+  >("bis");
 
   return (
     <div className="space-y-3">
@@ -1528,7 +1533,7 @@ function ForeverDBTab({
           Factual only; nothing invented.
         </p>
         <div className="mt-3 flex flex-wrap gap-1.5">
-          {(["bis", "gaps", "items", "dungeons", "changes"] as const).map((s) => (
+          {(["bis", "gaps", "items", "sets", "dungeons", "changes", "spellbook", "wishlist"] as const).map((s) => (
             <button
               key={s}
               type="button"
@@ -1538,15 +1543,14 @@ function ForeverDBTab({
                 fdbSection === s && "border-primary/60 bg-primary/15 text-primary",
               )}
             >
-              {s === "bis"
-                ? "Best in Slot"
-                : s === "gaps"
-                  ? "Gear Gaps"
-                  : s === "items"
-                    ? "Item Explorer"
-                    : s === "dungeons"
-                      ? "Dungeons"
-                      : "Class Changes"}
+              {s === "bis" ? "Best in Slot"
+                : s === "gaps" ? "Gear Gaps"
+                : s === "items" ? "Item Search"
+                : s === "sets" ? "Item Sets"
+                : s === "dungeons" ? "Dungeons"
+                : s === "changes" ? "Class Changes"
+                : s === "spellbook" ? "Spellbook"
+                : "Wishlist"}
             </button>
           ))}
         </div>
@@ -1573,6 +1577,10 @@ function ForeverDBTab({
         </section>
       )}
 
+      {fdbSection === "sets" && (
+        <ItemSetsPanel equipped={equipped} />
+      )}
+
       {fdbSection === "dungeons" && <DungeonIntel />}
 
       {fdbSection === "changes" && (
@@ -1583,6 +1591,14 @@ function ForeverDBTab({
           </h2>
           <ClassIntel className={className} limit={20} />
         </section>
+      )}
+
+      {fdbSection === "spellbook" && (
+        <ClassSpellbook className={className} level={level} />
+      )}
+
+      {fdbSection === "wishlist" && (
+        <WishlistPanel />
       )}
     </div>
   );

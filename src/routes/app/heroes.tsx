@@ -11,6 +11,7 @@ import { EquipmentGaps } from "@/components/eclipse/EquipmentGaps";
 import { HeroAvatar } from "@/components/eclipse/HeroAvatar";
 import { HeroNotes } from "@/components/eclipse/HeroNotes";
 import { HeroQuickStats } from "@/components/eclipse/HeroQuickStats";
+import { PersonalJourney } from "@/components/eclipse/PersonalJourney";
 import { AppTabs } from "@/components/journey/AppTabs";
 import { JourneyTopBar } from "@/components/journey/JourneyTopBar";
 import { Button } from "@/components/ui/button";
@@ -340,6 +341,7 @@ function MyHeroes() {
               />
               <HeroNotes heroId={selected.id} />
               <EquipmentGaps items={armory.character.items} />
+              <PersonalJourney heroId={selected.id} heroName={selected.firstName} />
               <CharacterArmory
                 key={selected.id}
                 character={armory.character}
