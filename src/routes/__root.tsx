@@ -101,6 +101,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" },
       { name: "apple-mobile-web-app-title", content: "Armory Eclipse" },
       { name: "format-detection", content: "telephone=no" },
+      { name: "foreverdb-verify", content: "dev-0454" },
       { title: "Forever Armory Eclipse" },
       {
         name: "description",
