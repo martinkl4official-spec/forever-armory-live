@@ -1010,6 +1010,10 @@ function OverviewPanel({
           <button type="button" className="intel-chip" onClick={() => onOpenTab("builds")}>
             Build library
           </button>
+          <button type="button" className="intel-chip" onClick={() => onOpenTab("foreverdb")}>
+            <Database className="size-3 mr-1" aria-hidden />
+            ForeverDB
+          </button>
           {liveSummary.canLoad && (
             <button type="button" className="intel-chip" onClick={onLoadLive}>
               Load live talents
