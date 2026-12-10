@@ -1,289 +1,171 @@
-/**
- * BiS Panel — ForeverDB Best-in-Slot for a hero's spec.
- * Defensive against incomplete API payloads (missing best / arrays).
- */
 import { useState } from "react";
-import { ExternalLink, Loader2, Shield, Star } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { ArrowUpRight, ChevronDown } from "lucide-react";
+import { fdbGetBisFn, fdbListBisSpecsFn } from "@/lib/foreverdb.functions";
+import {
+  classToBisPrefix,
+  foreverDbSlotLabel,
+  heroToBisSpecId,
+} from "@/lib/intelligence/foreverdb-slots";
+import type { FdbBisItem, FdbBisSlot } from "@/lib/intelligence/providers/foreverdb-api";
 
-import { useHeroBis } from "@/components/intelligence/use-hero-bis";
-import type { FdbBisSlot } from "@/lib/foreverdb.functions";
-import { cn } from "@/lib/utils";
+const itemLink = (item: FdbBisItem) => item.url || `https://foreverdb.net/item/${item.itemId}`;
 
-const SLOT_ORDER = [
-  "head", "neck", "shoulders", "back", "chest", "wrists",
-  "hands", "waist", "legs", "feet",
-  "finger", "finger2",
-  "trinket", "trinket2",
-  "main-hand", "off-hand", "ranged",
-];
-
-type BisBest = NonNullable<FdbBisSlot["best"]>;
-
-function sortSlots(slots: FdbBisSlot[]): FdbBisSlot[] {
-  return [...slots].sort((a, b) => {
-    const ai = SLOT_ORDER.indexOf(a.slot);
-    const bi = SLOT_ORDER.indexOf(b.slot);
-    if (ai === -1 && bi === -1) return String(a.slot ?? "").localeCompare(String(b.slot ?? ""));
-    if (ai === -1) return 1;
-    if (bi === -1) return -1;
-    return ai - bi;
-  });
-}
-
-function qualityClass(qualityId: number | null | undefined): string {
-  switch (qualityId) {
-    case 1: return "text-muted-foreground";
-    case 2: return "text-green-500";
-    case 3: return "text-blue-400";
-    case 4: return "text-purple-400";
-    case 5: return "text-yellow-400";
-    default: return "text-foreground";
-  }
-}
-
-function EaseChip({ ease }: { ease: string | null | undefined }) {
-  const value = (ease ?? "unknown").toLowerCase();
-  const cls =
-    value === "easy"
-      ? "bg-green-500/15 text-green-400"
-      : value.includes("effort")
-        ? "bg-yellow-500/15 text-yellow-400"
-        : "bg-muted text-muted-foreground";
+function RankingRow({ slot }: { slot: FdbBisSlot }) {
+  const [open, setOpen] = useState(false);
   return (
-    <span className={cn("inline-flex rounded px-1.5 py-0.5 text-[10px] font-medium", cls)}>
-      {ease ?? "—"}
-    </span>
-  );
-}
-
-function hasBest(slot: FdbBisSlot): slot is FdbBisSlot & { best: BisBest } {
-  return Boolean(slot?.best && typeof slot.best === "object" && slot.best.name);
-}
-
-interface BiSPanelProps {
-  className: string;
-  spec: string | null | undefined;
-  level?: number | null;
-  heroId?: string;
-  compact?: boolean;
-}
-
-export function BiSPanel({ className, spec, level, compact = false }: BiSPanelProps) {
-  const [expanded, setExpanded] = useState<string | null>(null);
-
-
-  const query = useHeroBis(className, spec, level);
-
-  if (!className || !spec) {
-    return (
-      <div className="intel-panel">
-        <p className="intel-kicker">Best in Slot</p>
-        <p className="intel-muted mt-2">Select a hero with a known spec to see ForeverDB BiS.</p>
-      </div>
-    );
-  }
-
-  if (query.isLoading) {
-    return (
-      <div className="intel-panel">
-        <p className="intel-kicker">Best in Slot</p>
-        <p className="intel-muted mt-2 flex items-center gap-2">
-          <Loader2 className="size-4 animate-spin" />
-          Loading ForeverDB BiS for {className} / {spec}…
-        </p>
-      </div>
-    );
-  }
-
-  if (!query.data?.ok) {
-    const reason = query.data?.reason ?? query.error?.message ?? "Could not load BiS data.";
-    if (reason.includes("No BiS spec")) {
-      return (
-        <div className="intel-panel">
-          <p className="intel-kicker">Best in Slot</p>
-          <p className="intel-muted mt-2">
-            ForeverDB doesn&apos;t have a BiS list for{" "}
-            <strong className="text-foreground">
-              {className} / {spec}
-            </strong>{" "}
-            yet.
-          </p>
-        </div>
-      );
-    }
-    return (
-      <div className="intel-panel">
-        <p className="intel-kicker">Best in Slot</p>
-        <p className="intel-muted mt-2 text-destructive">{reason}</p>
-      </div>
-    );
-  }
-
-  const { bis, build, specId } = query.data;
-  const rawSlots = Array.isArray(bis?.slots) ? bis.slots : [];
-  const slots = sortSlots(rawSlots).filter(hasBest);
-
-  if (!slots.length) {
-    return (
-      <div className="intel-panel">
-        <p className="intel-kicker">Best in Slot</p>
-        <p className="intel-muted mt-2">
-          BiS response for {bis?.class ?? className} / {bis?.spec ?? spec} had no usable slots.
-        </p>
-      </div>
-    );
-  }
-
-  return (
-    <section className="intel-panel space-y-3">
-      <div className="flex items-start justify-between gap-2">
-        <div>
-          <p className="intel-kicker">Best in Slot</p>
-          <h2 className="intel-title text-base">
-            {bis.class} — {bis.spec}
-          </h2>
-          <p className="intel-muted mt-0.5">
-            {bis.role ?? "—"} · {(bis.mode ?? "pve").toUpperCase()} · Level {bis.level ?? "—"}
-            {build ? ` · build ${build}` : ""}
-          </p>
-        </div>
-        {specId && (
+    <li>
+      <button
+        type="button"
+        className="catalog-list-action"
+        aria-expanded={open}
+        onClick={() => setOpen(!open)}
+      >
+        <span>
+          <small>{foreverDbSlotLabel(slot.slot)}</small>
+          <strong>{slot.best.name}</strong>
+          <small>
+            {[
+              slot.best.itemLevel && `Item level ${slot.best.itemLevel}`,
+              slot.best.seenInForever && "Seen in Forever",
+              slot.best.ease,
+            ]
+              .filter(Boolean)
+              .join(" · ")}
+          </small>
+        </span>
+        <ChevronDown size={16} aria-hidden />
+      </button>
+      {open && (
+        <div className="catalog-dungeon-detail">
           <a
-            href={`https://foreverdb.net/bis/${encodeURIComponent(specId)}`}
+            className="catalog-inline-action"
+            href={itemLink(slot.best)}
             target="_blank"
-            rel="noopener noreferrer"
-            className="shrink-0 opacity-70 hover:opacity-100"
-            aria-label="View BiS on ForeverDB"
+            rel="noreferrer"
           >
-            <ExternalLink className="size-4" />
+            View {slot.best.name} on ForeverDB <ArrowUpRight size={14} aria-hidden />
           </a>
-        )}
-      </div>
-
-      <ul className="space-y-1">
-        {slots.map((s) => {
-          const isExpanded = expanded === s.slot;
-          const alternatives = Array.isArray(s.alternatives) ? s.alternatives : [];
-          const enhancements = Array.isArray(s.enhancements) ? s.enhancements : [];
-          return (
-            <li key={s.slot}>
-              <button
-                type="button"
-                className={cn(
-                  "w-full rounded-lg border border-border/40 px-3 py-2 text-left transition-colors hover:border-border",
-                  isExpanded && "border-primary/40 bg-primary/5",
-                )}
-                aria-expanded={isExpanded}
-                onClick={() => setExpanded(isExpanded ? null : s.slot)}
-              >
-                <div className="flex items-center gap-3">
-                  <span className="w-20 shrink-0 text-[11px] text-muted-foreground capitalize">
-                    {String(s.slot).replace(/-/g, " ")}
-                  </span>
-                  <span className={cn("flex-1 truncate text-sm font-medium", qualityClass(s.best.quality))}>
-                    {s.best.name}
-                  </span>
-                  <span className="shrink-0 text-[11px] text-muted-foreground">
-                    ilvl {s.best.itemLevel ?? "—"}
-                  </span>
-                  {s.best.seenInForever && (
-                    <Star className="size-3 shrink-0 text-gold fill-gold" aria-label="Seen in Forever" />
-                  )}
-                  <EaseChip ease={s.best.ease} />
-                </div>
-
-              </button>
-                {isExpanded && (
-                  <div className="mt-2 space-y-1 border-t border-border/30 pt-2">
-                    {alternatives.length > 0 && (
-                      <div>
-                        <p className="mb-1 text-[11px] font-semibold text-muted-foreground">
-                          Alternatives
-                        </p>
-                        <ul className="space-y-0.5">
-                          {alternatives.map((alt) => (
-                            <li
-                              key={alt.itemId ?? alt.name}
-                              className="flex items-center gap-2 text-xs"
-                            >
-                              <span className={cn("flex-1 truncate", qualityClass(alt.quality))}>
-                                {alt.name ?? "Unknown"}
-                              </span>
-                              <span className="text-muted-foreground">
-                                ilvl {alt.itemLevel ?? "—"}
-                              </span>
-                              {alt.percentBelowBest != null && (
-                                <span className="text-muted-foreground">
-                                  −{alt.percentBelowBest}%
-                                </span>
-                              )}
-                              <EaseChip ease={alt.ease} />
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
+          {!!slot.alternatives?.length && (
+            <section>
+              <h3 className="text-sm font-semibold">Alternatives</h3>
+              <ul className="catalog-list">
+                {slot.alternatives.map((item) => (
+                  <li key={item.itemId}>
+                    <a
+                      className="catalog-list-action"
+                      href={itemLink(item)}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      <span>
+                        <strong>{item.name}</strong>
+                        <small>
+                          {[
+                            item.itemLevel && `Item level ${item.itemLevel}`,
+                            item.percentBelowBest != null &&
+                              `${item.percentBelowBest}% below top pick`,
+                            item.ease,
+                          ]
+                            .filter(Boolean)
+                            .join(" · ")}
+                        </small>
+                      </span>
+                      <ArrowUpRight size={14} aria-hidden />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+          {!!slot.enhancements?.length && (
+            <section>
+              <h3 className="text-sm font-semibold">Enhancements</h3>
+              <ol className="mt-1 grid gap-2 text-sm">
+                {slot.enhancements.map((enhancement) => (
+                  <li key={enhancement.id}>
+                    <strong>
+                      #{enhancement.rank} {enhancement.name}
+                    </strong>
+                    {enhancement.effect && <p>{enhancement.effect}</p>}
+                    {enhancement.profession && (
+                      <p className="catalog-note">
+                        {enhancement.profession}
+                        {enhancement.skill ? ` · Skill ${enhancement.skill}` : ""}
+                      </p>
                     )}
-
-                    {enhancements.length > 0 && (
-                      <div className="mt-1.5">
-                        <p className="mb-1 text-[11px] font-semibold text-muted-foreground">
-                          Best {enhancements[0]?.kind ?? "enhancement"}
-                        </p>
-                        {enhancements.map((e) => {
-                          const hard = Array.isArray(e.hardToGet) ? e.hardToGet : [];
-                          return (
-                            <p key={e.id ?? e.name} className="text-xs text-foreground/80">
-                              {e.name}{e.effect ? ` — ${e.effect}` : ""}
-                              {e.profession && <span className="ml-1 text-muted-foreground">{e.profession}{e.skill ? ` (${e.skill})` : ""}</span>}
-                              {hard.length > 0 && (
-                                <span className="ml-1 text-muted-foreground">
-                                  ({hard.join(", ")})
-                                </span>
-                              )}
-                            </p>
-                          );
-                        })}
-                      </div>
+                    {!!enhancement.hardToGet?.length && (
+                      <p className="catalog-note">{enhancement.hardToGet.join(" · ")}</p>
                     )}
-
-                    {s.best.url && (
-                      <a
-                        href={s.best.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="mt-1 inline-flex items-center gap-1 text-[11px] text-primary hover:underline"
-                        onClick={(e) => e.stopPropagation()}
-                      >
-                        <ExternalLink className="size-3" />
-                        View on ForeverDB
-                      </a>
+                    {!!enhancement.materials?.length && (
+                      <p className="catalog-note">
+                        {enhancement.materials
+                          .map((material) => `${material.count} × ${material.name}`)
+                          .join(" · ")}
+                      </p>
                     )}
-                  </div>
-                )}
-            </li>
-          );
-        })}
-      </ul>
-
-      {!compact && (
-        <p className="text-[11px] text-muted-foreground">
-          <a
-            href="https://foreverdb.net"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="underline hover:text-foreground"
-          >
-            Data from ForeverDB.net
-          </a>{" "}
-          · Level {bis.level ?? "—"} BiS · Not affiliated with Blizzard.
-        </p>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          )}
+        </div>
       )}
-    </section>
+    </li>
   );
 }
 
-/** Compact BiS summary widget for Heroes page */
-export function BiSSummaryWidget({
+function Rankings({
+  specId,
+  mode,
+  level,
+  easy,
+}: {
+  specId: string;
+  mode: "pve" | "pvp";
+  level: number;
+  easy: boolean;
+}) {
+  const load = useServerFn(fdbGetBisFn);
+  const query = useQuery({
+    queryKey: ["fdb-bis-ranking", specId, mode, level, easy],
+    queryFn: () => load({ data: { specId, mode, level, easy } }),
+    staleTime: 60_000,
+  });
+  if (query.isPending) return <p role="status">Loading ForeverDB rankings…</p>;
+  if (!query.data?.ok)
+    return (
+      <p role="alert">
+        {query.data?.reason ?? "Could not load rankings."}{" "}
+        <button type="button" className="underline" onClick={() => void query.refetch()}>
+          Retry
+        </button>
+      </p>
+    );
+  const slots = query.data.bis.slots.filter((slot) => slot?.best?.itemId && slot.best.name);
+  return (
+    <>
+      {slots.length > 0 ? (
+        <ul className="catalog-list">
+          {slots.map((slot) => (
+            <RankingRow key={slot.slot} slot={slot} />
+          ))}
+        </ul>
+      ) : (
+        <p role="status">No ranked items were returned for these filters.</p>
+      )}
+      <p className="text-xs text-muted-foreground">
+        Rankings and acquisition data from{" "}
+        <a className="underline" href="https://foreverdb.net" target="_blank" rel="noreferrer">
+          ForeverDB.net
+        </a>
+      </p>
+    </>
+  );
+}
+
+export function BiSPanel({
   className,
   spec,
   level,
@@ -292,52 +174,101 @@ export function BiSSummaryWidget({
   spec: string | null | undefined;
   level?: number | null;
 }) {
-
-
-  const query = useHeroBis(className, spec, level);
-
-  if (!className || !spec) return null;
-  if (query.isLoading) {
+  const [picked, setPicked] = useState<string>();
+  const [mode, setMode] = useState<"pve" | "pvp">("pve");
+  const [levelOverride, setLevelOverride] = useState<number>();
+  const [easy, setEasy] = useState(false);
+  const load = useServerFn(fdbListBisSpecsFn);
+  const query = useQuery({ queryKey: ["fdb-bis-specs"], queryFn: () => load(), staleTime: 60_000 });
+  if (query.isPending) return <p role="status">Loading ForeverDB specializations…</p>;
+  if (!query.data?.ok)
     return (
-      <div className="flex items-center gap-2 rounded-lg border border-border/30 px-3 py-2">
-        <Loader2 className="size-3.5 animate-spin text-muted-foreground" />
-        <span className="text-xs text-muted-foreground">Loading BiS…</span>
-      </div>
+      <p role="alert">
+        {query.data?.reason ?? "Specializations could not load."}{" "}
+        <button type="button" className="underline" onClick={() => void query.refetch()}>
+          Retry
+        </button>
+      </p>
     );
-  }
-  if (!query.data?.ok) return null;
-
-  const { bis } = query.data;
-  const slots = (Array.isArray(bis?.slots) ? bis.slots : []).filter(hasBest).slice(0, 4);
-  if (!slots.length) return null;
+  const specs = query.data.specs;
+  const groups = [...new Set(specs.map((entry) => entry.class))];
+  const classKey = classToBisPrefix(className);
+  groups.sort(
+    (a, b) => Number(classToBisPrefix(b) === classKey) - Number(classToBisPrefix(a) === classKey),
+  );
+  const suggested = heroToBisSpecId(className, spec);
+  const specId = picked ?? specs.find((entry) => entry.id === suggested)?.id ?? "";
+  const rankingLevel = levelOverride ?? (level != null && level >= 1 && level <= 60 ? level : 60);
 
   return (
-    <div className="rounded-lg border border-border/40 bg-background/60 p-3">
-      <div className="mb-2 flex items-center gap-2">
-        <Shield className="size-3.5 text-gold" aria-hidden />
-        <span className="text-xs font-semibold text-foreground">
-          {bis.spec} BiS{" "}
-          <span className="font-normal text-muted-foreground">· ForeverDB</span>
-        </span>
+    <section className="space-y-3" aria-label="Best in slot rankings">
+      <div className="catalog-toolbar">
+        <label className="catalog-field">
+          <span>Specialization</span>
+          <select
+            aria-label="Specialization"
+            value={specId}
+            onChange={(event) => setPicked(event.target.value)}
+          >
+            <option value="">Choose specialization</option>
+            {groups.map((name) => (
+              <optgroup key={name} label={name}>
+                {specs
+                  .filter((entry) => entry.class === name)
+                  .map((entry) => (
+                    <option key={entry.id} value={entry.id}>
+                      {entry.class} · {entry.spec}
+                    </option>
+                  ))}
+              </optgroup>
+            ))}
+          </select>
+        </label>
+        <label className="catalog-field">
+          <span>Mode</span>
+          <select
+            aria-label="Mode"
+            value={mode}
+            onChange={(event) => setMode(event.target.value as "pve" | "pvp")}
+          >
+            <option value="pve">PvE</option>
+            <option value="pvp">PvP</option>
+          </select>
+        </label>
+        <label className="catalog-field">
+          <span>Level</span>
+          <select
+            aria-label="Level"
+            value={rankingLevel}
+            onChange={(event) => setLevelOverride(Number(event.target.value))}
+          >
+            {Array.from({ length: 60 }, (_, index) => index + 1).map((value) => (
+              <option key={value} value={value}>
+                {value}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="catalog-check">
+          <input
+            type="checkbox"
+            checked={easy}
+            onChange={(event) => setEasy(event.target.checked)}
+          />{" "}
+          Easier to obtain
+        </label>
       </div>
-      <div className="space-y-1">
-        {slots.map((s) => (
-          <div key={s.slot} className="flex items-center gap-2 text-xs">
-            <span className="w-16 shrink-0 text-muted-foreground capitalize">
-              {String(s.slot).replace(/-/g, " ")}
-            </span>
-            <span className="truncate text-foreground/90">{s.best.name}</span>
-            <span className="ml-auto shrink-0 text-muted-foreground">
-              {s.best.itemLevel ?? "—"}
-            </span>
-          </div>
-        ))}
-        {(bis.slots?.length ?? 0) > 4 && (
-          <p className="text-[11px] text-muted-foreground">
-            +{(bis.slots?.length ?? 0) - 4} more slots…
-          </p>
-        )}
-      </div>
-    </div>
+      {specId ? (
+        <Rankings
+          key={`${specId}-${mode}-${rankingLevel}-${easy}`}
+          specId={specId}
+          mode={mode}
+          level={rankingLevel}
+          easy={easy}
+        />
+      ) : (
+        <p className="catalog-note">Choose a specialization to see ForeverDB rankings.</p>
+      )}
+    </section>
   );
 }

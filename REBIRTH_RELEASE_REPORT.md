@@ -46,3 +46,33 @@ Signed-in screenshots use isolated sample records. Some inherited `before-*` cap
 The Blizzard public lookup was exercised with live character data. The local ForeverDB key is empty, so authenticated catalog, item set, class, dungeon and BiS responses still need an environment with that key. Signed-in production writes and physical-device installation were outside this browser pass. The work includes zero schema changes.
 
 Build using `npm run build` and review with `npm run preview`. Deploy through the existing Vercel project when authorized. To roll back a deployed polish release, promote the deployment for `57d4a33`. The local patch can be compared with `git diff 57d4a33`. No database rollback is required.
+
+## Interactive armory and ForeverDB
+
+The web pass adds a responsive equipment stage with the original character artwork, a separate equipment list and enlarged portrait, and focused item details. Item names and rarity follow the actual payload. The roster arrows keep the active Heroes tab when switching characters.
+
+| Screen | Previous | Updated |
+| --- | --- | --- |
+| Live public character | [Phone](docs/rebirth/tidy-public-character-390.jpg) · [Desktop](docs/rebirth/tidy-public-character-1440.jpg) | [Phone](docs/rebirth/stage-lookup-390.jpg) · [Desktop](docs/rebirth/stage-lookup-1440.jpg) |
+| Signed-in Heroes layout | [Phone](docs/rebirth/tidy-heroes-390.jpg) · [Desktop](docs/rebirth/tidy-heroes-1440.jpg) | [Phone](docs/rebirth/stage-heroes-390.jpg) · [Desktop](docs/rebirth/stage-heroes-1440.jpg) |
+| Equipped item inspection | | [Desktop](docs/rebirth/stage-gear-details-1440.jpg) |
+
+### ForeverDB server verification
+
+The earlier empty-key finding was traced to an empty `FOREVERDB_API_KEY` entry in the ignored local override file. Removing the empty value restored the existing server configuration. The key stays server-side. The adapter limits destinations to the ForeverDB API origin, rejects redirects, coalesces identical requests, and uses the provider’s documented one-minute cache window. [ForeverDB endpoint reference](https://foreverdb.net/help/api-endpoints)
+
+- Live item search returned 351 matches for “rune” during verification. The UI can request each page and filter by quality or required level. Records hidden by the game retain their provider availability note and omit unverified stats.
+- Dungeon detail requests include `loot=full`. The interface preserves boss groups, other-creature drops and provider notes about provenance. It displays the provider’s level range when available.
+- The spellbook displays nested ability ranks and requests spell details on demand. Set details read item IDs and set bonuses from the live response and resolve names in bounded pages through the shared item cache.
+- Rankings use the provider’s specialization catalogue and slot IDs. Gear gap results distinguish the exact top item, a listed alternative, a different equipped item and an empty slot.
+
+### Checks
+
+- TypeScript, the production build and 182 tests passed. New coverage checks pagination, hidden items, full loot, request coalescing and slot IDs.
+- The local production server passed authenticated checks for item search pages, visible and hidden item details, dungeon listings and full Deadmines loot, class abilities and spell details, set search and details, rankings and class changes. Public character lookup returned real Blizzard equipment and media.
+- Chromium and WebKit layout checks covered 320, 375, 390, 430, 768, 1024, 1440 and 1920 pixels. Signed-in route checks used isolated accounts and live provider reads. The Social invite and cancellation test operated on isolated records.
+- The complete catalog flow passed in Chromium and WebKit, covering item search and pagination, hidden records, full dungeon loot, spell ranks, item sets, rankings, gear gaps and class changes. Both browsers also passed equipment inspection, keyboard focus restoration, portrait zoom and roster navigation.
+- A separate mobile-width Chromium pass confirmed that numeric item links open the correct details, wishlist entries persist, quality filters reach ForeverDB, equipment names appear in print and the comparison swap works.
+- Compiled public assets were scanned for existing configured credential values. The scan found zero matches.
+
+This pass is local. Production provider configuration and signed-in production writes still require their own verification.

@@ -1,6 +1,6 @@
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { BookOpen, Check, Keyboard, SlidersHorizontal } from "lucide-react";
 import { z } from "zod";
@@ -16,6 +16,7 @@ import {
   type EclipseSettings,
 } from "@/lib/eclipse-settings";
 import { getIntelProviders } from "@/lib/intelligence.functions";
+import { fdbCheckCatalogFn } from "@/lib/foreverdb.functions";
 import { guardJourney } from "@/lib/journey-guard";
 import "@/styles/personal-rebirth.css";
 
@@ -263,6 +264,8 @@ function Toggle({
 
 function SourceCredits() {
   const load = useServerFn(getIntelProviders);
+  const checkCatalog = useServerFn(fdbCheckCatalogFn);
+  const foreverDbCheck = useMutation({ mutationFn: () => checkCatalog() });
   const report = useQuery({
     queryKey: ["intel-providers"],
     queryFn: () => load(),
@@ -330,6 +333,20 @@ function SourceCredits() {
             </div>
           ))}
         </dl>
+        <button
+          type="button"
+          className="personal-subtle-button"
+          onClick={() => foreverDbCheck.mutate()}
+          disabled={foreverDbCheck.isPending}
+        >
+          {foreverDbCheck.isPending ? "Checking ForeverDB…" : "Check ForeverDB connection"}
+        </button>
+        <p className="mt-1 text-sm text-muted-foreground" role="status">
+          {foreverDbCheck.data?.ok
+            ? `Connected · Game build ${foreverDbCheck.data.build}`
+            : foreverDbCheck.data?.reason}
+          {foreverDbCheck.isError ? "Connection check failed. Try again." : ""}
+        </p>
       </details>
     </>
   );

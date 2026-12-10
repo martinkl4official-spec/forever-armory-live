@@ -1,0 +1,381 @@
+.armory-spread {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+
+.armory-profile-details {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.8rem;
+  align-items: start;
+  padding: 0.4rem 0 0.9rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.armory-profile-details .armory-stats {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  max-width: 24rem;
+}
+
+.armory-profile-details .armory-tools {
+  justify-self: end;
+}
+
+.armory-identity h2 {
+  margin: 0.2rem 0;
+  font-size: clamp(1.7rem, 3.8vw, 2.8rem);
+}
+
+.armory-inventory {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.65rem;
+  min-width: 0;
+}
+
+.armory-inventory-heading,
+.armory-equipment-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+}
+
+.armory-equipment-title span {
+  font-size: 0.76rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted-foreground);
+}
+
+.armory-layout-switch {
+  display: inline-flex;
+  border: 1px solid var(--border);
+  border-radius: 0.45rem;
+  overflow: clip;
+}
+
+.armory-layout-switch button {
+  display: grid;
+  min-width: 44px;
+  min-height: 44px;
+  place-items: center;
+  color: var(--muted-foreground);
+}
+
+.armory-layout-switch button[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--primary) 15%, var(--surface));
+  color: var(--primary);
+}
+
+.armory-layout-switch button:focus-visible {
+  outline-offset: -3px;
+}
+
+.armory-display {
+  --rack-width: clamp(3rem, 8vw, 5.25rem);
+  --slot-size: clamp(2.75rem, 5.7vw, 3.12rem);
+  --rack-gap: clamp(0.25rem, 0.9vw, 0.45rem);
+  min-width: 0;
+}
+
+.armory-display[data-layout="stage"] {
+  position: relative;
+  display: grid;
+  grid-template:
+    "armor portrait accessories" minmax(0, 1fr)
+    ". weapons ." auto / var(--rack-width) minmax(0, 1fr) var(--rack-width);
+  gap: var(--rack-gap);
+  padding: clamp(0.38rem, 1.4vw, 0.95rem);
+  border: 1px solid var(--border);
+  border-radius: 0.65rem;
+  background: radial-gradient(ellipse at 50% 35%, #26362b 0%, #171a17 48%, #121311 90%);
+}
+
+.armory-display .armory-picture {
+  grid-area: portrait;
+  position: relative;
+  align-self: stretch;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  max-height: none;
+  aspect-ratio: auto;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--primary) 25%, var(--border));
+  border-radius: 0.4rem;
+  isolation: isolate;
+}
+
+.armory-display .armory-picture::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow: inset 0 0 36px #0f1414b3;
+}
+
+.armory-display .armory-picture[data-faction="alliance"] {
+  border-color: color-mix(in srgb, #7497ab 45%, var(--border));
+}
+
+.armory-display .armory-picture[data-faction="horde"] {
+  border-color: color-mix(in srgb, #ba835c 45%, var(--border));
+}
+
+.hero-switcher {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.hero-switcher > .armory-action {
+  width: 44px;
+  height: 44px;
+  border-radius: 0.45rem;
+}
+.hero-switcher .roster-trigger {
+  min-height: 44px;
+  border-radius: 0.45rem;
+}
+
+.armory-picture .armory-official-portrait {
+  transition: opacity 240ms ease-out;
+}
+html[data-eclipse-motion="reduce"] .armory-picture .armory-official-portrait {
+  transition: none;
+}
+
+.armory-display .armory-picture .faction-scene img {
+  filter: saturate(0.76) brightness(0.8);
+}
+
+.armory-display .armory-gallery-top {
+  inset: 0.4rem 0.4rem auto;
+  gap: 0.25rem;
+}
+
+.armory-display .armory-action {
+  width: 44px;
+  height: 44px;
+  border-radius: 0.4rem;
+}
+
+.armory-rack[data-rack="armor"] {
+  grid-area: armor;
+}
+.armory-rack[data-rack="accessories"] {
+  grid-area: accessories;
+}
+.armory-rack[data-rack="weapons"] {
+  grid-area: weapons;
+}
+.armory-rack {
+  min-width: 0;
+}
+.armory-rack h3 {
+  margin: 0.7rem 0;
+}
+
+.armory-display[data-layout="stage"] .armory-equipment {
+  justify-items: center;
+  gap: var(--rack-gap);
+}
+
+.armory-display[data-layout="stage"] .armory-rack[data-rack="weapons"] .armory-equipment {
+  grid-template-columns: repeat(3, var(--slot-size));
+  justify-content: center;
+}
+
+.armory-display[data-layout="stage"] .gear-row {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--slot-size);
+  height: var(--slot-size);
+  min-height: 0;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 0.35rem;
+  background: var(--surface);
+}
+
+.armory-display[data-layout="stage"] .gear-row .gear-art {
+  position: absolute;
+  inset: 0.19rem;
+  width: auto;
+  height: auto;
+  border-radius: 0.2rem;
+}
+
+.armory-display .gear-art[data-quality="uncommon"] {
+  border-color: var(--quality-uncommon);
+}
+.armory-display .gear-art[data-quality="rare"],
+.armory-display .gear-art[data-quality="heirloom"] {
+  border-color: var(--quality-rare);
+}
+.armory-display .gear-art[data-quality="epic"] {
+  border-color: var(--quality-epic);
+}
+.armory-display .gear-art[data-quality="legendary"],
+.armory-display .gear-art[data-quality="artifact"] {
+  border-color: var(--quality-legendary);
+}
+
+.armory-display[data-layout="stage"] .gear-row .gear-text,
+.armory-display[data-layout="stage"] .gear-row .gear-chevron {
+  display: none;
+}
+
+.armory-display .gear-row[data-focused="true"],
+.armory-display .gear-row:focus-visible {
+  border-color: var(--primary);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--primary) 28%, transparent);
+  z-index: 1;
+}
+
+.armory-display .gear-row.is-empty {
+  opacity: 0.47;
+}
+
+.armory-readout {
+  min-height: 2.6rem;
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.15rem 0.65rem;
+  padding: 0.55rem 0.8rem;
+  border-radius: 0.35rem;
+  border-left: 2px solid var(--primary);
+  background: var(--surface);
+  overflow-wrap: anywhere;
+}
+
+.armory-readout span,
+.armory-readout small {
+  color: var(--muted-foreground);
+  font-size: 0.78rem;
+}
+
+.armory-readout strong {
+  font-weight: 600;
+  font-size: 0.87rem;
+}
+
+.armory-portrait-dialog .armory-picture {
+  width: 100%;
+  height: min(65dvh, 37rem);
+  min-height: 0;
+  margin-top: 0.4rem;
+  aspect-ratio: auto;
+}
+
+@media (min-width: 720px) {
+  .armory-profile-details {
+    grid-template-columns: minmax(0, 1fr) minmax(13rem, 0.62fr) auto;
+    align-items: center;
+  }
+
+  .armory-profile-details .armory-stats {
+    grid-area: 1 / 2;
+  }
+
+  .armory-profile-details .armory-stats div {
+    border-top: 0;
+    border-left: 1px solid var(--border);
+    padding: 0.1rem 0 0.1rem 0.6rem;
+  }
+
+  .armory-profile-details .armory-tools {
+    grid-area: 1 / 3;
+  }
+
+  .armory-display[data-layout="list"] {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  .armory-display[data-layout="list"] .armory-rack {
+    grid-area: auto;
+  }
+}
+
+@media (max-width: 420px) {
+  .heroes-page {
+    gap: 0.7rem;
+  }
+  .armory-spread {
+    gap: 0.7rem;
+  }
+  .armory-display {
+    --rack-width: var(--slot-size);
+  }
+
+  .armory-display .armory-faction {
+    padding-inline: 0.37rem;
+    font-size: 0.57rem;
+  }
+
+  .armory-display .armory-faction svg {
+    display: none;
+  }
+
+  .armory-display .armory-preview {
+    width: calc(100% - 1rem);
+    padding-inline: 0.3rem;
+    justify-content: center;
+    font-size: 0.72rem;
+  }
+
+  .hero-switcher .roster-trigger > span {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .armory-display *,
+  .armory-portrait-dialog * {
+    animation-duration: 0.01ms;
+    transition-duration: 0.01ms;
+  }
+}
+
+@media print {
+  .armory-layout-switch,
+  .armory-readout,
+  .armory-gallery-top,
+  .armory-preview {
+    display: none !important;
+  }
+  .armory-display[data-layout="stage"] {
+    display: block;
+    background: none;
+    border: 0;
+  }
+  .armory-display[data-layout="stage"] .armory-picture {
+    height: 15rem;
+  }
+  .armory-display[data-layout="stage"] .armory-equipment,
+  .armory-display[data-layout="stage"] .armory-rack[data-rack="weapons"] .armory-equipment {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    justify-items: stretch;
+  }
+  .armory-display[data-layout="stage"] .gear-row {
+    width: 100%;
+    height: auto;
+    display: flex;
+    padding: 0.2rem;
+  }
+  .armory-display[data-layout="stage"] .gear-row .gear-art {
+    position: static;
+    width: 2rem;
+    height: 2rem;
+  }
+  .armory-display[data-layout="stage"] .gear-row .gear-text {
+    display: flex;
+  }
+}

@@ -1,35 +1,36 @@
 import { Component, lazy, Suspense, useId, useState, type ReactNode } from "react";
 import { ClientOnly } from "@tanstack/react-router";
-import { ArrowDown, Box, Flag, Shield } from "lucide-react";
+import { Box, Flag, List, Maximize, ScanLine, Shield } from "lucide-react";
 
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import { ArmoryTools } from "@/components/eclipse/ArmoryTools";
 import { chooseHands, chooseModel } from "@/lib/character-model";
-import { characterFullName, type Character, type SlotType } from "@/lib/wow-types";
+import { SLOT_LABELS, characterFullName, type Character, type SlotType } from "@/lib/wow-types";
 import { CharacterPortrait } from "./CharacterPortrait";
 import { EquipmentSlot } from "./EquipmentSlot";
 import { FactionBackdrop } from "./FactionBackdrop";
-import "@/styles/heroes-rebirth.css";
 
 const CharacterViewer = lazy(() => import("./CharacterViewer"));
 
-const GROUPS = {
-  Armor: [
-    "HEAD",
-    "SHOULDER",
-    "BACK",
-    "CHEST",
-    "WRIST",
-    "HANDS",
-    "WAIST",
-    "LEGS",
-    "FEET",
-    "SHIRT",
-    "TABARD",
-  ],
-  Jewelry: ["NECK", "FINGER_1", "FINGER_2", "TRINKET_1", "TRINKET_2"],
-  Weapons: ["MAIN_HAND", "OFF_HAND", "RANGED"],
-} satisfies Record<string, SlotType[]>;
-
+const RACKS = [
+  {
+    id: "armor",
+    label: "Armor",
+    slots: ["HEAD", "NECK", "SHOULDER", "BACK", "CHEST", "SHIRT", "TABARD", "WRIST"],
+  },
+  {
+    id: "accessories",
+    label: "Accessories",
+    slots: ["HANDS", "WAIST", "LEGS", "FEET", "FINGER_1", "FINGER_2", "TRINKET_1", "TRINKET_2"],
+  },
+  { id: "weapons", label: "Weapons", slots: ["MAIN_HAND", "OFF_HAND", "RANGED"] },
+] as const satisfies readonly { id: string; label: string; slots: readonly SlotType[] }[];
 export function ArmoryLoading() {
   return (
     <div role="status" aria-busy="true" className="armory-loading">
@@ -55,157 +56,208 @@ class ViewerErrorBoundary extends Component<{ children: ReactNode }, { failed: b
   }
 }
 
-function CharacterStage({
+function CharacterIdentity({
   character,
   source,
-  equipmentId,
 }: {
   character: Character;
   source: "blizzard" | "sample";
-  equipmentId: string;
 }) {
-  const [preview, setPreview] = useState(false);
-  const hands = chooseHands(character);
-  const faction = { HORDE: "Horde", ALLIANCE: "Alliance", NEUTRAL: "Neutral" }[character.faction];
   const lastSeen = character.lastLogin
     ? new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "UTC" }).format(
         character.lastLogin,
       )
     : null;
   return (
-    <section className="armory-gallery" aria-label="Character profile">
-      <div className="armory-profile-details">
-        <div className="armory-identity">
-          <p className="armory-eyebrow">
-            {source === "sample" ? "Sample character" : "Forever EU"} · {character.realm}
-          </p>
-          <h2>{characterFullName(character)}</h2>
-          <p>
-            {[character.race, character.spec, character.className].filter(Boolean).join(" ")}
-            {character.guild && <span className="armory-guild"> · {character.guild}</span>}
-          </p>
-        </div>
-        <dl className="armory-stats">
-          <div>
-            <dt>Level</dt>
-            <dd>{character.level}</dd>
-          </div>
-          <div>
-            <dt>Item level</dt>
-            <dd>{character.itemLevel ?? "—"}</dd>
-          </div>
-          <div>
-            <dt>Last seen</dt>
-            <dd>{lastSeen ?? "—"}</dd>
-          </div>
-        </dl>
-        <a className="armory-equipment-jump" href={`#${equipmentId}`}>
-          View equipment <ArrowDown size={16} aria-hidden />
-        </a>
+    <header className="armory-profile-details">
+      <div className="armory-identity">
+        <p className="armory-eyebrow">
+          {source === "sample" ? "Sample character" : "Forever EU"} · {character.realm}
+        </p>
+        <h2>{characterFullName(character)}</h2>
+        <p>
+          {[character.race, character.spec, character.className].filter(Boolean).join(" ")}
+          {character.guild && <span className="armory-guild"> · {character.guild}</span>}
+        </p>
       </div>
-      <div className="armory-picture" data-class={character.className.toLowerCase()}>
-        {character.renderUrl || character.avatarUrl ? (
-          <CharacterPortrait character={character} />
-        ) : (
-          <>
-            <FactionBackdrop faction={character.faction} living={false} />
-            {preview ? (
-              <ClientOnly fallback={<p className="armory-model-status">Loading 3D preview…</p>}>
-                <ViewerErrorBoundary>
-                  <Suspense fallback={<p className="armory-model-status">Loading 3D preview…</p>}>
-                    <CharacterViewer
-                      model={chooseModel(character.race, character.className)}
-                      right={hands.right}
-                      left={hands.left}
-                      faction={character.faction}
-                    />
-                  </Suspense>
-                </ViewerErrorBoundary>
-              </ClientOnly>
-            ) : (
-              <button type="button" className="armory-preview" onClick={() => setPreview(true)}>
-                <Box size={17} aria-hidden /> View class model
-              </button>
-            )}
-          </>
-        )}
-        <div className="armory-gallery-top">
-          <span className="armory-faction">
-            <Flag size={12} aria-hidden />
-            {faction}
-          </span>
-          <ArmoryTools
-            firstName={character.name}
-            lastName={character.surname ?? ""}
-            className={character.className}
-            level={character.level}
-            itemLevel={character.itemLevel}
-            realm={character.realm}
-            source={source}
-          />
+      <dl className="armory-stats">
+        <div>
+          <dt>Level</dt>
+          <dd>{character.level}</dd>
         </div>
-      </div>
-    </section>
+        <div>
+          <dt>Item level</dt>
+          <dd>{character.itemLevel ?? "—"}</dd>
+        </div>
+        <div>
+          <dt>Last seen</dt>
+          <dd>{lastSeen ?? "—"}</dd>
+        </div>
+      </dl>
+      <ArmoryTools
+        firstName={character.name}
+        lastName={character.surname ?? ""}
+        className={character.className}
+        level={character.level}
+        itemLevel={character.itemLevel}
+        realm={character.realm}
+        source={source}
+      />
+    </header>
   );
 }
 
+function CharacterStage({ character }: { character: Character }) {
+  const [preview, setPreview] = useState(false);
+  const hands = chooseHands(character);
+  const faction = { HORDE: "Horde", ALLIANCE: "Alliance", NEUTRAL: "Neutral" }[character.faction];
+  const hasPortrait = Boolean(character.renderUrl || character.avatarUrl);
+  return (
+    <div className="armory-picture" data-faction={character.faction.toLowerCase()}>
+      {character.renderUrl || character.avatarUrl ? (
+        <CharacterPortrait character={character} />
+      ) : (
+        <>
+          <FactionBackdrop faction={character.faction} living={false} />
+          {preview ? (
+            <ClientOnly fallback={<p className="armory-model-status">Loading 3D preview…</p>}>
+              <ViewerErrorBoundary>
+                <Suspense fallback={<p className="armory-model-status">Loading 3D preview…</p>}>
+                  <CharacterViewer
+                    model={chooseModel(character.race, character.className)}
+                    right={hands.right}
+                    left={hands.left}
+                    faction={character.faction}
+                  />
+                </Suspense>
+              </ViewerErrorBoundary>
+            </ClientOnly>
+          ) : (
+            <button type="button" className="armory-preview" onClick={() => setPreview(true)}>
+              <Box size={17} aria-hidden /> View class model
+            </button>
+          )}
+        </>
+      )}
+      <div className="armory-gallery-top">
+        <span className="armory-faction">
+          <Flag size={12} aria-hidden />
+          {faction}
+        </span>
+        {hasPortrait && (
+          <Dialog>
+            <DialogTrigger asChild>
+              <button type="button" className="armory-action" aria-label="Enlarge portrait">
+                <Maximize size={17} aria-hidden />
+              </button>
+            </DialogTrigger>
+            <DialogContent className="armory-portrait-dialog">
+              <DialogTitle>{characterFullName(character)}</DialogTitle>
+              <DialogDescription className="sr-only">
+                Official Blizzard character portrait
+              </DialogDescription>
+              <div className="armory-picture">
+                <CharacterPortrait character={character} />
+              </div>
+            </DialogContent>
+          </Dialog>
+        )}
+      </div>
+    </div>
+  );
+}
 export function CharacterArmory({
   character,
   source,
+  catalog = false,
 }: {
   character: Character;
   source: "blizzard" | "sample";
+  catalog?: boolean;
 }) {
-  const equipmentId = useId();
-  const [group, setGroup] = useState<keyof typeof GROUPS>("Armor");
-  const bySlot = new Map(character.items.map((item) => [item.slot, item]));
+  const [layout, setLayout] = useState<"stage" | "list">("stage");
+  const [previewedSlot, setPreviewedSlot] = useState<SlotType>();
+  const items = new Map(character.items.map((item) => [item.slot, item]));
+  const previewed = previewedSlot ? items.get(previewedSlot) : undefined;
+  const slotCount = RACKS.reduce((count, rack) => count + rack.slots.length, 0);
+  const equippedCount = RACKS.reduce(
+    (count, rack) => count + rack.slots.filter((slot) => items.has(slot)).length,
+    0,
+  );
+
   return (
-    <section aria-label={`${characterFullName(character)} armory`} className="armory-spread">
-      <CharacterStage
-        key={characterFullName(character)}
-        character={character}
-        source={source}
-        equipmentId={equipmentId}
-      />
-      <section
-        id={equipmentId}
-        tabIndex={-1}
-        className="armory-inventory"
-        aria-label="Equipped items"
-      >
+    <section aria-label={characterFullName(character) + " armory"} className="armory-spread">
+      <CharacterIdentity character={character} source={source} />
+      <section className="armory-inventory" aria-label="Equipped items">
         <header className="armory-inventory-heading">
-          <h2>Equipment</h2>
-          <span>{bySlot.size} / 19 equipped</span>
-        </header>
-        <div className="armory-groups" role="group" aria-label="Equipment categories">
-          {(Object.keys(GROUPS) as Array<keyof typeof GROUPS>).map((name) => (
+          <div className="armory-equipment-title">
+            <h2>Equipment</h2>
+            <span>
+              {equippedCount} / {slotCount}
+            </span>
+          </div>
+          <div className="armory-layout-switch" role="group" aria-label="Equipment layout">
             <button
               type="button"
-              key={name}
-              onClick={() => setGroup(name)}
-              aria-pressed={group === name}
+              onClick={() => setLayout("stage")}
+              aria-pressed={layout === "stage"}
+              aria-label="Character layout"
+              title="Character layout"
             >
-              {name}
+              <ScanLine size={17} aria-hidden />
             </button>
+            <button
+              type="button"
+              onClick={() => setLayout("list")}
+              aria-pressed={layout === "list"}
+              aria-label="Equipment list"
+              title="Equipment list"
+            >
+              <List size={17} aria-hidden />
+            </button>
+          </div>
+        </header>
+        <div className="armory-display" data-layout={layout}>
+          {layout === "stage" && (
+            <CharacterStage key={characterFullName(character)} character={character} />
+          )}
+          {RACKS.map((rack) => (
+            <section
+              key={rack.id}
+              className="armory-rack"
+              data-rack={rack.id}
+              aria-label={rack.label}
+            >
+              {layout === "list" && <h3>{rack.label}</h3>}
+              <ul className="armory-equipment">
+                {rack.slots.map((slot) => (
+                  <EquipmentSlot
+                    key={slot}
+                    slot={slot}
+                    item={items.get(slot)}
+                    sample={source === "sample"}
+                    onPreview={setPreviewedSlot}
+                    focused={previewedSlot === slot}
+                    catalog={catalog}
+                  />
+                ))}
+              </ul>
+            </section>
           ))}
         </div>
-        {Object.entries(GROUPS).map(([name, slots]) => (
-          <ul
-            key={name}
-            className="armory-equipment"
-            aria-label={name}
-            data-visible={name === group}
-          >
-            {slots.map((slot) => (
-              <EquipmentSlot
-                key={slot}
-                slot={slot}
-                item={bySlot.get(slot)}
-                sample={source === "sample"}
-              />
-            ))}
-          </ul>
-        ))}
+        {layout === "stage" && (
+          <div className="armory-readout">
+            {previewed && previewedSlot ? (
+              <>
+                <span>{SLOT_LABELS[previewedSlot]}</span>
+                <strong>{previewed.name}</strong>
+                {previewed.itemLevel != null && <small>Item level {previewed.itemLevel}</small>}
+              </>
+            ) : (
+              <span>Choose an item to inspect</span>
+            )}
+          </div>
+        )}
       </section>
     </section>
   );

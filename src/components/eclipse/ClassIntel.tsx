@@ -10,6 +10,7 @@ import { ExternalLink, Loader2, TrendingDown, TrendingUp, Minus } from "lucide-r
 import { fdbGetBuffsNerfsFn } from "@/lib/foreverdb.functions";
 import type { FdbBuffNerfEntry } from "@/lib/foreverdb.functions";
 import { cn } from "@/lib/utils";
+import { CatalogPagination } from "@/components/intelligence/CatalogPagination";
 
 function DirectionIcon({ direction }: { direction: FdbBuffNerfEntry["direction"] }) {
   if (direction === "buff" || direction === "new") {
@@ -23,11 +24,16 @@ function DirectionIcon({ direction }: { direction: FdbBuffNerfEntry["direction"]
 
 function directionLabel(d: FdbBuffNerfEntry["direction"]): string {
   switch (d) {
-    case "buff": return "Buff";
-    case "nerf": return "Nerf";
-    case "new": return "New";
-    case "removed": return "Removed";
-    default: return "Changed";
+    case "buff":
+      return "Buff";
+    case "nerf":
+      return "Nerf";
+    case "new":
+      return "New";
+    case "removed":
+      return "Removed";
+    default:
+      return "Changed";
   }
 }
 
@@ -44,25 +50,20 @@ interface ClassIntelProps {
 
 export function ClassIntel({ className, limit = 15 }: ClassIntelProps) {
   const [filter, setFilter] = useState<"all" | "buff" | "nerf">("all");
+  const [offset, setOffset] = useState(0);
   const getFn = useServerFn(fdbGetBuffsNerfsFn);
 
   const query = useQuery({
-    queryKey: ["fdb-buffs-nerfs", className],
+    queryKey: ["fdb-buffs-nerfs", className, filter, offset, limit],
     queryFn: () =>
       getFn({
-        data: { className, limit },
+        data: { className, limit, offset, direction: filter === "all" ? undefined : filter },
       }),
-    staleTime: 1000 * 60 * 15,
+    staleTime: 60_000,
     enabled: Boolean(className),
   });
 
-  const all = query.data?.ok ? query.data.entries : [];
-  const filtered =
-    filter === "all"
-      ? all
-      : filter === "buff"
-        ? all.filter((e) => e.direction === "buff" || e.direction === "new")
-        : all.filter((e) => e.direction === "nerf" || e.direction === "removed");
+  const filtered = query.data?.ok ? query.data.entries : [];
 
   if (!className) return null;
 
@@ -73,7 +74,11 @@ export function ClassIntel({ className, limit = 15 }: ClassIntelProps) {
           <button
             key={f}
             type="button"
-            onClick={() => setFilter(f)}
+            aria-pressed={filter === f}
+            onClick={() => {
+              setFilter(f);
+              setOffset(0);
+            }}
             className={cn(
               "eclipse-chip pressable text-[11px] capitalize",
               filter === f && "border-primary/60 bg-primary/15 text-primary",
@@ -94,8 +99,18 @@ export function ClassIntel({ className, limit = 15 }: ClassIntelProps) {
         <p className="intel-muted text-destructive">{query.data.reason}</p>
       )}
 
-      {filtered.length === 0 && !query.isLoading && (
-        <p className="intel-muted">No {filter === "all" ? "" : filter + " "}changes found for {className}.</p>
+      {filtered.length === 0 && query.data?.ok && (
+        <p className="intel-muted">
+          No {filter === "all" ? "" : filter + " "}changes found for {className}.
+        </p>
+      )}
+      {query.isError && (
+        <p role="alert">
+          Could not load class changes.{" "}
+          <button className="underline" type="button" onClick={() => void query.refetch()}>
+            Retry
+          </button>
+        </p>
       )}
 
       <ul className="space-y-1.5">
@@ -117,9 +132,7 @@ export function ClassIntel({ className, limit = 15 }: ClassIntelProps) {
                   >
                     {directionLabel(entry.direction)}
                   </span>
-                  <span className="text-[11px] text-muted-foreground capitalize">
-                    {entry.type}
-                  </span>
+                  <span className="text-[11px] text-muted-foreground capitalize">{entry.type}</span>
                 </div>
                 <p className="text-[11px] text-muted-foreground">
                   {entry.date} · build {entry.build}
@@ -155,9 +168,16 @@ export function ClassIntel({ className, limit = 15 }: ClassIntelProps) {
         ))}
       </ul>
 
-      {all.length > 0 && (
+      {query.data?.ok && (
+        <CatalogPagination
+          page={query.data.page}
+          count={filtered.length}
+          pageSize={limit}
+          onChange={setOffset}
+        />
+      )}
+      {filtered.length > 0 && (
         <p className="text-[11px] text-muted-foreground">
-          Showing {filtered.length} of {all.length} changes ·{" "}
           <a
             href={`https://foreverdb.net/buffs-and-nerfs?class=${className.toLowerCase()}`}
             target="_blank"

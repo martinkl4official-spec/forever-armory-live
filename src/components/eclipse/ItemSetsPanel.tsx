@@ -1,216 +1,223 @@
-/**
- * Item Sets Panel — search ForeverDB item sets + show pieces.
- * Tracks which pieces are equipped by the hero.
- */
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { CheckCircle2, ExternalLink, Layers, Loader2, Search } from "lucide-react";
-
+import { ArrowUpRight, Check, ChevronDown } from "lucide-react";
+import { CatalogPagination } from "@/components/intelligence/CatalogPagination";
+import { useCatalogItem } from "@/components/intelligence/use-catalog-item";
 import { fdbGetItemSetFn, fdbSearchItemSetsFn } from "@/lib/foreverdb.functions";
 import { Input } from "@/components/ui/input";
-import { cn } from "@/lib/utils";
 import type { EquippedItem } from "@/lib/wow-types";
 
-interface ItemSetsPanelProps {
-  equipped?: EquippedItem[];
+const PAGE_SIZE = 20;
+const PIECE_PAGE_SIZE = 8;
+
+function SetPiece({ id, equipped }: { id: number; equipped?: EquippedItem | undefined }) {
+  const item = useCatalogItem(equipped ? null : id);
+  const result = item.data?.ok ? item.data.item : undefined;
+  const name = equipped?.name ?? result?.name ?? `Item #${id}`;
+  const catalogued = result?.hidden ? undefined : result;
+  const icon = equipped?.iconUrl ?? catalogued?.icon;
+  return (
+    <li>
+      <a
+        className="catalog-list-action"
+        href={result?.url ?? `https://foreverdb.net/item/${id}`}
+        target="_blank"
+        rel="noreferrer"
+      >
+        {icon && (
+          <img
+            src={icon}
+            width={30}
+            height={30}
+            alt=""
+            className="size-[30px] rounded"
+            loading="lazy"
+          />
+        )}
+        <span>
+          <strong>{name}</strong>
+          <small>{equipped ? "Equipped" : catalogued?.inventoryType}</small>
+        </span>
+        {equipped ? <Check size={16} aria-hidden /> : <ArrowUpRight size={16} aria-hidden />}
+      </a>
+    </li>
+  );
 }
 
-export function ItemSetsPanel({ equipped = [] }: ItemSetsPanelProps) {
-  const [query, setQuery] = useState("");
-  const [committed, setCommitted] = useState("");
-  const [selectedId, setSelectedId] = useState<number | null>(null);
-  const searchFn = useServerFn(fdbSearchItemSetsFn);
-  const getFn = useServerFn(fdbGetItemSetFn);
-
-  // Build set of equipped item IDs for piece tracking
-  const equippedIds = new Set(equipped.map((e) => e.id));
-
-  const searchQuery = useQuery({
-    queryKey: ["fdb-itemsets-search", committed],
-    queryFn: () => searchFn({ data: { query: committed } }),
-    enabled: committed.trim().length >= 2,
-    staleTime: 1000 * 60 * 10,
+function SetDetails({ setId, equipped }: { setId: number; equipped: EquippedItem[] }) {
+  const load = useServerFn(fdbGetItemSetFn);
+  const [offset, setOffset] = useState(0);
+  const query = useQuery({
+    queryKey: ["fdb-itemset", setId],
+    queryFn: () => load({ data: { setId } }),
+    staleTime: 60_000,
   });
-
-  const detailQuery = useQuery({
-    queryKey: ["fdb-itemset-detail", selectedId],
-    queryFn: () => getFn({ data: { setId: selectedId! } }),
-    enabled: selectedId != null,
-    staleTime: 1000 * 60 * 15,
-  });
-
-  function handleSearch() {
-    const q = query.trim();
-    if (q.length >= 2) setCommitted(q);
-  }
-
-  type SearchData = { ok: true; sets: Array<{ id: number; name: string; url: string }>; build: string } | { ok: false; reason: string; sets: Array<{ id: number; name: string; url: string }> };
-  const searchData = searchQuery.data as SearchData | undefined;
-  const sets = searchData?.ok ? searchData.sets : [];
-
-  type DetailData = { ok: true; set: { id: number; name: string; url: string; pieces: Array<{ itemId: number; name: string; slot: string; url: string }>; bonuses: Array<{ pieces: number; description: string }> }; build: string } | { ok: false; reason: string };
-  const detailData = detailQuery.data as DetailData | undefined;
-  const detail = detailData?.ok ? detailData.set : null;
-
-  const equippedPieceCount = detail
-    ? detail.pieces.filter((p) => equippedIds.has(p.itemId)).length
-    : 0;
-
-  return (
-    <section className="intel-panel space-y-3">
-      <div className="flex items-center gap-2">
-        <Layers className="size-4 text-gold shrink-0" aria-hidden />
-        <div>
-          <p className="intel-kicker">Item Sets</p>
-          <h2 className="intel-title text-base">Forever set bonuses</h2>
-        </div>
-      </div>
-
-      <div className="flex gap-2">
-        <div className="relative flex-1">
-          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            onKeyDown={(e) => { if (e.key === "Enter") handleSearch(); }}
-            placeholder="Search item sets…"
-            className="pl-9"
-            aria-label="Search item sets"
-          />
-        </div>
-        <button
-          type="button"
-          onClick={handleSearch}
-          disabled={query.trim().length < 2}
-          className="intel-chip is-primary shrink-0"
-        >
-          Search
+  if (query.isPending)
+    return (
+      <p className="catalog-note" role="status">
+        Loading set pieces…
+      </p>
+    );
+  if (!query.data?.ok)
+    return (
+      <p className="catalog-note" role="alert">
+        {query.data?.reason ?? "Could not load set details."}{" "}
+        <button type="button" className="underline" onClick={() => void query.refetch()}>
+          Retry
         </button>
-      </div>
+      </p>
+    );
 
-      {searchQuery.isLoading && (
-        <p className="intel-muted flex items-center gap-2">
-          <Loader2 className="size-4 animate-spin" /> Searching item sets…
+  const { set } = query.data;
+  const equippedById = new Map(equipped.map((item) => [item.id, item]));
+  const pieces = set.items.slice(offset, offset + PIECE_PAGE_SIZE);
+  const matched = set.items.filter((id) => equippedById.has(id)).length;
+  return (
+    <div className="catalog-dungeon-detail">
+      {equipped.length > 0 && (
+        <p className="catalog-note">
+          {matched} of {set.items.length} equipped
         </p>
       )}
-
-      {searchData && !searchData.ok && (
-        <p className="intel-muted text-destructive">{searchData.reason}</p>
+      {set.betaEvent && <p className="catalog-note">Historical beta event set.</p>}
+      {set.speculation && (
+        <p className="catalog-note">
+          {set.speculationReasons?.join(" · ") ||
+            "Availability has yet to be confirmed in Forever."}
+        </p>
       )}
-
-      {sets.length > 0 && (
-        <ul className="space-y-1 max-h-48 overflow-y-auto">
-          {sets.map((s) => (
-            <li key={s.id}>
-              <button
-                type="button"
-                onClick={() => setSelectedId(s.id === selectedId ? null : s.id)}
-                className={cn(
-                  "w-full flex items-center gap-2 rounded-lg border px-3 py-2 text-left transition-colors",
-                  s.id === selectedId
-                    ? "border-primary/50 bg-primary/8"
-                    : "border-border/40 hover:border-border",
-                )}
-              >
-                <Layers className="size-3.5 text-muted-foreground shrink-0" />
-                <span className="flex-1 truncate text-sm font-medium text-foreground">{s.name}</span>
-                <a
-                  href={s.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="shrink-0 text-primary hover:text-primary/80"
-                  aria-label={`View ${s.name} on ForeverDB`}
-                  onClick={(e) => e.stopPropagation()}
+      {!!set.bonuses.length && (
+        <section>
+          <h3 className="text-sm font-semibold">Set bonuses</h3>
+          <ul className="mt-1 grid gap-2 text-sm">
+            {set.bonuses.map((bonus) => (
+              <li key={`${bonus.pieces}-${bonus.spellId}`}>
+                <strong
+                  className={
+                    equipped.length && matched >= bonus.pieces
+                      ? "text-primary"
+                      : "text-muted-foreground"
+                  }
                 >
-                  <ExternalLink className="size-3" />
-                </a>
-              </button>
-            </li>
-          ))}
+                  {bonus.pieces} pieces
+                </strong>{" "}
+                · {bonus.text}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      <ul className="catalog-list" aria-label="Set pieces">
+        {pieces.map((id) => (
+          <SetPiece key={id} id={id} equipped={equippedById.get(id)} />
+        ))}
+      </ul>
+      <CatalogPagination
+        page={{
+          offset,
+          total: set.items.length,
+          nextOffset: offset + PIECE_PAGE_SIZE < set.items.length ? offset + PIECE_PAGE_SIZE : null,
+        }}
+        count={pieces.length}
+        pageSize={PIECE_PAGE_SIZE}
+        onChange={setOffset}
+      />
+      <a className="catalog-inline-action" href={set.url} target="_blank" rel="noreferrer">
+        View set on ForeverDB <ArrowUpRight size={15} aria-hidden />
+      </a>
+    </div>
+  );
+}
+
+export function ItemSetsPanel({ equipped = [] }: { equipped?: EquippedItem[] }) {
+  const [query, setQuery] = useState("");
+  const [search, setSearch] = useState("");
+  const [offset, setOffset] = useState(0);
+  const [selected, setSelected] = useState<number | null>(null);
+  const load = useServerFn(fdbSearchItemSetsFn);
+  const result = useQuery({
+    queryKey: ["fdb-itemsets-search", search, offset],
+    queryFn: () => load({ data: { query: search, offset } }),
+    enabled: search.length >= 2,
+    staleTime: 60_000,
+  });
+  const data = result.data?.ok ? result.data : undefined;
+  return (
+    <section className="space-y-3" aria-label="Item set catalogue">
+      <form
+        className="flex items-center gap-2"
+        role="search"
+        aria-label="Find item sets"
+        onSubmit={(event) => {
+          event.preventDefault();
+          const value = query.trim();
+          if (value.length >= 2) {
+            setSearch(value);
+            setOffset(0);
+            setSelected(null);
+          }
+        }}
+      >
+        <Input
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          placeholder="Search item sets…"
+          aria-label="Search item sets"
+          maxLength={100}
+        />
+        <button type="submit" className="intel-chip is-primary" disabled={query.trim().length < 2}>
+          Search
+        </button>
+      </form>
+      {result.isLoading && <p role="status">Searching item sets…</p>}
+      {result.data?.ok === false && <p role="alert">{result.data.reason}</p>}
+      {result.isError && (
+        <p role="alert">
+          Could not complete the search.{" "}
+          <button className="underline" type="button" onClick={() => void result.refetch()}>
+            Retry
+          </button>
+        </p>
+      )}
+      {data && !data.sets.length && <p role="status">No item sets match “{search}”.</p>}
+      {data && (
+        <ul className="catalog-list">
+          {data.sets.map((set) => {
+            const open = selected === set.id;
+            return (
+              <li key={set.id}>
+                <button
+                  className="catalog-list-action"
+                  type="button"
+                  aria-expanded={open}
+                  onClick={() => setSelected(open ? null : set.id)}
+                >
+                  <span>
+                    <strong>{set.name}</strong>
+                  </span>
+                  <ChevronDown size={16} aria-hidden />
+                </button>
+                {open && <SetDetails setId={set.id} equipped={equipped} />}
+              </li>
+            );
+          })}
         </ul>
       )}
-
-      {sets.length === 0 && committed.length >= 2 && !searchQuery.isLoading && (
-        <p className="intel-muted">No sets found for "{committed}".</p>
+      {data && (
+        <CatalogPagination
+          page={data.page}
+          count={data.sets.length}
+          pageSize={PAGE_SIZE}
+          onChange={(next) => {
+            setOffset(next);
+            setSelected(null);
+          }}
+        />
       )}
-
-      {selectedId && (
-        <div>
-          {detailQuery.isLoading && (
-            <p className="intel-muted flex items-center gap-2">
-              <Loader2 className="size-4 animate-spin" /> Loading set details…
-            </p>
-          )}
-          {detail && (
-            <div className="rounded-lg border border-border/50 bg-background/70 p-3 space-y-3">
-              <div className="flex items-center justify-between gap-2">
-                <p className="font-display text-base font-semibold text-foreground">{detail.name}</p>
-                {equippedPieceCount > 0 && (
-                  <span className="text-xs font-semibold text-green-400">
-                    {equippedPieceCount}/{(detail.pieces ?? []).length} equipped
-                  </span>
-                )}
-              </div>
-
-              {/* Set bonuses */}
-              {Array.isArray(detail.bonuses) && detail.bonuses.length > 0 && (
-                <div>
-                  <p className="text-[11px] font-semibold text-muted-foreground mb-1 uppercase">Set bonuses</p>
-                  <ul className="space-y-1">
-                    {detail.bonuses.map((b, i) => (
-                      <li key={i} className="text-xs">
-                        <span className="text-primary font-medium">({b.pieces})</span>{" "}
-                        <span className="text-foreground/90">{b.description}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-
-              {/* Pieces */}
-              <div>
-                <p className="text-[11px] font-semibold text-muted-foreground mb-1 uppercase">Pieces</p>
-                <ul className="space-y-0.5">
-                  {(Array.isArray(detail.pieces) ? detail.pieces : []).map((p) => {
-                    const isEquipped = equippedIds.has(p.itemId);
-                    return (
-                      <li key={p.itemId} className="flex items-center gap-2 text-xs">
-                        {isEquipped && (
-                          <CheckCircle2 className="size-3.5 text-green-400 shrink-0" />
-                        )}
-                        {!isEquipped && (
-                          <span className="size-3.5 shrink-0" />
-                        )}
-                        <span className={cn("flex-1 truncate", isEquipped ? "text-green-400" : "text-foreground/80")}>
-                          {p.name}
-                        </span>
-                        <span className="text-muted-foreground capitalize">{p.slot}</span>
-                        <a
-                          href={p.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="text-primary hover:underline"
-                          aria-label={`${p.name} on ForeverDB`}
-                        >
-                          <ExternalLink className="size-3" />
-                        </a>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </div>
-            </div>
-          )}
-          {detailData && !detailData.ok && (
-            <p className="intel-muted text-destructive">{detailData.reason}</p>
-          )}
-        </div>
-      )}
-
-      <p className="text-[11px] text-muted-foreground">
+      <p className="text-xs text-muted-foreground">
         Item set data from{" "}
-        <a href="https://foreverdb.net" target="_blank" rel="noopener noreferrer" className="underline hover:text-foreground">
+        <a className="underline" href="https://foreverdb.net" target="_blank" rel="noreferrer">
           ForeverDB.net
         </a>
       </p>

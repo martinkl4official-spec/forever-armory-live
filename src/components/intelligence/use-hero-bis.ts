@@ -8,6 +8,6 @@ export function useHeroBis(className: string, spec?: string | null, level?: numb
     queryKey: ["fdb-bis", className, spec, level],
     queryFn: () => load({ data: { className, spec: spec ?? undefined, level: level ?? undefined } }),
     enabled: Boolean(className && spec),
-    staleTime: 600_000,
+    staleTime: 60_000,
   });
 }

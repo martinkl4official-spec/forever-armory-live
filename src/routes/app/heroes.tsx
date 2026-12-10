@@ -7,6 +7,7 @@ import {
   BookOpen,
   Check,
   ChevronDown,
+  ChevronLeft,
   ChevronRight,
   Flag,
   Gem,
@@ -85,10 +86,15 @@ function MyHeroes() {
       .includes(filterQ),
   );
   const selected =
-    rosterAll.find((h) => h.id === heroParam) ??
-    rosterAll.find((h) => h.isPrimary) ??
-    rosterAll[0];
+    rosterAll.find((h) => h.id === heroParam) ?? rosterAll.find((h) => h.isPrimary) ?? rosterAll[0];
   const selectedId = selected?.id;
+  const selectedIndex = rosterAll.findIndex((hero) => hero.id === selectedId);
+
+  function cycleHero(direction: -1 | 1) {
+    if (selectedIndex < 0 || rosterAll.length < 2) return;
+    const next = rosterAll[(selectedIndex + direction + rosterAll.length) % rosterAll.length];
+    if (next) void navigate({ search: (previous) => ({ ...previous, hero: next.id }) });
+  }
 
   useEffect(() => {
     if (selectedId && selectedId !== heroParam) {
@@ -148,140 +154,162 @@ function MyHeroes() {
       <div className="heroes-page">
         <header className="heroes-heading">
           <h1>Heroes</h1>
-          <Dialog open={rosterOpen} onOpenChange={changeRosterOpen}>
-            <DialogTrigger asChild>
-              <button type="button" className="roster-trigger">
-                {selected && (
-                  <HeroAvatar
-                    url={selected.avatarUrl}
-                    name={selected.firstName}
-                    faction={selected.faction}
-                    size="sm"
+          <div className="hero-switcher">
+            {rosterAll.length > 1 && (
+              <button
+                className="armory-action"
+                type="button"
+                aria-label="Previous hero"
+                onClick={() => cycleHero(-1)}
+              >
+                <ChevronLeft size={17} aria-hidden />
+              </button>
+            )}
+            <Dialog open={rosterOpen} onOpenChange={changeRosterOpen}>
+              <DialogTrigger asChild>
+                <button type="button" className="roster-trigger">
+                  {selected && (
+                    <HeroAvatar
+                      url={selected.avatarUrl}
+                      name={selected.firstName}
+                      faction={selected.faction}
+                      size="sm"
+                    />
+                  )}
+                  My roster <ChevronDown size={15} aria-hidden />
+                </button>
+              </DialogTrigger>
+              <DialogContent variant="sheet" className="rebirth-roster-sheet">
+                <DialogTitle>My roster</DialogTitle>
+                <DialogDescription className="sr-only">
+                  Select, pin or manage a saved hero.
+                </DialogDescription>
+                {rosterAll.length > 4 && (
+                  <input
+                    className="roster-filter"
+                    aria-label="Filter heroes"
+                    placeholder="Filter by name or class"
+                    value={filter}
+                    onChange={(e) => setFilter(e.target.value)}
                   />
                 )}
-                My roster <ChevronDown size={15} aria-hidden />
-              </button>
-            </DialogTrigger>
-            <DialogContent variant="sheet" className="rebirth-roster-sheet">
-              <DialogTitle>My roster</DialogTitle>
-              <DialogDescription className="sr-only">
-                Select, pin or manage a saved hero.
-              </DialogDescription>
-              {rosterAll.length > 4 && (
-                <input
-                  className="roster-filter"
-                  aria-label="Filter heroes"
-                  placeholder="Filter by name or class"
-                  value={filter}
-                  onChange={(e) => setFilter(e.target.value)}
-                />
-              )}
-              <ul className="roster-list">
-                {roster.map((hero) => (
-                  <li key={hero.id}>
-                    <div className="roster-entry">
-                      <button
-                        type="button"
-                        className="roster-select"
-                        aria-current={hero.id === selectedId ? "true" : undefined}
-                        onClick={() => {
-                          void navigate({
-                            search: (previous) => ({ ...previous, hero: hero.id }),
-                          });
-                          changeRosterOpen(false);
-                        }}
-                      >
-                        <HeroAvatar
-                          url={hero.avatarUrl ?? hero.renderUrl}
-                          name={hero.firstName}
-                          faction={hero.faction}
-                          size="sm"
-                        />
-                        <span>
-                          <strong>
-                            {hero.firstName} {hero.lastName}
-                          </strong>
-                          <small>
-                            {[hero.className, hero.isPrimary ? "Primary hero" : null]
-                              .filter(Boolean)
-                              .join(" · ")}
-                          </small>
-                        </span>
-                        {hero.id === selectedId && <Check size={16} aria-hidden />}
-                      </button>
-                      {editing ? (
-                        <button
-                          className="armory-action"
-                          type="button"
-                          aria-label={`Remove ${hero.firstName}`}
-                          onClick={() => setConfirmId(hero.id)}
-                          disabled={Boolean(removingId)}
-                        >
-                          <Trash2 size={16} />
-                        </button>
-                      ) : (
-                        <button
-                          className="armory-action"
-                          type="button"
-                          aria-pressed={pinnedIds.includes(hero.id)}
-                          aria-label={`${pinnedIds.includes(hero.id) ? "Unpin" : "Pin"} ${hero.firstName}`}
-                          onClick={() => setPinnedIds(togglePinnedHero(hero.id))}
-                        >
-                          <Pin size={16} />
-                        </button>
-                      )}
-                    </div>
-                    {editing && confirmId === hero.id && (
-                      <div className="roster-confirm">
-                        <p>Remove {hero.firstName} from your roster?</p>
+                <ul className="roster-list">
+                  {roster.map((hero) => (
+                    <li key={hero.id}>
+                      <div className="roster-entry">
                         <button
                           type="button"
-                          disabled={Boolean(removingId)}
-                          onClick={() => void handleRemove(hero)}
+                          className="roster-select"
+                          aria-current={hero.id === selectedId ? "true" : undefined}
+                          onClick={() => {
+                            void navigate({
+                              search: (previous) => ({ ...previous, hero: hero.id }),
+                            });
+                            changeRosterOpen(false);
+                          }}
                         >
-                          Remove hero
+                          <HeroAvatar
+                            url={hero.avatarUrl ?? hero.renderUrl}
+                            name={hero.firstName}
+                            faction={hero.faction}
+                            size="sm"
+                          />
+                          <span>
+                            <strong>
+                              {hero.firstName} {hero.lastName}
+                            </strong>
+                            <small>
+                              {[hero.className, hero.isPrimary ? "Primary hero" : null]
+                                .filter(Boolean)
+                                .join(" · ")}
+                            </small>
+                          </span>
+                          {hero.id === selectedId && <Check size={16} aria-hidden />}
                         </button>
-                        <button
-                          type="button"
-                          disabled={Boolean(removingId)}
-                          onClick={() => setConfirmId(null)}
-                        >
-                          Cancel
-                        </button>
+                        {editing ? (
+                          <button
+                            className="armory-action"
+                            type="button"
+                            aria-label={`Remove ${hero.firstName}`}
+                            onClick={() => setConfirmId(hero.id)}
+                            disabled={Boolean(removingId)}
+                          >
+                            <Trash2 size={16} />
+                          </button>
+                        ) : (
+                          <button
+                            className="armory-action"
+                            type="button"
+                            aria-pressed={pinnedIds.includes(hero.id)}
+                            aria-label={`${pinnedIds.includes(hero.id) ? "Unpin" : "Pin"} ${hero.firstName}`}
+                            onClick={() => setPinnedIds(togglePinnedHero(hero.id))}
+                          >
+                            <Pin size={16} />
+                          </button>
+                        )}
                       </div>
-                    )}
-                  </li>
-                ))}
-              </ul>
-              {roster.length === 0 && (
-                <p className="heroes-message">
-                  {rosterQuery.isLoading
-                    ? "Loading roster…"
-                    : filterQ
-                      ? "No heroes match this search."
-                      : "Your roster is empty."}
-                </p>
-              )}
-              {actionError && <p role="alert">{actionError}</p>}
-              <div className="roster-footer">
-                <Link to="/onboarding/hero" className="armory-text-action">
-                  <Plus size={16} />
-                  Add hero
-                </Link>
-                {rosterAll.length > 0 && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setEditing(!editing);
-                      setConfirmId(null);
-                    }}
-                  >
-                    {editing ? "Done" : "Manage roster"}
-                  </button>
+                      {editing && confirmId === hero.id && (
+                        <div className="roster-confirm">
+                          <p>Remove {hero.firstName} from your roster?</p>
+                          <button
+                            type="button"
+                            disabled={Boolean(removingId)}
+                            onClick={() => void handleRemove(hero)}
+                          >
+                            Remove hero
+                          </button>
+                          <button
+                            type="button"
+                            disabled={Boolean(removingId)}
+                            onClick={() => setConfirmId(null)}
+                          >
+                            Cancel
+                          </button>
+                        </div>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+                {roster.length === 0 && (
+                  <p className="heroes-message">
+                    {rosterQuery.isLoading
+                      ? "Loading roster…"
+                      : filterQ
+                        ? "No heroes match this search."
+                        : "Your roster is empty."}
+                  </p>
                 )}
-              </div>
-            </DialogContent>
-          </Dialog>
+                {actionError && <p role="alert">{actionError}</p>}
+                <div className="roster-footer">
+                  <Link to="/onboarding/hero" className="armory-text-action">
+                    <Plus size={16} />
+                    Add hero
+                  </Link>
+                  {rosterAll.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditing(!editing);
+                        setConfirmId(null);
+                      }}
+                    >
+                      {editing ? "Done" : "Manage roster"}
+                    </button>
+                  )}
+                </div>
+              </DialogContent>
+            </Dialog>
+            {rosterAll.length > 1 && (
+              <button
+                className="armory-action"
+                type="button"
+                aria-label="Next hero"
+                onClick={() => cycleHero(1)}
+              >
+                <ChevronRight size={17} aria-hidden />
+              </button>
+            )}
+          </div>
         </header>
 
         {rosterQuery.isPending && <ArmoryLoading />}
@@ -295,8 +323,7 @@ function MyHeroes() {
         )}
         {rosterQuery.isSuccess && !selected && (
           <div className="heroes-message">
-            Add a character to open your armory.{" "}
-            <Link to="/onboarding/hero">Choose a hero</Link>
+            Add a character to open your armory. <Link to="/onboarding/hero">Choose a hero</Link>
           </div>
         )}
 
@@ -343,6 +370,7 @@ function MyHeroes() {
                     key={selected.id}
                     character={armory.character}
                     source={armory.source}
+                    catalog
                   />
                 ) : armoryQuery.isPending ? (
                   <ArmoryLoading />
@@ -379,11 +407,7 @@ function MyHeroes() {
                       ["items", Swords, "Item explorer"],
                     ] as const
                   ).map(([tab, Icon, label]) => (
-                    <Link
-                      key={tab}
-                      to="/app/intelligence"
-                      search={{ hero: selected.id, tab }}
-                    >
+                    <Link key={tab} to="/app/intelligence" search={{ hero: selected.id, tab }}>
                       <Icon size={17} aria-hidden />
                       <span>{label}</span>
                       <ChevronRight size={15} aria-hidden />

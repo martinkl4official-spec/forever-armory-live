@@ -1,3 +1,5 @@
+import { Link } from "@tanstack/react-router";
+import { ArrowUpRight } from "lucide-react";
 import { WowheadItemLink } from "@/components/intelligence/WowheadItemLink";
 import { qualityLabel } from "@/lib/equipment";
 import { cn } from "@/lib/utils";
@@ -40,7 +42,15 @@ const QUALITY_CSS_VAR: Record<Quality, string> = {
  * Cinematic WoW-style item tooltip. Only renders fields present on the equipped
  * item payload — never invents missing Blizzard data.
  */
-export function ItemInspectPanel({ item, sample = false }: { item: EquippedItem; sample?: boolean }) {
+export function ItemInspectPanel({
+  item,
+  sample = false,
+  catalog = false,
+}: {
+  item: EquippedItem;
+  sample?: boolean;
+  catalog?: boolean;
+}) {
   const quality = item.quality;
   const statLines: ItemStatLine[] =
     item.statLines && item.statLines.length > 0
@@ -53,7 +63,7 @@ export function ItemInspectPanel({ item, sample = false }: { item: EquippedItem;
               line !== item.weaponDps &&
               line !== item.weaponSpeed,
           )
-          .map((text) => ({ text } satisfies ItemStatLine));
+          .map((text) => ({ text }) satisfies ItemStatLine);
 
   const hasCombatBlock = !!(
     item.armor ||
@@ -81,13 +91,13 @@ export function ItemInspectPanel({ item, sample = false }: { item: EquippedItem;
           </span>
         ) : null}
         <div className="min-w-0 flex-1 pr-8">
-          <h2 className={cn("text-lg font-semibold leading-snug sm:text-xl", QUALITY_TEXT[quality])}>
+          <h2
+            className={cn("text-lg font-semibold leading-snug sm:text-xl", QUALITY_TEXT[quality])}
+          >
             {item.name}
           </h2>
           <p className="mt-1 text-xs text-muted-foreground sm:text-sm">
-            {[item.slotName, qualityLabel(quality), item.subclass]
-              .filter(Boolean)
-              .join(" · ")}
+            {[item.slotName, qualityLabel(quality), item.subclass].filter(Boolean).join(" · ")}
           </p>
         </div>
       </header>
@@ -117,9 +127,7 @@ export function ItemInspectPanel({ item, sample = false }: { item: EquippedItem;
       {hasCombatBlock && (
         <section className="item-inspect-section" aria-label="Combat stats">
           {item.weaponDamage && <p className="text-foreground">{item.weaponDamage}</p>}
-          {item.weaponSpeed && (
-            <p className="text-muted-foreground">{item.weaponSpeed}</p>
-          )}
+          {item.weaponSpeed && <p className="text-muted-foreground">{item.weaponSpeed}</p>}
           {item.weaponDps && <p className="text-muted-foreground">{item.weaponDps}</p>}
           {item.armor && <p className="text-foreground">{item.armor}</p>}
           {statLines.length > 0 && (
@@ -247,9 +255,7 @@ export function ItemInspectPanel({ item, sample = false }: { item: EquippedItem;
           {item.classRequirement && (
             <p className="text-sm text-foreground/85">{item.classRequirement}</p>
           )}
-          {item.durability && (
-            <p className="text-sm text-muted-foreground">{item.durability}</p>
-          )}
+          {item.durability && <p className="text-sm text-muted-foreground">{item.durability}</p>}
           {item.transmog && (
             <p className="text-sm text-muted-foreground">Transmog: {item.transmog}</p>
           )}
@@ -262,9 +268,24 @@ export function ItemInspectPanel({ item, sample = false }: { item: EquippedItem;
         </p>
       )}
 
-      {!sample && <p className="mt-3 border-t border-border/40 pt-2 text-xs">
-        <WowheadItemLink itemId={item.id} name="Wowhead Forever" className="text-muted-foreground" />
-      </p>}
+      {!sample && (
+        <div className="mt-3 flex flex-wrap items-center gap-3 border-t border-border/40 pt-2 text-xs">
+          {catalog && (
+            <Link
+              to="/app/intelligence"
+              search={{ tab: "items", q: String(item.id) }}
+              className="catalog-inline-action"
+            >
+              Item catalogue <ArrowUpRight size={14} aria-hidden />
+            </Link>
+          )}
+          <WowheadItemLink
+            itemId={item.id}
+            name="Wowhead Forever"
+            className="text-muted-foreground"
+          />
+        </div>
+      )}
     </div>
   );
 }

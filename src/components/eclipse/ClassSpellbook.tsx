@@ -1,210 +1,177 @@
-/**
- * Class Spellbook — shows class abilities from ForeverDB.
- * Grouped by level range, filtered by name.
- */
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { BookOpen, ExternalLink, Loader2 } from "lucide-react";
-
-import { fdbGetClassFn } from "@/lib/foreverdb.functions";
+import { ArrowUpRight, ChevronRight } from "lucide-react";
+import { CatalogPagination } from "@/components/intelligence/CatalogPagination";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { cn } from "@/lib/utils";
+import { fdbGetClassFn, fdbGetSpellFn } from "@/lib/foreverdb.functions";
 
-const LEVEL_BANDS = [
-  { label: "Levels 1–19", min: 1, max: 19 },
-  { label: "Levels 20–39", min: 20, max: 39 },
-  { label: "Levels 40–59", min: 40, max: 59 },
-  { label: "Level 60", min: 60, max: 60 },
-];
+const PAGE_SIZE = 24;
+const spellUrl = (id: number) => `https://foreverdb.net/spell/${id}`;
 
-interface AbilityRowProps {
-  name: string;
-  rank: number;
-  level: number;
-  description: string | null;
-  icon: string | null;
-  spellId: number | null;
-}
-
-function AbilityRow({ name, rank, level, description, icon, spellId }: AbilityRowProps) {
-  const url = spellId ? `https://www.wowhead.com/forever/spell=${spellId}` : null;
-
+function SpellDetails({ spellId }: { spellId: number }) {
+  const load = useServerFn(fdbGetSpellFn);
+  const query = useQuery({
+    queryKey: ["fdb-spell", spellId],
+    queryFn: () => load({ data: { spellId } }),
+    staleTime: 60_000,
+  });
+  const spell = query.data?.ok ? query.data.spell : undefined;
   return (
-    <li className="flex items-start gap-2 rounded-lg border border-border/30 px-3 py-2">
-      {icon ? (
-        <img src={icon} alt="" width={28} height={28} className="rounded shrink-0 mt-0.5" />
-      ) : (
-        <span className="size-7 rounded bg-muted shrink-0 mt-0.5" />
+    <div className="space-y-3">
+      {query.isPending && <p role="status">Loading spell details…</p>}
+      {query.data?.ok === false && <p role="status">{query.data.reason}</p>}
+      {query.isError && (
+        <p role="status">
+          Could not load spell details.{" "}
+          <button className="underline" type="button" onClick={() => void query.refetch()}>
+            Retry
+          </button>
+        </p>
       )}
-      <div className="min-w-0 flex-1">
-        <div className="flex items-center gap-2 flex-wrap">
-          <span className="text-sm font-medium text-foreground">{name}</span>
-          {rank > 1 && (
-            <span className="text-[11px] text-muted-foreground">Rank {rank}</span>
+      {spell && (
+        <div className="flex items-start gap-3">
+          {spell.icon && (
+            <img className="size-11 rounded" src={spell.icon} width={44} height={44} alt="" />
           )}
-          <span className="text-[11px] text-muted-foreground">Level {level}</span>
+          <div>
+            {spell.school && <p className="text-sm text-primary">{spell.school}</p>}
+            <p className="text-sm leading-relaxed">
+              {spell.description || "No description is available."}
+            </p>
+          </div>
         </div>
-        {description && (
-          <p className="text-xs text-muted-foreground mt-0.5">{description}</p>
-        )}
-      </div>
-      {url && (
-        <a
-          href={url}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="shrink-0 text-primary hover:text-primary/80 mt-0.5"
-          aria-label={`${name} on Wowhead`}
-        >
-          <ExternalLink className="size-3.5" />
-        </a>
       )}
-    </li>
+      <a
+        className="catalog-inline-action"
+        href={spellUrl(spellId)}
+        target="_blank"
+        rel="noreferrer"
+      >
+        View spell on ForeverDB <ArrowUpRight size={15} aria-hidden />
+      </a>
+    </div>
   );
 }
 
-interface ClassSpellbookProps {
-  className: string;
-  level?: number | null;
-}
-
-export function ClassSpellbook({ className, level }: ClassSpellbookProps) {
+export function ClassSpellbook({ className }: { className: string }) {
   const [filter, setFilter] = useState("");
-  const [activeBand, setActiveBand] = useState(() => Math.max(0, LEVEL_BANDS.findIndex((band) => level != null && level >= band.min && level <= band.max)));
+  const [line, setLine] = useState("");
+  const [offset, setOffset] = useState(0);
   const getFn = useServerFn(fdbGetClassFn);
-
   const query = useQuery({
     queryKey: ["fdb-class", className],
     queryFn: () => getFn({ data: { className } }),
-    staleTime: 1000 * 60 * 30,
+    staleTime: 60_000,
     enabled: Boolean(className),
   });
-
-  if (!className) return null;
-
-  if (query.isLoading) {
-    return (
-      <div className="intel-panel">
-        <p className="intel-kicker">Spellbook</p>
-        <p className="intel-muted mt-2 flex items-center gap-2">
-          <Loader2 className="size-4 animate-spin" />
-          Loading {className} abilities…
-        </p>
-      </div>
+  const abilities = query.data?.ok ? query.data.classData.abilities : [];
+  const lines = [...new Set(abilities.map((ability) => ability.line).filter(Boolean))].sort();
+  const search = filter.trim().toLowerCase();
+  const ranks = abilities
+    .filter(
+      (ability) =>
+        (!line || ability.line === line) &&
+        (!search || ability.name.toLowerCase().includes(search)),
+    )
+    .flatMap((ability) =>
+      ability.ranks.map((rank) => ({ ...rank, name: ability.name, line: ability.line })),
     );
-  }
-
-  if (!query.data?.ok) {
-    return (
-      <div className="intel-panel">
-        <p className="intel-kicker">Spellbook</p>
-        <p className="intel-muted mt-2">
-          {query.data?.reason ?? "Could not load class abilities."}
-        </p>
-      </div>
-    );
-  }
-
-  const { classData } = query.data;
-  const abilities = classData.abilities ?? [];
-
-  // Apply level cap filter
-  const cappedAbilities = level
-    ? abilities.filter((a) => a.level <= level)
-    : abilities;
-
-  // Apply text filter
-  const q = filter.trim().toLowerCase();
-  const filteredAbilities = q
-    ? cappedAbilities.filter((a) =>
-        a.name.toLowerCase().includes(q) || (a.description ?? "").toLowerCase().includes(q),
-      )
-    : cappedAbilities;
-
-  // Get active band
-  const band = LEVEL_BANDS[activeBand];
-  const bandAbilities = band && !q
-    ? filteredAbilities.filter((a) => a.level >= band.min && a.level <= band.max)
-    : filteredAbilities;
+  const visible = ranks.slice(offset, offset + PAGE_SIZE);
 
   return (
-    <section className="intel-panel space-y-3">
-      <div className="flex items-center gap-2">
-        <BookOpen className="size-4 text-gold shrink-0" aria-hidden />
-        <div>
-          <p className="intel-kicker">Spellbook</p>
-          <h2 className="intel-title text-base">
-            {classData.name} abilities
-          </h2>
-        </div>
+    <section className="space-y-3" aria-label={`${className} spellbook`}>
+      <div className="catalog-toolbar">
+        <Input
+          value={filter}
+          onChange={(event) => {
+            setFilter(event.target.value);
+            setOffset(0);
+          }}
+          placeholder={`Search ${className} abilities…`}
+          aria-label="Filter abilities"
+        />
+        {lines.length > 1 && (
+          <select
+            aria-label="Ability school"
+            value={line}
+            onChange={(event) => {
+              setLine(event.target.value);
+              setOffset(0);
+            }}
+          >
+            <option value="">All categories</option>
+            {lines.map((name) => (
+              <option key={name}>{name}</option>
+            ))}
+          </select>
+        )}
       </div>
-
-      <Input
-        value={filter}
-        onChange={(e) => setFilter(e.target.value)}
-        placeholder="Filter abilities…"
-        aria-label="Filter abilities"
-      />
-
-      {!filter && (
-        <div className="flex flex-wrap gap-1.5">
-          {LEVEL_BANDS.map((b, i) => {
-            const count = filteredAbilities.filter((a) => a.level >= b.min && a.level <= b.max).length;
-            return (
-              <button
-                key={b.label}
-                type="button"
-                onClick={() => setActiveBand(i)}
-                className={cn(
-                  "eclipse-chip pressable text-[11px]",
-                  activeBand === i && "border-primary/60 bg-primary/15 text-primary",
-                  level && level >= b.min && level <= b.max && activeBand !== i
-                    ? "border-gold/30"
-                    : "",
-                )}
-              >
-                {b.label}
-                {count > 0 && <span className="ml-1 opacity-60">({count})</span>}
-              </button>
-            );
-          })}
-        </div>
-      )}
-
-      {bandAbilities.length === 0 && (
-        <p className="intel-muted">
-          {filter
-            ? `No abilities match "${filter}".`
-            : `No abilities for ${band?.label ?? "this range"} yet.`}
+      {query.isPending && <p role="status">Loading {className} abilities…</p>}
+      {query.data?.ok === false && <p role="alert">{query.data.reason}</p>}
+      {query.isError && (
+        <p role="alert">
+          Could not load abilities.{" "}
+          <button className="underline" type="button" onClick={() => void query.refetch()}>
+            Retry
+          </button>
         </p>
       )}
-
-      <ul className="space-y-1">
-        {bandAbilities.map((a, i) => (
-          <AbilityRow
-            key={`${a.name}-${a.rank}-${i}`}
-            name={a.name}
-            rank={a.rank}
-            level={a.level}
-            description={a.description}
-            icon={a.icon}
-            spellId={a.spellId}
-          />
+      {query.data?.ok && visible.length === 0 && (
+        <p role="status">No abilities match the current filters.</p>
+      )}
+      <ul className="catalog-list">
+        {visible.map((spell) => (
+          <li key={`${spell.name}-${spell.spellId}`}>
+            <Dialog>
+              <DialogTrigger asChild>
+                <button type="button" className="catalog-list-action">
+                  <span>
+                    <strong>{spell.name}</strong>
+                    <small>
+                      {[spell.rank, spell.level != null ? `Level ${spell.level}` : null, spell.line]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </small>
+                  </span>
+                  <ChevronRight size={15} aria-hidden />
+                </button>
+              </DialogTrigger>
+              <DialogContent variant="sheet">
+                <DialogTitle className="pr-10">{spell.name}</DialogTitle>
+                <DialogDescription>
+                  {[spell.rank, spell.level != null ? `Level ${spell.level}` : null]
+                    .filter(Boolean)
+                    .join(" · ") || "Spell details"}
+                </DialogDescription>
+                <SpellDetails spellId={spell.spellId} />
+              </DialogContent>
+            </Dialog>
+          </li>
         ))}
       </ul>
-
-      <p className="text-[11px] text-muted-foreground">
-        {filteredAbilities.length} abilities from{" "}
-        <a
-          href="https://foreverdb.net"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="underline hover:text-foreground"
-        >
+      <CatalogPagination
+        page={{
+          offset,
+          total: ranks.length,
+          nextOffset: offset + PAGE_SIZE < ranks.length ? offset + PAGE_SIZE : null,
+        }}
+        count={visible.length}
+        pageSize={PAGE_SIZE}
+        onChange={setOffset}
+      />
+      <p className="text-xs text-muted-foreground">
+        Class data from{" "}
+        <a className="underline" href="https://foreverdb.net" target="_blank" rel="noreferrer">
           ForeverDB.net
         </a>
-        {level ? ` · filtered to level ${level}` : ""}
       </p>
     </section>
   );

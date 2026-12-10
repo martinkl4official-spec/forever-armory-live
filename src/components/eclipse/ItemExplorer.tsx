@@ -5,31 +5,36 @@
 import { useState, useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { ExternalLink, Heart, HeartOff, Loader2, Search, X } from "lucide-react";
+import { ExternalLink, Heart, HeartOff, Loader2, Search, SlidersHorizontal, X } from "lucide-react";
 
 import { useCatalogItem } from "@/components/intelligence/use-catalog-item";
+import { CatalogPagination } from "@/components/intelligence/CatalogPagination";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { fdbSearchItemsFn } from "@/lib/foreverdb.functions";
 import type { FdbItem, FdbItemSearchResult } from "@/lib/foreverdb.functions";
-import {
-  addToWishlist,
-  isInWishlist,
-  removeFromWishlist,
-} from "@/lib/eclipse-wishlist";
+import type { FdbItemFilters, FdbVisibleItem } from "@/lib/intelligence/providers/foreverdb-api";
+import { addToWishlist, isInWishlist, removeFromWishlist } from "@/lib/eclipse-wishlist";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 
 function qualityStyle(qualityId: number): string {
   switch (qualityId) {
-    case 1: return "text-muted-foreground";
-    case 2: return "text-green-500";
-    case 3: return "text-blue-400";
-    case 4: return "text-purple-400";
-    case 5: return "text-yellow-400";
-    default: return "text-foreground";
+    case 1:
+      return "text-muted-foreground";
+    case 2:
+      return "text-green-500";
+    case 3:
+      return "text-blue-400";
+    case 4:
+      return "text-purple-400";
+    case 5:
+      return "text-yellow-400";
+    default:
+      return "text-foreground";
   }
 }
 
-function WishButton({ item }: { item: FdbItem }) {
+function WishButton({ item }: { item: FdbVisibleItem }) {
   const [wished, setWished] = useState(() => isInWishlist(item.id));
 
   function toggle() {
@@ -70,6 +75,22 @@ function WishButton({ item }: { item: FdbItem }) {
 }
 
 function ItemDetailPanel({ item }: { item: FdbItem }) {
+  if (item.hidden) {
+    return (
+      <div className="space-y-3">
+        <h2 className="font-display text-xl">{item.name}</h2>
+        <p>{item.note || "This item’s stats are hidden in the Forever client."}</p>
+        <a
+          href={item.url}
+          target="_blank"
+          rel="noreferrer"
+          className="text-sm text-primary underline"
+        >
+          View on ForeverDB
+        </a>
+      </div>
+    );
+  }
   return (
     <div className="rounded-lg border border-border/50 bg-background/80 p-4 space-y-3">
       <div className="flex items-start gap-3">
@@ -83,11 +104,16 @@ function ItemDetailPanel({ item }: { item: FdbItem }) {
           />
         )}
         <div className="min-w-0 flex-1">
-          <p className={cn("font-display text-lg font-semibold leading-tight", qualityStyle(item.qualityId))}>
+          <p
+            className={cn(
+              "font-display text-lg font-semibold leading-tight",
+              qualityStyle(item.qualityId),
+            )}
+          >
             {item.name}
           </p>
           <p className="text-xs text-muted-foreground">
-            {item.quality} · {item.inventoryType} · {item.subclass}
+            {[item.quality, item.inventoryType, item.subclass].filter(Boolean).join(" · ")}
           </p>
           {item.itemLevel != null && (
             <p className="text-xs text-muted-foreground">
@@ -123,27 +149,45 @@ function ItemDetailPanel({ item }: { item: FdbItem }) {
           {item.effects.map((e) => {
             const text = e.text ?? "";
             return (
-              <li key={e.spellId ?? text.slice(0, 24)} className="text-xs text-yellow-300/90 italic">
+              <li
+                key={e.spellId ?? text.slice(0, 24)}
+                className="text-xs text-yellow-300/90 italic"
+              >
                 <span className="text-muted-foreground capitalize">{e.trigger ?? "effect"}:</span>{" "}
-                {text.slice(0, 200)}
-                {text.length > 200 ? "…" : ""}
+                {text}
               </li>
             );
           })}
         </ul>
       )}
 
-      {item.bonding && (
-        <p className="text-xs text-muted-foreground">{item.bonding}</p>
+      {item.bonding && <p className="text-xs text-muted-foreground">{item.bonding}</p>}
+
+      {item.unique && <p className="text-xs text-muted-foreground">Unique</p>}
+      {item.rewardFrom && item.rewardFrom.length > 0 && (
+        <section>
+          <h3 className="text-sm font-semibold">Quest rewards</h3>
+          <ul className="mt-1 grid gap-1 text-sm">
+            {item.rewardFrom.map((reward) => (
+              <li key={reward.questId}>
+                <a
+                  className="text-primary underline-offset-2 hover:underline"
+                  href={reward.url ?? `https://foreverdb.net/quest/${reward.questId}`}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  {reward.name}
+                </a>
+                {reward.source && (
+                  <small className="ml-2 text-muted-foreground">{reward.source}</small>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
 
-      {item.unique && (
-        <p className="text-xs text-muted-foreground">Unique</p>
-      )}
-
-      {item.betaEvent && (
-        <p className="text-xs text-yellow-500/80">⚠ Beta event item</p>
-      )}
+      {item.betaEvent && <p className="text-xs text-yellow-500/80">⚠ Beta event item</p>}
 
       {item.speculation && (
         <p className="text-xs text-yellow-500/80">⚠ Speculation — not confirmed in Forever</p>
@@ -181,12 +225,12 @@ function SearchResultRow({
 }: {
   item: FdbItemSearchResult;
   selected: boolean;
-  onSelect: () => void;
+  onSelect: (trigger: HTMLButtonElement) => void;
 }) {
   return (
     <button
       type="button"
-      onClick={onSelect}
+      onClick={(event) => onSelect(event.currentTarget)}
       className={cn(
         "w-full flex items-center gap-3 rounded-lg border px-3 py-2 text-left transition-colors",
         selected
@@ -217,41 +261,71 @@ interface ItemExplorerProps {
   compact?: boolean;
 }
 
+function exactItemId(query: string) {
+  const value = Number(query);
+  return /^\d+$/.test(query) && Number.isSafeInteger(value) && value > 0 ? value : null;
+}
+
 export function ItemExplorer({ initialQuery = "", compact = false }: ItemExplorerProps) {
   const [query, setQuery] = useState(initialQuery);
   const [committed, setCommitted] = useState(initialQuery);
-  const [selectedId, setSelectedId] = useState<number | null>(null);
+  const [filters, setFilters] = useState<FdbItemFilters>({});
+  const [applied, setApplied] = useState<FdbItemFilters>({});
+  const [offset, setOffset] = useState(0);
+  const [selectedId, setSelectedId] = useState<number | null>(() => exactItemId(initialQuery));
   const inputRef = useRef<HTMLInputElement>(null);
+  const lastTrigger = useRef<HTMLButtonElement>(null);
 
   const searchFn = useServerFn(fdbSearchItemsFn);
 
-
   const searchQuery = useQuery({
-    queryKey: ["fdb-item-search", committed],
-    queryFn: () => searchFn({ data: { query: committed, limit: 20 } }),
-    enabled: committed.trim().length >= 2,
-    staleTime: 1000 * 60 * 5,
+    queryKey: ["fdb-item-search", committed, offset, applied],
+    queryFn: () => searchFn({ data: { query: committed, limit: 20, offset, ...applied } }),
+    enabled: committed.trim().length >= 2 && exactItemId(committed) == null,
+    staleTime: 60_000,
   });
 
   const detailQuery = useCatalogItem(selectedId);
 
   function handleSearch() {
     const q = query.trim();
+    const itemId = exactItemId(q);
+    if (itemId) {
+      lastTrigger.current = null;
+      setOffset(0);
+      setCommitted(q);
+      setSelectedId(itemId);
+      return;
+    }
     if (q.length < 2) return;
-    if (q !== committed) setSelectedId(null);
+    if (
+      q !== committed ||
+      filters.quality !== applied.quality ||
+      filters.maxLevel !== applied.maxLevel
+    ) {
+      setSelectedId(null);
+      setOffset(0);
+    }
     setCommitted(q);
+    setApplied(filters);
   }
 
-  type SearchResult = { ok: true; items: FdbItemSearchResult[]; build: string } | { ok: false; reason: string; items: FdbItemSearchResult[] };
-  type DetailResult = { ok: true; item: FdbItem; build: string } | { ok: false; reason: string };
-  const searchData = searchQuery.data as SearchResult | undefined;
-  const detailData = detailQuery.data as DetailResult | undefined;
+  const searchData = searchQuery.data;
+  const detailData = detailQuery.data;
   const results = searchData?.ok ? searchData.items : [];
   const detail = detailData?.ok ? detailData.item : null;
 
   return (
     <div className={cn("space-y-3", compact && "space-y-2")}>
-      <div className="flex gap-2">
+      <form
+        className="flex gap-2"
+        role="search"
+        aria-label="Find catalog items"
+        onSubmit={(event) => {
+          event.preventDefault();
+          handleSearch();
+        }}
+      >
         <div className="relative flex-1">
           <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input
@@ -260,15 +334,20 @@ export function ItemExplorer({ initialQuery = "", compact = false }: ItemExplore
             enterKeyHint="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            onKeyDown={(e) => { if (e.key === "Enter") handleSearch(); }}
-            placeholder="Search Forever items…"
+            placeholder="Item name or ID…"
             className="pl-9 pr-9"
             aria-label="Search items"
           />
           {query && (
             <button
               type="button"
-              onClick={() => { setQuery(""); setCommitted(""); setSelectedId(null); inputRef.current?.focus(); }}
+              onClick={() => {
+                setQuery("");
+                setCommitted("");
+                setOffset(0);
+                setSelectedId(null);
+                inputRef.current?.focus();
+              }}
               className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-muted-foreground hover:text-foreground"
               aria-label="Clear search"
             >
@@ -277,14 +356,69 @@ export function ItemExplorer({ initialQuery = "", compact = false }: ItemExplore
           )}
         </div>
         <button
-          type="button"
-          onClick={handleSearch}
-          disabled={query.trim().length < 2}
+          type="submit"
+          disabled={query.trim().length < 2 && exactItemId(query.trim()) == null}
           className="intel-chip is-primary shrink-0"
         >
           Search
         </button>
-      </div>
+      </form>
+      <details className="catalog-filters">
+        <summary>
+          <SlidersHorizontal size={15} aria-hidden /> Filters
+          {(applied.quality != null || applied.maxLevel != null) && (
+            <span className="text-primary">Active</span>
+          )}
+        </summary>
+        <div className="catalog-toolbar">
+          <label className="catalog-field">
+            <span>Quality</span>
+            <select
+              value={filters.quality ?? ""}
+              onChange={(event) =>
+                setFilters({
+                  ...filters,
+                  quality: event.target.value === "" ? undefined : Number(event.target.value),
+                })
+              }
+            >
+              <option value="">Any quality</option>
+              {["Poor", "Common", "Uncommon", "Rare", "Epic", "Legendary"].map((quality, index) => (
+                <option key={quality} value={index}>
+                  {quality}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="catalog-field">
+            <span>Maximum required level</span>
+            <select
+              value={filters.maxLevel ?? ""}
+              onChange={(event) =>
+                setFilters({
+                  ...filters,
+                  maxLevel: event.target.value === "" ? undefined : Number(event.target.value),
+                })
+              }
+            >
+              <option value="">Any level</option>
+              {Array.from({ length: 60 }, (_, index) => index + 1).map((level) => (
+                <option key={level} value={level}>
+                  {level}
+                </option>
+              ))}
+            </select>
+          </label>
+          <button
+            type="button"
+            className="intel-chip"
+            disabled={query.trim().length < 2 || exactItemId(query.trim()) != null}
+            onClick={handleSearch}
+          >
+            Apply filters
+          </button>
+        </div>
+      </details>
 
       {searchQuery.isLoading && (
         <p className="intel-muted flex items-center gap-2">
@@ -292,7 +426,14 @@ export function ItemExplorer({ initialQuery = "", compact = false }: ItemExplore
         </p>
       )}
 
-      {searchQuery.isError && <p role="alert">Could not complete the search. Please try again.</p>}
+      {searchQuery.isError && (
+        <p role="alert">
+          Could not complete the search.{" "}
+          <button className="underline" type="button" onClick={() => void searchQuery.refetch()}>
+            Retry
+          </button>
+        </p>
+      )}
       {searchData && !searchData.ok && (
         <p className="intel-muted text-destructive">{searchData.reason}</p>
       )}
@@ -304,7 +445,10 @@ export function ItemExplorer({ initialQuery = "", compact = false }: ItemExplore
               key={item.id}
               item={item}
               selected={item.id === selectedId}
-              onSelect={() => setSelectedId(item.id === selectedId ? null : item.id)}
+              onSelect={(trigger) => {
+                lastTrigger.current = trigger;
+                setSelectedId(item.id);
+              }}
             />
           ))}
         </div>
@@ -313,20 +457,47 @@ export function ItemExplorer({ initialQuery = "", compact = false }: ItemExplore
       {searchData?.ok && results.length === 0 && (
         <p className="intel-muted">No items found for "{committed}".</p>
       )}
+      {searchData?.ok && (
+        <CatalogPagination
+          page={searchData.page}
+          count={results.length}
+          pageSize={20}
+          onChange={(next) => {
+            setSelectedId(null);
+            setOffset(next);
+          }}
+        />
+      )}
 
-      {selectedId != null && (
-        <div>
+      <Dialog
+        open={selectedId != null}
+        onOpenChange={(open) => {
+          if (!open) setSelectedId(null);
+        }}
+      >
+        <DialogContent
+          variant="sheet"
+          onCloseAutoFocus={(event) => {
+            event.preventDefault();
+            const trigger = lastTrigger.current;
+            (trigger?.isConnected ? trigger : inputRef.current)?.focus();
+          }}
+        >
+          <DialogTitle className="sr-only">{detail?.name ?? "Item details"}</DialogTitle>
+          <DialogDescription className="sr-only">ForeverDB item details</DialogDescription>
           {detailQuery.isLoading && (
             <p className="intel-muted flex items-center gap-2">
               <Loader2 className="size-4 animate-spin" /> Loading item…
             </p>
           )}
           {detail && <ItemDetailPanel item={detail} />}
-          {detailData && !detailData.ok && (
-            <p className="intel-muted text-destructive">{detailData.reason}</p>
+          {(detailQuery.isError || (detailData && !detailData.ok)) && (
+            <p className="intel-muted text-destructive">
+              {detailData?.ok === false ? detailData.reason : "Could not load item details."}
+            </p>
           )}
-        </div>
-      )}
+        </DialogContent>
+      </Dialog>
 
       {!compact && (
         <p className="text-[11px] text-muted-foreground">

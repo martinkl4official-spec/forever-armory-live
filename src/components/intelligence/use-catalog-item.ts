@@ -9,6 +9,6 @@ export function useCatalogItem(itemId: number | null) {
     queryKey: ["fdb-item-detail", itemId],
     queryFn: () => lookup({ data: { itemId: itemId! } }),
     enabled: itemId != null,
-    staleTime: 600_000,
+    staleTime: 60_000,
   });
 }

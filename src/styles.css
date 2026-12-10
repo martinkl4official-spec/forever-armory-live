@@ -7,7 +7,9 @@
 @import "./styles/public-rebirth.css";
 @import "./styles/personal-rebirth.css";
 @import "./styles/heroes-rebirth.css";
+@import "./styles/armory-stage.css";
 @import "./styles/intel-rebirth.css";
+@import "./styles/catalog.css";
 
 @custom-variant dark (&:is(.dark *));
 

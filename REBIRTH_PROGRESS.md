@@ -62,3 +62,21 @@ Baseline remains protected at `c013f9d` (`eclipse/full-redesign`).
 - Removed seven retired UI components and their obsolete Home and navigation styling. Existing stored preferences still control compact Home and optional shortcuts.
 
 Browser captures using isolated signed-in data include [Home desktop](docs/rebirth/tidy-home-1440.jpg), [Heroes mobile](docs/rebirth/tidy-heroes-390.jpg) and [Intelligence desktop](docs/rebirth/tidy-intelligence-1440.jpg).
+
+## December 10, 2026 · In-game companion
+
+- Added a native Lua add-on targeting Forever interface 16001. Its Armory panel shows the equipped character with native tooltips and target inspect. Friends uses the game’s character friends list and supports filtering, whispering and player-triggered party invitations.
+- Packaged the text-free Rebirth helm with the add-on. Settings includes an install guide and a downloadable ZIP. The copyable profile link connects to the existing public EU lookup.
+- Lua 5.1 smoke test and ZIP integrity checks passed. The smoke test simulates client APIs. In-client layout, inspection and invitations remain unverified. Website accounts and saved plans remain on the web.
+
+See [installation and feature details](addon/README.md).
+
+## December 10, 2026 · Interactive web armory
+
+- Moved the 19 equipment slots around the official Blizzard portrait, with armor and accessories on either side and weapons below. Added mouse and keyboard previews, item inspection sheets, portrait enlargement, a readable equipment list, and direct roster cycling. Refined the desktop profile header after checking that the weapon row fits in a 900px viewport.
+- Removed an empty local configuration override that suppressed the existing ForeverDB key. Verified the authenticated provider through the app’s production server functions.
+- Added catalog pagination, exact item-ID lookup, quality and level filters, and details for hidden records and quest rewards. Updated dungeons to use the documented full loot response. Updated spellbook ranks, item sets, and change filters to match live payloads.
+- Aligned gear comparison with the provider’s slot identifiers and item IDs. Exposed specialization, PvE/PvP, level and acquisition filters in Best in Slot. Added a live provider check in Settings.
+- Reused the current character and faction art. Captured the same public Blizzard character and a signed-in layout fixture across desktop and phone sizes.
+
+See [the interactive armory release notes](REBIRTH_RELEASE_REPORT.md#interactive-armory-and-foreverdb).

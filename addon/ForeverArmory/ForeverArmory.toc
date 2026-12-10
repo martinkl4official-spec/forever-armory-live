@@ -1,0 +1,7 @@
+## Interface: 16001
+## Title: Forever Armory
+## Notes: Character equipment and friends for World of Warcraft Forever.
+## Version: 0.1.0
+## IconTexture: Interface\AddOns\ForeverArmory\Helm
+## SavedVariables: ForeverArmorySettings
+ForeverArmory.lua

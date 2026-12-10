@@ -1,254 +1,99 @@
-/**
- * Gear Gap Analysis — compares equipped items vs ForeverDB BiS per slot.
- * Shows upgrade potential clearly: green (at BiS), yellow (close), red (gap).
- */
-import { ArrowUp, CheckCircle2, ExternalLink, Loader2, Minus, TrendingUp } from "lucide-react";
-
+import { ArrowUpRight, Check } from "lucide-react";
 import { useHeroBis } from "@/components/intelligence/use-hero-bis";
-import type { FdbBisSlot } from "@/lib/foreverdb.functions";
-import { cn } from "@/lib/utils";
+import { foreverDbSlotLabel, getForeverDbSlot } from "@/lib/intelligence/foreverdb-slots";
 import type { EquippedItem } from "@/lib/wow-types";
 
-interface GearGapProps {
+export function GearGapAnalysis({
+  className,
+  spec,
+  level,
+  equipped,
+}: {
   className: string;
   spec: string | null | undefined;
   level?: number | null;
   equipped: EquippedItem[];
-}
-
-type GapStatus = "bis" | "close" | "upgrade" | "empty";
-
-function getGapStatus(equippedIlvl: number | null, bisIlvl: number): GapStatus {
-  if (equippedIlvl == null) return "empty";
-  const diff = bisIlvl - equippedIlvl;
-  if (diff <= 0) return "bis";
-  if (diff <= 5) return "close";
-  return "upgrade";
-}
-
-function GapIcon({ status }: { status: GapStatus }) {
-  if (status === "bis") return <CheckCircle2 className="size-4 text-green-400 shrink-0" />;
-  if (status === "close") return <Minus className="size-4 text-yellow-400 shrink-0" />;
-  if (status === "upgrade") return <ArrowUp className="size-4 text-blue-400 shrink-0" />;
-  return <TrendingUp className="size-4 text-muted-foreground shrink-0" />;
-}
-
-function gapLabel(status: GapStatus, diff: number): string {
-  if (status === "bis") return "At BiS";
-  if (status === "close") return `+${diff} ilvl available`;
-  if (status === "upgrade") return `+${diff} ilvl upgrade`;
-  return "Not equipped";
-}
-
-function slotLabel(slot: string): string {
-  return slot
-    .replace(/-/g, " ")
-    .replace(/\b\w/g, (c) => c.toUpperCase())
-    .replace(/2$/, " (2nd)");
-}
-
-export function GearGapAnalysis({ className, spec, level, equipped }: GearGapProps) {
-
-
-  const equippedMap = new Map<string, EquippedItem>();
-  for (const item of equipped) {
-    // Map WoW slot names to ForeverDB slot keys
-    const fdbSlot = mapWowSlotToFdb(item.slot);
-    if (fdbSlot) equippedMap.set(fdbSlot, item);
-  }
-
-  const bisQuery = useHeroBis(className, spec, level);
-
-  if (!className || !spec) {
+}) {
+  const query = useHeroBis(className, spec, level);
+  if (!className || !spec)
     return (
-      <div className="intel-panel">
-        <p className="intel-kicker">Gear Gap Analysis</p>
-        <p className="intel-muted mt-2">Select a hero with a known spec to compare gear vs BiS.</p>
-      </div>
+      <p className="catalog-note">
+        The hero needs a known specialization. Browse Best in Slot to choose one manually.
+      </p>
     );
-  }
-
-  if (bisQuery.isLoading) {
+  if (query.isPending) return <p role="status">Loading ForeverDB rankings…</p>;
+  if (!query.data?.ok)
     return (
-      <div className="intel-panel">
-        <p className="intel-kicker">Gear Gap Analysis</p>
-        <p className="intel-muted mt-2 flex items-center gap-2">
-          <Loader2 className="size-4 animate-spin" />
-          Loading ForeverDB BiS for comparison…
-        </p>
-      </div>
+      <p role="alert">
+        {query.data?.reason ?? "Could not load rankings."}{" "}
+        <button type="button" className="underline" onClick={() => void query.refetch()}>
+          Retry
+        </button>
+      </p>
     );
-  }
-
-  if (!bisQuery.data?.ok) {
-    return (
-      <div className="intel-panel">
-        <p className="intel-kicker">Gear Gap Analysis</p>
-        <p className="intel-muted mt-2">
-          {bisQuery.data?.reason ?? "BiS data not available for this spec."}
-        </p>
-      </div>
-    );
-  }
-
-  const { bis } = bisQuery.data;
-  const rawSlots = (Array.isArray(bis?.slots) ? bis.slots : []).filter(
-    (s): s is FdbBisSlot & { best: NonNullable<FdbBisSlot["best"]> } =>
-      Boolean(s?.best && typeof s.best === "object" && s.best.name != null && s.best.itemLevel != null),
-  );
-
-  // Sort slots: upgrades first, then close, then at BiS, then empty
-  const slots = [...rawSlots].sort((a, b) => {
-    const aEquip = equippedMap.get(a.slot);
-    const bEquip = equippedMap.get(b.slot);
-    const aStatus = getGapStatus(aEquip?.itemLevel ?? null, a.best.itemLevel);
-    const bStatus = getGapStatus(bEquip?.itemLevel ?? null, b.best.itemLevel);
-    const order = { upgrade: 0, empty: 1, close: 2, bis: 3 } as const;
-    return order[aStatus] - order[bStatus];
+  const items = new Map(equipped.map((item) => [item.slot, item]));
+  const slots = query.data.bis.slots.flatMap((slot) => {
+    const slotType = getForeverDbSlot(slot.slot);
+    if (!slotType || !slot.best?.itemId) return [];
+    const current = items.get(slotType);
+    const matches = current?.id === slot.best.itemId;
+    const listed = slot.alternatives?.some((item) => item.itemId === current?.id);
+    const difference = current?.itemLevel != null ? slot.best.itemLevel - current.itemLevel : null;
+    return [{ slot, current, matches, listed, difference }];
   });
-
-  const upgradeCount = slots.filter((s) => {
-    const equip = equippedMap.get(s.slot);
-    return getGapStatus(equip?.itemLevel ?? null, s.best.itemLevel) === "upgrade";
-  }).length;
-
-  const bisCount = slots.filter((s) => {
-    const equip = equippedMap.get(s.slot);
-    return getGapStatus(equip?.itemLevel ?? null, s.best.itemLevel) === "bis";
-  }).length;
-
-  if (!slots.length) {
-    return (
-      <div className="intel-panel">
-        <p className="intel-kicker">Gear Gap Analysis</p>
-        <p className="intel-muted mt-2">No usable BiS slots returned for this spec.</p>
-      </div>
-    );
-  }
+  const matches = slots.filter((entry) => entry.matches).length;
 
   return (
-    <section className="intel-panel space-y-3">
-      <div>
-        <p className="intel-kicker">Gear Gap Analysis</p>
-        <h2 className="intel-title text-base">
-          {bis.spec} vs equipped
-        </h2>
-        <div className="mt-2 flex gap-4 text-sm">
-          <span>
-            <strong className="text-green-400">{bisCount}</strong>
-            <span className="ml-1 text-muted-foreground">at BiS</span>
-          </span>
-          <span>
-            <strong className="text-blue-400">{upgradeCount}</strong>
-            <span className="ml-1 text-muted-foreground">upgrades available</span>
-          </span>
-        </div>
-      </div>
-
-      <ul className="space-y-1">
-        {slots.map((slot) => {
-          const equip = equippedMap.get(slot.slot);
-          const status = getGapStatus(equip?.itemLevel ?? null, slot.best.itemLevel);
-          const diff = equip?.itemLevel != null
-            ? slot.best.itemLevel - equip.itemLevel
-            : slot.best.itemLevel;
-
-          return (
-            <li
-              key={slot.slot}
-              className={cn(
-                "flex items-center gap-3 rounded-lg border px-3 py-2",
-                status === "bis"
-                  ? "border-green-500/20 bg-green-500/5"
-                  : status === "upgrade"
-                    ? "border-blue-500/20 bg-blue-500/5"
-                    : status === "close"
-                      ? "border-yellow-500/20 bg-yellow-500/5"
-                      : "border-border/30",
-              )}
+    <section className="space-y-3" aria-label="Equipped items compared with ForeverDB rankings">
+      <p className="catalog-note">
+        {matches} of {slots.length} ranked slots match the top pick.
+      </p>
+      {!slots.length && <p role="status">No comparable slots were returned.</p>}
+      <ul className="catalog-list">
+        {slots.map(({ slot, current, matches: matchesTop, listed, difference }) => (
+          <li key={slot.slot} className="gear-gap-row">
+            <div>
+              <span className="workspace-label">{foreverDbSlotLabel(slot.slot)}</span>
+              <strong>{current?.name ?? "Empty slot"}</strong>
+              <small>
+                {matchesTop
+                  ? "Matches top pick"
+                  : listed
+                    ? "Ranked alternative"
+                    : current
+                      ? "Different equipped item"
+                      : "No item equipped"}
+              </small>
+            </div>
+            <a
+              href={slot.best.url || `https://foreverdb.net/item/${slot.best.itemId}`}
+              target="_blank"
+              rel="noreferrer"
             >
-              <GapIcon status={status} />
-              <div className="min-w-0 flex-1">
-                <p className="text-xs font-medium text-foreground">
-                  {slotLabel(slot.slot)}
-                </p>
-                {equip ? (
-                  <p className="text-[11px] text-muted-foreground truncate">
-                    {equip.name} · ilvl {equip.itemLevel}
-                  </p>
-                ) : (
-                  <p className="text-[11px] text-muted-foreground">Not equipped</p>
-                )}
-              </div>
-              <div className="shrink-0 text-right">
-                <p className="text-xs font-medium text-foreground">
-                  {(slot.best.name ?? "Unknown").length > 20
-                    ? (slot.best.name ?? "Unknown").slice(0, 18) + "…"
-                    : (slot.best.name ?? "Unknown")}
-                </p>
-                <p className={cn(
-                  "text-[11px]",
-                  status === "bis" ? "text-green-400" : status === "upgrade" ? "text-blue-400" : "text-yellow-400",
-                )}>
-                  {gapLabel(status, diff)}
-                </p>
-              </div>
-              {slot.best.url ? (
-                <a
-                  href={slot.best.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="shrink-0 text-primary hover:text-primary/80"
-                  aria-label={`View ${slot.best.name} on ForeverDB`}
-                >
-                  <ExternalLink className="size-3" />
-                </a>
-              ) : null}
-            </li>
-          );
-        })}
+              <span>
+                <strong>{slot.best.name}</strong>
+                <small>
+                  {difference != null && difference !== 0
+                    ? `${difference > 0 ? "+" : ""}${difference} item level · top pick`
+                    : "Top pick"}
+                </small>
+              </span>
+              {matchesTop ? (
+                <Check size={17} aria-hidden />
+              ) : (
+                <ArrowUpRight size={17} aria-hidden />
+              )}
+            </a>
+          </li>
+        ))}
       </ul>
-
-      <p className="text-[11px] text-muted-foreground">
-        BiS from{" "}
-        <a
-          href="https://foreverdb.net"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="underline hover:text-foreground"
-        >
+      <p className="text-xs text-muted-foreground">
+        Recommendations from{" "}
+        <a className="underline" href="https://foreverdb.net" target="_blank" rel="noreferrer">
           ForeverDB.net
-        </a>{" "}
-        · Equipped data from your hero's armory snapshot.
+        </a>
+        . Item level is shown for comparison.
       </p>
     </section>
   );
-}
-
-/** Map WoW slot types (from armory) to ForeverDB slot keys */
-function mapWowSlotToFdb(slot: string): string | null {
-  const map: Record<string, string | null> = {
-    HEAD: "head",
-    NECK: "neck",
-    SHOULDER: "shoulders",
-    BACK: "back",
-    CHEST: "chest",
-    WRIST: "wrists",
-    HANDS: "hands",
-    WAIST: "waist",
-    LEGS: "legs",
-    FEET: "feet",
-    FINGER_1: "finger",
-    FINGER_2: "finger2",
-    TRINKET_1: "trinket",
-    TRINKET_2: "trinket2",
-    MAIN_HAND: "main-hand",
-    OFF_HAND: "off-hand",
-    RANGED: "ranged",
-    TABARD: null,
-    SHIRT: null,
-  };
-  const mapped = map[slot];
-  if (mapped === null) return null; // non-gear slot (tabard, shirt)
-  return mapped ?? slot.toLowerCase().replace(/_/g, "-");
 }

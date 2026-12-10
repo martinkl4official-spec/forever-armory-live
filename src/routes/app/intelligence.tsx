@@ -9,7 +9,6 @@ import {
   Search,
   SlidersHorizontal,
   Library,
-  type LucideIcon,
   Loader2,
   Swords,
   Trash2,
@@ -89,7 +88,10 @@ const toolIds = ["items", "dungeons", "sets", "spellbook", "changes", "bis", "ga
 const searchSchema = z.object({
   tab: z.enum([...toolIds, "overview", "foreverdb"]).catch("items"),
   hero: z.string().uuid().optional().catch(undefined),
-  q: z.string().trim().max(100).optional().catch(undefined),
+  q: z.preprocess(
+    (value) => typeof value === "number" && Number.isSafeInteger(value) ? String(value) : value,
+    z.string().trim().max(100).optional(),
+  ).catch(undefined),
 });
 
 export const Route = createFileRoute("/app/intelligence")({
@@ -100,7 +102,7 @@ export const Route = createFileRoute("/app/intelligence")({
 });
 
 type IntelTab = (typeof toolIds)[number];
-type Tool = { id: IntelTab; label: string; icon: LucideIcon };
+type Tool = { id: IntelTab; label: string };
 const groups: { name: string; tools: Tool[] }[] = [
   { name: "Discover", tools: [
     { id: "items", label: "Item explorer" },
@@ -376,7 +378,7 @@ function IntelligencePage() {
               {needsEquipment && roster.length > 0 && (
                 <label className="archive-context">
                   <span>Hero</span>
-                  <select value={selectedHero?.id ?? ""} onChange={(e) => {
+                  <select aria-label="Hero" value={selectedHero?.id ?? ""} onChange={(e) => {
                     setManualClass(null);
                     setAllocation({});
                     setSelectedSlot(null);
@@ -389,7 +391,7 @@ function IntelligencePage() {
                 </label>
               )}
               {usesClass && <label className="archive-context"><span>Class</span>
-                <select value={referenceClass ?? classSlug} onChange={(e) => setReferenceClass(e.target.value as ForeverClassSlug)}>
+                <select aria-label="Class" value={referenceClass ?? classSlug} onChange={(e) => setReferenceClass(e.target.value as ForeverClassSlug)}>
                   {FOREVER_CLASS_SLUGS.map((c) => <option key={c} value={c}>{CLASS_LABEL[c]}</option>)}
                 </select>
               </label>}
@@ -398,7 +400,6 @@ function IntelligencePage() {
             {needsEquipment && heroCtxQuery.isError && <p role="alert">Could not load this hero’s armory.</p>}
             <PanelErrorBoundary title={activeTool.label} key={tab}>
               {tab === "items" && <div className="archive-search">
-
                 <ItemExplorer key={q ?? ""} initialQuery={q ?? ""} />
               </div>}
               {tab === "dungeons" && <DungeonIntel />}
@@ -880,7 +881,8 @@ function GearPanel({
             </form>
             {targetId && <div className="archive-comparison" aria-live="polite">
               {targetQuery.isLoading && <p>Loading target item…</p>}
-              {target && <>
+              {target?.hidden && <p>{target.note || "ForeverDB has no verified stats for this item."}</p>}
+              {target && !target.hidden && <>
                 <h4>{target.name}</h4>
                 <dl><dt>Equipped item level</dt><dd>{selected.itemLevel ?? "Unknown"}</dd>
                   <dt>Target item level</dt><dd>{target.itemLevel ?? "Unknown"}</dd></dl>

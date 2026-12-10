@@ -4,7 +4,7 @@
  * Auth: X-API-Key header
  * Rate: 60/min, 10 000/day
  */
-import { foreverDbFetchJson, isForeverDbConfigured } from "./foreverdb";
+import { foreverDbFetchJson } from "./foreverdb";
 
 const BASE = "/api/v1";
 
@@ -16,7 +16,63 @@ export interface FdbMeta {
   attributionRequired?: boolean | undefined;
   client?: string | undefined;
   counts?: Record<string, number> | undefined;
+  limit?: number;
+  offset?: number;
+  total?: number;
+  next?: string | null;
 }
+
+export interface FdbPage {
+  offset: number;
+  total: number | null;
+  nextOffset: number | null;
+}
+
+export function getFdbPage(meta: FdbMeta, requestedOffset: number, received: number): FdbPage {
+  const offset = meta.offset ?? requestedOffset;
+  const total = meta.total ?? null;
+  const next = offset + (meta.limit || received);
+  return {
+    offset,
+    total,
+    nextOffset: received > 0 && (meta.next ? total == null || next < total : false) ? next : null,
+  };
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+
+function validPageMeta(value: unknown): value is FdbMeta {
+  return (
+    isRecord(value) &&
+    typeof value["build"] === "string" &&
+    [value["limit"], value["offset"], value["total"]].every(
+      (field) =>
+        field === undefined ||
+        (typeof field === "number" && Number.isSafeInteger(field) && field >= 0),
+    ) &&
+    (value["next"] == null || typeof value["next"] === "string")
+  );
+}
+
+async function loadFdb<T>(
+  path: string,
+  assertData: (value: unknown) => boolean,
+): Promise<{ ok: true; data: T; meta: FdbMeta } | { ok: false; reason: string }> {
+  const result = await foreverDbFetchJson(path);
+  if (!result.ok) return result;
+  const body = result.data;
+  if (isRecord(body) && validPageMeta(body["meta"]) && assertData(body["data"])) {
+    return { ok: true, data: body["data"] as T, meta: body["meta"] };
+  }
+  return { ok: false, reason: "ForeverDB returned an unexpected data format." };
+}
+
+const isNamedRecord = (value: unknown) =>
+  isRecord(value) && Number.isSafeInteger(value["id"]) && typeof value["name"] === "string";
+
+const isNamedList = (value: unknown) => Array.isArray(value) && value.every(isNamedRecord);
 
 // ─── Items ────────────────────────────────────────────────────────────────
 
@@ -33,7 +89,7 @@ export interface FdbItemEffect {
   text: string;
 }
 
-export interface FdbItem {
+export interface FdbVisibleItem {
   id: number;
   name: string;
   quality: string;
@@ -58,15 +114,45 @@ export interface FdbItem {
   effects: FdbItemEffect[];
   disenchantable: boolean;
   disenchant: null | Record<string, number | string | boolean | null>;
+  hidden?: false;
+  rewardFrom?: { questId: number; name: string; source?: string; url?: string }[];
+  sources?: { key: string; label: string; licence: string; url: string }[];
 }
+
+export interface FdbHiddenItem {
+  id: number;
+  name: string;
+  url: string;
+  hidden: true;
+  note?: string;
+}
+
+export type FdbItem = FdbVisibleItem | FdbHiddenItem;
 
 export async function fdbGetItem(
   itemId: number,
 ): Promise<{ ok: true; item: FdbItem; meta: FdbMeta } | { ok: false; reason: string }> {
-  const res = await foreverDbFetchJson(`${BASE}/items/${itemId}`);
+  const res = await loadFdb<
+    FdbVisibleItem | (Omit<FdbHiddenItem, "name"> & { name: string | null })
+  >(
+    `${BASE}/items/${itemId}`,
+    (value) =>
+      isNamedRecord(value) ||
+      (isRecord(value) && value["hidden"] === true && value["id"] === itemId),
+  );
   if (!res.ok) return res;
-  const r = res.data as { data: FdbItem; meta: FdbMeta };
-  return { ok: true, item: r.data, meta: r.meta };
+  const item = res.data.hidden
+    ? {
+        ...res.data,
+        name: res.data.name || `Item #${itemId}`,
+        url: res.data.url || `https://foreverdb.net/item/${itemId}`,
+      }
+    : res.data;
+  return { ok: true, item, meta: res.meta };
+}
+
+export function fdbGetCatalogStatus() {
+  return loadFdb<Record<string, unknown>>(`${BASE}/meta`, isRecord);
 }
 
 export interface FdbItemSearchResult {
@@ -81,15 +167,25 @@ export interface FdbItemSearchResult {
   url: string;
 }
 
+export interface FdbItemFilters {
+  quality?: number | undefined;
+  maxLevel?: number | undefined;
+}
+
 export async function fdbSearchItems(
   query: string,
   limit = 20,
-): Promise<{ ok: true; items: FdbItemSearchResult[]; meta: FdbMeta } | { ok: false; reason: string }> {
-  const params = new URLSearchParams({ q: query, limit: String(limit) });
-  const res = await foreverDbFetchJson(`${BASE}/items?${params}`);
+  offset = 0,
+  filters?: FdbItemFilters,
+): Promise<
+  { ok: true; items: FdbItemSearchResult[]; meta: FdbMeta } | { ok: false; reason: string }
+> {
+  const params = new URLSearchParams({ q: query, limit: String(limit), offset: String(offset) });
+  if (filters?.quality != null) params.set("quality", String(filters.quality));
+  if (filters?.maxLevel != null) params.set("maxLevel", String(filters.maxLevel));
+  const res = await loadFdb<FdbItemSearchResult[]>(`${BASE}/items?${params}`, isNamedList);
   if (!res.ok) return res;
-  const r = res.data as { data: FdbItemSearchResult[]; meta: FdbMeta };
-  return { ok: true, items: r.data, meta: r.meta };
+  return { ok: true, items: res.data, meta: res.meta };
 }
 
 // ─── BiS ────────────────────────────────────────────────────────────────────
@@ -151,10 +247,20 @@ export interface FdbBisResponse {
 export async function fdbListBisSpecs(): Promise<
   { ok: true; specs: FdbBisSpec[]; meta: FdbMeta } | { ok: false; reason: string }
 > {
-  const res = await foreverDbFetchJson(`${BASE}/bis`);
+  const res = await loadFdb<FdbBisSpec[]>(
+    `${BASE}/bis`,
+    (data) =>
+      Array.isArray(data) &&
+      data.every(
+        (entry) =>
+          isRecord(entry) &&
+          typeof entry["id"] === "string" &&
+          typeof entry["class"] === "string" &&
+          typeof entry["spec"] === "string",
+      ),
+  );
   if (!res.ok) return res;
-  const r = res.data as { data: FdbBisSpec[]; meta: FdbMeta };
-  return { ok: true, specs: r.data, meta: r.meta };
+  return { ok: true, specs: res.data, meta: res.meta };
 }
 
 export async function fdbGetBis(
@@ -167,10 +273,16 @@ export async function fdbGetBis(
   if (opts?.easy) params.set("easy", "1");
   if (opts?.side) params.set("side", opts.side);
   const qs = params.toString() ? `?${params}` : "";
-  const res = await foreverDbFetchJson(`${BASE}/bis/${specId}${qs}`);
+  const res = await loadFdb<FdbBisResponse>(
+    `${BASE}/bis/${encodeURIComponent(specId)}${qs}`,
+    (data) =>
+      isRecord(data) &&
+      Array.isArray(data["slots"]) &&
+      typeof data["class"] === "string" &&
+      typeof data["spec"] === "string",
+  );
   if (!res.ok) return res;
-  const r = res.data as { data: FdbBisResponse; meta: FdbMeta };
-  return { ok: true, bis: r.data, meta: r.meta };
+  return { ok: true, bis: res.data, meta: res.meta };
 }
 
 // ─── Dungeons ───────────────────────────────────────────────────────────────
@@ -178,8 +290,10 @@ export async function fdbGetBis(
 export interface FdbDungeonStub {
   id: number;
   name: string;
-  type: string;
-  levels: string | null;
+  kind: string;
+  level: number | null;
+  levelRange: [number, number] | null;
+  players: number | null;
   url: string;
 }
 
@@ -191,22 +305,20 @@ export interface FdbDungeonDrop {
   itemLevel: number;
   slot: string | null;
   seenInForever: boolean;
-  boss: string | null;
-  url: string;
+  sourceNote?: string;
+  icon?: string | null;
+  dropChancePercent?: number;
+  dropChanceKills?: number;
 }
 
-export interface FdbDungeonDetail {
-  id: number;
-  name: string;
-  type: string;
-  levels: string | null;
-  url: string;
-  bosses?: Array<{
-    id: number;
+export interface FdbDungeonDetail extends FdbDungeonStub {
+  bosses: Array<{
+    encounterId: number;
     name: string;
-    drops: FdbDungeonDrop[];
-  }> | undefined;
-  drops?: FdbDungeonDrop[] | undefined;
+    loot?: FdbDungeonDrop[];
+  }>;
+  trashLoot?: FdbDungeonDrop[];
+  notableLoot?: { itemId: number; name: string; why?: string[] }[];
 }
 
 export async function fdbListDungeons(opts?: {
@@ -215,31 +327,29 @@ export async function fdbListDungeons(opts?: {
   { ok: true; dungeons: FdbDungeonStub[]; meta: FdbMeta } | { ok: false; reason: string }
 > {
   const params = new URLSearchParams({ limit: String(opts?.limit ?? 50) });
-  const res = await foreverDbFetchJson(`${BASE}/dungeons?${params}`);
+  const res = await loadFdb<FdbDungeonStub[]>(`${BASE}/dungeons?${params}`, isNamedList);
   if (!res.ok) return res;
-  const r = res.data as { data: FdbDungeonStub[]; meta: FdbMeta };
-  return { ok: true, dungeons: r.data, meta: r.meta };
+  return { ok: true, dungeons: res.data, meta: res.meta };
 }
 
 export async function fdbGetDungeon(
   id: number,
 ): Promise<{ ok: true; dungeon: FdbDungeonDetail; meta: FdbMeta } | { ok: false; reason: string }> {
-  const res = await foreverDbFetchJson(`${BASE}/dungeons/${id}`);
+  const res = await loadFdb<FdbDungeonDetail>(
+    `${BASE}/dungeons/${id}?loot=full`,
+    (data) => isRecord(data) && isNamedRecord(data) && Array.isArray(data["bosses"]),
+  );
   if (!res.ok) return res;
-  const r = res.data as { data: FdbDungeonDetail; meta: FdbMeta };
-  return { ok: true, dungeon: r.data, meta: r.meta };
+  return { ok: true, dungeon: res.data, meta: res.meta };
 }
 
 // ─── Classes / Talents ──────────────────────────────────────────────────────
 
 export interface FdbClassAbility {
-  id: number;
   name: string;
-  rank: number;
-  level: number;
-  description: string | null;
-  spellId: number | null;
-  icon: string | null;
+  line: string;
+  learned: string;
+  ranks: { rank: string; level: number | null; spellId: number }[];
 }
 
 export interface FdbClassTalent {
@@ -264,17 +374,32 @@ export interface FdbClassTree {
 export interface FdbClassDetail {
   id: number;
   name: string;
-  trees: FdbClassTree[];
+  talentTrees: FdbClassTree[];
   abilities: FdbClassAbility[];
 }
 
 export async function fdbGetClass(
   name: string,
 ): Promise<{ ok: true; classData: FdbClassDetail; meta: FdbMeta } | { ok: false; reason: string }> {
-  const res = await foreverDbFetchJson(`${BASE}/classes/${name.toLowerCase()}`);
+  const res = await loadFdb<FdbClassDetail>(
+    `${BASE}/classes/${encodeURIComponent(name.trim().toLowerCase())}`,
+    (data) => isRecord(data) && isNamedRecord(data) && Array.isArray(data["abilities"]),
+  );
   if (!res.ok) return res;
-  const r = res.data as { data: FdbClassDetail; meta: FdbMeta };
-  return { ok: true, classData: r.data, meta: r.meta };
+  return { ok: true, classData: res.data, meta: res.meta };
+}
+
+export interface FdbSpell {
+  id: number;
+  name: string;
+  description: string | null;
+  icon: string | null;
+  school: string | null;
+  url: string;
+}
+
+export async function fdbGetSpell(id: number) {
+  return loadFdb<FdbSpell>(`${BASE}/spells/${id}`, isNamedRecord);
 }
 
 // ─── Buffs & nerfs ──────────────────────────────────────────────────────────
@@ -295,104 +420,113 @@ export async function fdbGetBuffsNerfs(opts?: {
   className?: string;
   direction?: "buff" | "nerf" | "changed" | "new" | "removed";
   limit?: number;
+  offset?: number;
 }): Promise<
   { ok: true; entries: FdbBuffNerfEntry[]; meta: FdbMeta } | { ok: false; reason: string }
 > {
-  const params = new URLSearchParams({ limit: String(opts?.limit ?? 25) });
+  const params = new URLSearchParams({
+    limit: String(opts?.limit ?? 25),
+    offset: String(opts?.offset ?? 0),
+  });
   if (opts?.className) params.set("class", opts.className.toLowerCase());
   if (opts?.direction) params.set("direction", opts.direction);
-  const res = await foreverDbFetchJson(`${BASE}/buffs-nerfs?${params}`);
+  const res = await loadFdb<FdbBuffNerfEntry[]>(
+    `${BASE}/buffs-nerfs?${params}`,
+    (data) =>
+      Array.isArray(data) &&
+      data.every((entry) => isRecord(entry) && typeof entry["name"] === "string"),
+  );
   if (!res.ok) return res;
-  const r = res.data as { data: FdbBuffNerfEntry[]; meta: FdbMeta };
-  return { ok: true, entries: r.data, meta: r.meta };
+  return { ok: true, entries: res.data, meta: res.meta };
 }
 
 // ─── Item Sets ──────────────────────────────────────────────────────────────
 
-export interface FdbItemSetPiece {
-  itemId: number;
-  name: string;
-  slot: string;
-  url: string;
-}
-
 export interface FdbItemSetBonus {
   pieces: number;
-  description: string;
+  spellId: number;
+  text: string;
 }
 
 export interface FdbItemSetDetail {
   id: number;
   name: string;
   url: string;
-  pieces: FdbItemSetPiece[];
+  items: number[];
   bonuses: FdbItemSetBonus[];
+  betaEvent?: boolean;
+  speculation?: boolean;
+  speculationReasons?: string[];
 }
 
 export async function fdbSearchItemSets(
   query: string,
+  offset = 0,
 ): Promise<
-  { ok: true; sets: Array<{ id: number; name: string; url: string }>; meta: FdbMeta } | { ok: false; reason: string }
+  | { ok: true; sets: Array<{ id: number; name: string; url: string }>; meta: FdbMeta }
+  | { ok: false; reason: string }
 > {
-  const params = new URLSearchParams({ q: query, limit: "10" });
-  const res = await foreverDbFetchJson(`${BASE}/itemsets?${params}`);
+  const params = new URLSearchParams({ q: query, limit: "20", offset: String(offset) });
+  const res = await loadFdb<Array<{ id: number; name: string; url: string }>>(
+    `${BASE}/itemsets?${params}`,
+    isNamedList,
+  );
   if (!res.ok) return res;
-  const r = res.data as {
-    data: Array<{ id: number; name: string; url: string }>;
-    meta: FdbMeta;
-  };
-  return { ok: true, sets: r.data, meta: r.meta };
+  return { ok: true, sets: res.data, meta: res.meta };
 }
 
 export async function fdbGetItemSet(
   id: number,
 ): Promise<{ ok: true; set: FdbItemSetDetail; meta: FdbMeta } | { ok: false; reason: string }> {
-  const res = await foreverDbFetchJson(`${BASE}/itemsets/${id}`);
+  const res = await loadFdb<FdbItemSetDetail>(
+    `${BASE}/itemsets/${id}`,
+    (data) =>
+      isRecord(data) &&
+      isNamedRecord(data) &&
+      Array.isArray(data["items"]) &&
+      data["items"].every(Number.isSafeInteger) &&
+      Array.isArray(data["bonuses"]),
+  );
   if (!res.ok) return res;
-  const r = res.data as { data: FdbItemSetDetail; meta: FdbMeta };
-  return { ok: true, set: r.data, meta: r.meta };
+  return { ok: true, set: res.data, meta: res.meta };
 }
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
-/** Convert class name → BiS spec ID prefix, e.g. "Warrior" → "warrior" */
-export function classToBisPrefix(className: string): string {
-  return className.trim().toLowerCase().replace(/\s+/g, "-");
-}
-
-/** Map a hero's class+spec to a ForeverDB BiS spec ID */
-export function heroToBisSpecId(
-  className: string,
-  spec: string | null | undefined,
-): string | null {
-  if (!isForeverDbConfigured()) return null;
-  const cls = classToBisPrefix(className);
-  if (!cls) return null;
-  if (!spec) return null;
-  const specSlug = spec.trim().toLowerCase().replace(/\s+/g, "-");
-  return `${cls}-${specSlug}`;
-}
+export { classToBisPrefix, heroToBisSpecId } from "../foreverdb-slots";
 
 /** Quality ID → Tailwind/Eclipse quality class */
 export function qualityIdToClass(qualityId: number): string {
   switch (qualityId) {
-    case 1: return "text-muted-foreground"; // Common
-    case 2: return "text-green-500";       // Uncommon
-    case 3: return "text-blue-400";         // Rare
-    case 4: return "text-purple-400";       // Epic
-    case 5: return "text-yellow-400";       // Legendary
-    default: return "text-foreground";
+    case 1:
+      return "text-muted-foreground"; // Common
+    case 2:
+      return "text-green-500"; // Uncommon
+    case 3:
+      return "text-blue-400"; // Rare
+    case 4:
+      return "text-purple-400"; // Epic
+    case 5:
+      return "text-yellow-400"; // Legendary
+    default:
+      return "text-foreground";
   }
 }
 
 /** Quality ID → hex color (matches Eclipse qualityColor) */
 export function qualityIdToHex(qualityId: number): string {
   switch (qualityId) {
-    case 1: return "#9d9d9d";
-    case 2: return "#1eff00";
-    case 3: return "#0070dd";
-    case 4: return "#a335ee";
-    case 5: return "#ff8000";
-    default: return "#ffffff";
+    case 1:
+      return "#9d9d9d";
+    case 2:
+      return "#1eff00";
+    case 3:
+      return "#0070dd";
+    case 4:
+      return "#a335ee";
+    case 5:
+      return "#ff8000";
+    default:
+      return "#ffffff";
   }
 }
