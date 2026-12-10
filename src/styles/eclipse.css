@@ -594,15 +594,9 @@ html[data-eclipse-density="compact"] .intel-stat-row {
   opacity: 0.55;
 }
 
-html[data-eclipse-fab="hidden"] .eclipse-fab {
-  display: none !important;
-}
-
 @media print {
   .journey-topbar,
   .app-tabs,
-  .eclipse-fab,
-  .QuickFab,
   nav,
   [data-print-hide] {
     display: none !important;

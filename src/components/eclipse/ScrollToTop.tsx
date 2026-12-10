@@ -7,7 +7,7 @@ export function ScrollToTop() {
 
   useEffect(() => {
     const nodes = document.querySelectorAll(
-      ".eclipse-scroll, .hero-scroll, .armory-scroll, .intel-scroll",
+      ".rb-content, .public-page, .eclipse-scroll, .hero-scroll, .armory-scroll, .intel-scroll",
     );
     nodes.forEach((node) => {
       if (node instanceof HTMLElement) node.scrollTop = 0;

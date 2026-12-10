@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate, useRouter } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { Loader2, LogOut } from "lucide-react";
@@ -8,6 +9,7 @@ import { signOut } from "@/lib/journey.functions";
 
 export function SignOutButton() {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const navigate = useNavigate();
   const run = useServerFn(signOut);
   const [pending, setPending] = useState(false);
@@ -16,6 +18,7 @@ export function SignOutButton() {
     setPending(true);
     try {
       await run();
+      queryClient.clear();
       await router.invalidate();
       await navigate({ to: "/welcome", viewTransition: true });
     } finally {

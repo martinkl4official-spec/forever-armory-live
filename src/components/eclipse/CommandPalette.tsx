@@ -30,11 +30,12 @@ export function CommandPalette() {
   const [active, setActive] = useState(0);
 
   const items = useMemo<PaletteItem[]>(() => {
+    if (!open) return [];
     const base: PaletteItem[] = [
       {
         id: "home",
         label: "Home",
-        hint: "Command center",
+        hint: "Personal overview",
         keywords: "home dashboard roster",
         run: () => void navigate({ to: "/app", viewTransition: true }),
       },
@@ -55,7 +56,7 @@ export function CommandPalette() {
       {
         id: "social",
         label: "Social",
-        hint: "Warband pulse",
+        hint: "Friends and invitations",
         keywords: "social friends warband",
         run: () => void navigate({ to: "/app/social", viewTransition: true }),
       },
@@ -95,7 +96,7 @@ export function CommandPalette() {
         run: () =>
           void navigate({
             to: "/app/intelligence",
-            search: { tab: "foreverdb" },
+            search: { tab: "bis" },
             viewTransition: true,
           }),
       },
@@ -107,7 +108,7 @@ export function CommandPalette() {
         run: () =>
           void navigate({
             to: "/app/intelligence",
-            search: { tab: "foreverdb" },
+            search: { tab: "spellbook" },
             viewTransition: true,
           }),
       },
@@ -116,7 +117,8 @@ export function CommandPalette() {
         label: "Personal Journey",
         hint: "Hero milestones & achievements",
         keywords: "journey milestones achievements hero",
-        run: () => void navigate({ to: "/app/heroes", viewTransition: true }),
+        run: () =>
+          void navigate({ to: "/app/heroes", search: { view: "journey" }, viewTransition: true }),
       },
       {
         id: "wishlist",
@@ -126,7 +128,7 @@ export function CommandPalette() {
         run: () =>
           void navigate({
             to: "/app/intelligence",
-            search: { tab: "foreverdb" },
+            search: { tab: "wishlist" },
             viewTransition: true,
           }),
       },
@@ -163,18 +165,20 @@ export function CommandPalette() {
       },
     ];
 
-    const recents = loadRecentLookups().slice(0, 5).map((r) => ({
-      id: `recent-${r.first}-${r.last}`,
-      label: `${r.first} ${r.last}`,
-      hint: "Recent lookup",
-      keywords: `lookup recent ${r.first} ${r.last}`.toLowerCase(),
-      run: () =>
-        void navigate({
-          to: "/lookup",
-          search: { first: r.first, last: r.last },
-          viewTransition: true,
-        }),
-    }));
+    const recents = loadRecentLookups()
+      .slice(0, 5)
+      .map((r) => ({
+        id: `recent-${r.first}-${r.last}`,
+        label: `${r.first} ${r.last}`,
+        hint: "Recent lookup",
+        keywords: `lookup recent ${r.first} ${r.last}`.toLowerCase(),
+        run: () =>
+          void navigate({
+            to: "/lookup",
+            search: { first: r.first, last: r.last },
+            viewTransition: true,
+          }),
+      }));
 
     const last = loadLastEclipseRoute();
     const resume: PaletteItem[] =
@@ -193,7 +197,7 @@ export function CommandPalette() {
         : [];
 
     return [...resume, ...base, ...recents];
-  }, [navigate, router]);
+  }, [navigate, router, open]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -262,7 +266,7 @@ export function CommandPalette() {
       <DialogContent variant="center" className="gap-3 p-4 sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>Command palette</DialogTitle>
-          <DialogDescription>Jump anywhere in Eclipse. Ctrl/Cmd+K anytime.</DialogDescription>
+          <DialogDescription>Search heroes, tools and destinations.</DialogDescription>
         </DialogHeader>
         <label className="flex items-center gap-2 rounded-xl border border-border/70 bg-background px-3 py-2">
           <Search className="size-4 shrink-0 text-muted-foreground" aria-hidden />

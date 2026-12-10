@@ -1,17 +1,16 @@
 import { useState } from "react";
-import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { ArrowRight, Loader2, LogIn, Sparkles } from "lucide-react";
+import { ArrowRight, Loader2 } from "lucide-react";
 
-import { BrandMark } from "@/components/eclipse/BrandMark";
-import { Button } from "@/components/ui/button";
+import { PublicHeader } from "@/components/journey/PublicHeader";
+import { SearchBar } from "@/components/wow/SearchBar";
 import { guardJourney } from "@/lib/journey-guard";
 import { markWelcomeSeen } from "@/lib/journey.functions";
-import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/welcome")({
   beforeLoad: () => guardJourney(["welcome"]),
-  head: () => ({ meta: [{ title: "Forever Armory Eclipse — Welcome" }] }),
+  head: () => ({ meta: [{ title: "Forever Armory — World of Warcraft Forever EU" }] }),
   component: Welcome,
 });
 
@@ -31,63 +30,31 @@ function Welcome() {
   }
 
   return (
-    <main className="eclipse-welcome eclipse-root">
-      <div className="eclipse-welcome-aurora" aria-hidden />
-      <div className="eclipse-welcome-content">
-        <div
-          className={cn(
-            "mx-auto flex w-full max-w-lg flex-col items-center gap-8 text-center transition-opacity",
-            leaving && "opacity-60",
-          )}
-        >
-          <header className="eclipse-brand-mark animate-fade-up">
-            <BrandMark />
-            <p className="eclipse-sub mx-auto mt-2 max-w-md">
-              Your Forever EU companion — armory, talents, gear plans, and warband social in one
-              cinematic atlas.
-            </p>
-          </header>
-
-          <div className="animate-fade-up flex w-full flex-col gap-3 sm:flex-row sm:justify-center [--delay:80ms]">
-            <Button
-              variant="hero"
-              size="lg"
-              onClick={start}
-              disabled={leaving}
-              className="h-12 w-full sm:w-auto sm:min-w-[12rem]"
-            >
-              {leaving ? <Loader2 className="animate-spin" /> : <Sparkles aria-hidden />}
-              Start Journey
-              {!leaving && <ArrowRight aria-hidden />}
-            </Button>
-            <Button asChild variant="outline" className="h-12 w-full sm:w-auto sm:min-w-[10rem]">
-              <Link to="/auth" search={{ mode: "login" }} viewTransition>
-                <LogIn aria-hidden />
-                Log in
-              </Link>
-            </Button>
+    <div className="public-page">
+      <PublicHeader />
+      <main className="public-wrap public-entry">
+        <section className="public-landscape">
+          <img src="/art/armory-pass.webp" alt="" fetchPriority="high" />
+          <div className="public-intro">
+            <p className="public-overline">World of Warcraft Forever · EU</p>
+            <h1>Forever Armory</h1>
+            <p>Your characters, equipment and builds for Forever EU.</p>
+            <button type="button" className="public-cta" disabled={leaving} onClick={start}>
+              Create account{" "}
+              {leaving ? <Loader2 className="animate-spin" size={17} /> : <ArrowRight size={17} />}
+            </button>
           </div>
-
-          <ul className="animate-fade-up eclipse-chip-row justify-center [--delay:140ms]">
-            <li className="eclipse-chip">Official Blizzard armory</li>
-            <li className="eclipse-chip">Forever talent calculator</li>
-            <li className="eclipse-chip">Gear & build library</li>
-            <li className="eclipse-chip">Warband social</li>
-            <li className="eclipse-chip">Azeroth Advisor</li>
-            <li className="eclipse-chip">Ctrl/Cmd+K palette</li>
-          </ul>
-
-          <div className="animate-fade-up eclipse-panel w-full text-left [--delay:180ms]">
-            <p className="eclipse-kicker">What&apos;s new in Eclipse</p>
-            <ul className="mt-2 space-y-1.5 text-sm text-muted-foreground">
-              <li>Cinematic command center Home with live social pulse</li>
-              <li>Intelligence Progression + rule-based Advisor</li>
-              <li>Hero compare, Settings, shareable talent builds</li>
-              <li>Smoother shell scrolling and mobile quick actions</li>
-            </ul>
+        </section>
+        <section className="public-search">
+          <div>
+            <h2>Find a character</h2>
           </div>
-        </div>
-      </div>
-    </main>
+          <SearchBar
+            compact
+            onSearch={(first, last) => void navigate({ to: "/lookup", search: { first, last } })}
+          />
+        </section>
+      </main>
+    </div>
   );
 }

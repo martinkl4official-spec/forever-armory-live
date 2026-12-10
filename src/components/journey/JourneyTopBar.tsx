@@ -3,13 +3,24 @@ import { Link } from "@tanstack/react-router";
 import { ChevronDown, Compass, Search, Settings, UserRound } from "lucide-react";
 
 import { BrandMark } from "@/components/eclipse/BrandMark";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import type { Profile } from "@/lib/journey-types";
 import { AppTabs, type AppArea } from "./AppTabs";
 import { PlayerBadge } from "./PlayerBadge";
 import { SignOutButton } from "./SignOutButton";
 
-export function JourneyTopBar({ profile, active, socialBadge = 0 }: {
+export function JourneyTopBar({
+  profile,
+  active,
+  socialBadge = 0,
+}: {
   profile: Profile | null;
   active?: AppArea;
   socialBadge?: number;
@@ -18,21 +29,45 @@ export function JourneyTopBar({ profile, active, socialBadge = 0 }: {
   return (
     <header className="rb-bar">
       <div className="rb-bar-inner">
-        <Link to="/app" viewTransition aria-label="Forever Armory home"><BrandMark /></Link>
+        <Link to="/app" viewTransition aria-label="Forever Armory home">
+          <BrandMark />
+        </Link>
         {active && <AppTabs active={active} socialBadge={socialBadge} />}
         <div className="rb-bar-actions">
-          <button type="button" className="rb-icon-button" aria-label="Search the armory" title="Search the armory (Ctrl/Cmd+K)" onClick={() => window.dispatchEvent(new Event("eclipse:open-palette"))}><Search size={19} aria-hidden /></button>
+          <button
+            type="button"
+            className="rb-icon-button"
+            aria-label="Search the armory"
+            title="Find a page or tool (Ctrl/Cmd+K)"
+            onClick={() => window.dispatchEvent(new Event("eclipse:open-palette"))}
+          >
+            <Search size={19} aria-hidden />
+            <span>Search</span>
+          </button>
           <Dialog open={accountOpen} onOpenChange={setAccountOpen}>
             <DialogTrigger asChild>
               <button type="button" className="rb-account" aria-label="Open account menu">
-                <UserRound size={16} aria-hidden /><span>{profile?.username ?? "Account"}</span><ChevronDown size={13} aria-hidden />
+                <UserRound size={16} aria-hidden />
+                <span>{profile?.username ?? "Account"}</span>
+                <ChevronDown size={13} aria-hidden />
               </button>
             </DialogTrigger>
             <DialogContent variant="sheet" className="rb-account-sheet">
-              <DialogHeader><DialogTitle>Account</DialogTitle><DialogDescription className="sr-only">Player ID, settings and sign out.</DialogDescription></DialogHeader>
+              <DialogHeader>
+                <DialogTitle>Account</DialogTitle>
+                <DialogDescription className="sr-only">
+                  Player ID, settings and sign out.
+                </DialogDescription>
+              </DialogHeader>
               {profile && <PlayerBadge profile={profile} />}
-              <Link to="/app/settings" onClick={()=>setAccountOpen(false)}><Settings size={17} />Settings</Link>
-              <Link to="/lookup" onClick={()=>setAccountOpen(false)}><Compass size={17} />Character lookup</Link>
+              <Link to="/app/settings" onClick={() => setAccountOpen(false)}>
+                <Settings size={17} />
+                Settings
+              </Link>
+              <Link to="/lookup" onClick={() => setAccountOpen(false)}>
+                <Compass size={17} />
+                Character lookup
+              </Link>
               <SignOutButton />
             </DialogContent>
           </Dialog>

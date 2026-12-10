@@ -54,6 +54,7 @@ export function PwaShell({ children }: { children: ReactNode }) {
   return (
     <>
       <div
+        aria-hidden={!offline}
         role="status"
         aria-live="polite"
         className={cn(

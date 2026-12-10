@@ -1,0 +1,413 @@
+.public-page {
+  height: 100dvh;
+  overflow-y: auto;
+  background: var(--background);
+  color: var(--foreground);
+}
+.public-header {
+  border-bottom: 1px solid var(--border);
+  padding-top: env(safe-area-inset-top);
+}
+.public-header > div,
+.public-wrap {
+  width: min(100%, 78rem);
+  margin-inline: auto;
+  padding-inline: max(clamp(1rem, 3vw, 2.5rem), env(safe-area-inset-left))
+    max(clamp(1rem, 3vw, 2.5rem), env(safe-area-inset-right));
+}
+.public-header > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 4.4rem;
+}
+.public-header .rb-brand span {
+  display: inline;
+  font-size: 1.12rem;
+}
+.public-header nav {
+  display: flex;
+  align-items: center;
+  gap: clamp(0.65rem, 2.5vw, 2rem);
+  font-size: 0.85rem;
+}
+.public-header nav a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  color: var(--muted-foreground);
+}
+.public-header nav a:hover,
+.public-header nav a[aria-current="page"] {
+  color: var(--primary);
+}
+.public-header .public-login {
+  color: var(--foreground);
+}
+.public-wrap {
+  padding-block: clamp(1rem, 2.4vw, 2rem) max(2rem, env(safe-area-inset-bottom));
+}
+.public-landscape {
+  isolation: isolate;
+  position: relative;
+  display: grid;
+  align-items: end;
+  min-height: clamp(25rem, 55vh, 37rem);
+  background: #262721;
+  overflow: hidden;
+  border-radius: 0.45rem;
+}
+.public-landscape > img,
+.public-auth-art img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.public-landscape > img {
+  z-index: -2;
+}
+.public-landscape:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(90deg, rgba(8, 11, 10, 0.72), rgba(8, 11, 10, 0.08) 72%),
+    linear-gradient(0deg, #10130f85, transparent 58%);
+}
+.public-intro {
+  padding: clamp(1.35rem, 4.5vw, 4rem);
+  max-width: 48rem;
+}
+.public-overline {
+  font: 650 0.7rem/1.5 var(--font-sans);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--primary);
+}
+.public-intro h1,
+.lookup-heading h1,
+.warband-header h1,
+.public-auth-title {
+  font: 400 clamp(2.6rem, 6.8vw, 5.8rem)/1.01 var(--font-display);
+  letter-spacing: -0.047em;
+  margin: 0.65rem 0 1rem;
+}
+.public-intro > p:not(.public-overline) {
+  font-size: clamp(0.98rem, 1.35vw, 1.13rem);
+  max-width: 34ch;
+  line-height: 1.55;
+  color: #ebe7d9;
+}
+.public-cta {
+  display: inline-flex;
+  min-height: 46px;
+  align-items: center;
+  gap: 1.3rem;
+  padding: 0.7rem 1.15rem;
+  border-radius: 0.3rem;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-weight: 700;
+  font-size: 0.88rem;
+  margin-top: 1.6rem;
+  cursor: pointer;
+}
+.public-cta:hover {
+  filter: brightness(1.08);
+}
+.public-search,
+.lookup-heading,
+.warband-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+}
+.public-search {
+  margin-top: 1.6rem;
+  border-block: 1px solid var(--border);
+  padding-block: clamp(1.35rem, 3vw, 2.5rem);
+}
+.public-search h2,
+.lookup-message h2 {
+  font: 400 clamp(1.55rem, 3vw, 2.2rem)/1.2 var(--font-display);
+  letter-spacing: -0.035em;
+}
+.public-search p,
+.lookup-heading p:not(.public-overline),
+.lookup-message p {
+  color: var(--muted-foreground);
+  margin-top: 0.4rem;
+  line-height: 1.5;
+}
+.public-page [role="search"] {
+  max-width: 29rem;
+}
+.public-page [role="search"] > div {
+  border-radius: 0.4rem;
+  background: var(--surface);
+  box-shadow: none;
+}
+.public-page [role="search"] label {
+  background: transparent;
+}
+.public-page [role="search"] button,
+.public-auth-form button[type="submit"] {
+  background: var(--primary);
+  color: var(--primary-foreground);
+  border-radius: 0.3rem;
+  box-shadow: none;
+}
+.public-auth {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  align-items: stretch;
+  min-height: min(76dvh, 43rem);
+}
+.public-auth-art {
+  position: relative;
+  overflow: hidden;
+  border-radius: 0.4rem;
+}
+.public-auth-art img {
+  object-position: 77% center;
+}
+.public-auth-form {
+  align-self: center;
+  width: min(100%, 26rem);
+  margin: auto;
+  padding: 2rem 1rem;
+}
+.public-auth-title,
+.warband-header h1 {
+  font-size: clamp(2rem, 4vw, 3rem);
+}
+.public-auth-form input {
+  background: var(--surface);
+}
+.lookup-heading {
+  position: relative;
+  isolation: isolate;
+  min-height: 18rem;
+  flex-direction: column;
+  align-items: start;
+  justify-content: center;
+  gap: 1rem;
+  padding: clamp(1.3rem, 4vw, 3rem);
+  background:
+    linear-gradient(90deg, #13150ff2, #171914a6 56%, #13150f15),
+    url("/art/archive.webp") right center / cover;
+  border-radius: 0.4rem;
+}
+.lookup-heading.compact {
+  background: var(--surface);
+  min-height: 0;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.15rem;
+}
+.lookup-heading h1 {
+  font-size: clamp(2.25rem, 5vw, 4.2rem);
+}
+.lookup-heading.compact h1 {
+  font-size: 1.65rem;
+  margin: 0.25rem 0;
+}
+.lookup-suggestions {
+  margin: 0.75rem 0;
+}
+.lookup-suggestions summary,
+.lookup-suggestions button {
+  min-height: 44px;
+  align-content: center;
+  cursor: pointer;
+}
+.lookup-suggestions button {
+  padding-inline: 0.6rem;
+  color: var(--primary);
+}
+.lookup-suggestions,
+.lookup-message {
+  font-size: 0.9rem;
+  color: var(--muted-foreground);
+}
+.lookup-message {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 2rem 1rem;
+}
+.warband-page {
+  max-width: 48rem;
+  margin: auto;
+  display: grid;
+  gap: 1rem;
+  padding-block: 1rem;
+}
+.warband-header small {
+  color: var(--muted-foreground);
+}
+.warband-add {
+  border-block: 1px solid var(--border);
+}
+.warband-add summary {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-height: 54px;
+  color: var(--primary);
+  cursor: pointer;
+}
+.warband-add form {
+  padding: 0 0 1rem;
+}
+.warband-page .eclipse-panel {
+  box-shadow: none;
+  background: none;
+  border: 0;
+  border-radius: 0;
+}
+.warband-page section.eclipse-panel {
+  padding: 0;
+}
+.warband-nav {
+  display: flex;
+  gap: 1.5rem;
+  border-bottom: 1px solid var(--border);
+}
+.warband-nav a {
+  padding: 0.6rem 0;
+  min-height: 44px;
+  color: var(--muted-foreground);
+  border-bottom: 2px solid transparent;
+}
+.warband-nav a[data-selected="true"] {
+  border-color: var(--primary);
+  color: var(--foreground);
+}
+.warband-empty {
+  color: var(--muted-foreground);
+  padding-block: 1rem;
+}
+.rb-onboarding .eclipse-scroll {
+  overflow: visible;
+}
+@media (max-width: 767px) {
+  .public-header > div {
+    min-height: 3.5rem;
+  }
+  .public-header nav {
+    font-size: 0.78rem;
+  }
+  .public-header .rb-brand {
+    gap: 0.26rem;
+  }
+  .public-header .rb-brand span {
+    font-size: 0.94rem;
+  }
+  .public-landscape {
+    min-height: 29rem;
+  }
+  .public-landscape > img {
+    object-position: 77% center;
+  }
+  .public-landscape:before {
+    background: linear-gradient(0deg, #0d100efa 0%, #10150ec7 40%, transparent 84%);
+  }
+  .public-search,
+  .lookup-heading.compact {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  .public-page [role="search"] {
+    max-width: none;
+  }
+  .public-auth {
+    display: block;
+  }
+  .public-auth-art {
+    height: clamp(6rem, 23vh, 12rem);
+  }
+  .public-auth-art img {
+    object-position: 70% 40%;
+  }
+  .public-auth-form {
+    padding: 1.35rem 0;
+  }
+  .public-search {
+    margin-top: 1rem;
+  }
+  .warband-header {
+    align-items: start;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+}
+@media (max-width: 360px) {
+  .public-header nav {
+    gap: 0.6rem;
+  }
+  .public-header .public-login svg {
+    display: none;
+  }
+  .public-header .rb-brand img {
+    width: 1.45rem;
+    height: 1.45rem;
+  }
+}
+.lookup-wrap #armory {
+  min-width: 0;
+  width: 100%;
+}
+.lookup-wrap .armory-spread {
+  min-width: 0;
+  width: 100%;
+}
+.public-intro h1 {
+  font-size: clamp(2.6rem, 6.2vw, 5.25rem);
+}
+.public-search {
+  margin-top: 0;
+  border-top: 0;
+}
+.warband-page .eclipse-list-item {
+  background: transparent;
+  box-shadow: none;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+}
+.public-entry .public-landscape {
+  min-height: 0;
+  align-items: center;
+  background: var(--surface);
+  grid-template-columns: minmax(0, 1fr);
+}
+.public-entry .public-landscape > img {
+  position: relative;
+  grid-area: 1/1;
+  min-height: 23rem;
+  object-position: 72% center;
+}
+.public-entry .public-intro {
+  grid-area: 1/1;
+}
+@media (min-width: 850px) {
+  .public-entry .public-landscape {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  }
+  .public-entry .public-landscape > img {
+    grid-area: 1/2;
+    min-height: 29rem;
+  }
+  .public-entry .public-landscape::before {
+    display: none;
+  }
+}

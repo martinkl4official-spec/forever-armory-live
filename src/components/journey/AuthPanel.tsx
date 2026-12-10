@@ -1,4 +1,5 @@
 import { useId, useState, type ChangeEvent, type FormEvent, type ReactNode } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate, useRouter } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
@@ -16,13 +17,13 @@ type FieldErrors = Partial<Record<Field, string>>;
 
 const COPY: Record<AuthMode, { title: string; subtitle: string; submit: string }> = {
   register: {
-    title: "Forge your Player ID",
-    subtitle: "Join Forever Armory Eclipse — armory, talents, and warband in one place.",
-    submit: "Begin the Journey",
+    title: "Create your account",
+    subtitle: "Save your heroes and builds with your own Player ID.",
+    submit: "Create account",
   },
   login: {
-    title: "Return to Azeroth",
-    subtitle: "Pick up your heroes, Intelligence, and social pulse.",
+    title: "Welcome back",
+    subtitle: "Log in to open your armory.",
     submit: "Log In",
   },
 };
@@ -35,6 +36,7 @@ export function AuthPanel({
   onModeChange: (mode: AuthMode) => void;
 }) {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const navigate = useNavigate();
   const runSignUp = useServerFn(signUp);
   const runSignIn = useServerFn(signIn);
@@ -104,6 +106,7 @@ export function AuthPanel({
         return;
       }
 
+      queryClient.clear();
       await router.invalidate();
       await navigate({ to: "/", viewTransition: true });
     } catch (error) {
@@ -115,14 +118,12 @@ export function AuthPanel({
   }
 
   return (
-    <div className="panel-ascended edge-lit auth-panel-ascended animate-fade-up w-full p-4 sm:p-7">
+    <div className="public-auth-form">
       <ModeToggle id={accountId} mode={mode} onChange={switchMode} disabled={pending} />
 
       <div id={`${accountId}-panel`} role="tabpanel" aria-labelledby={`${accountId}-${mode}`}>
         <div className="mt-5 sm:mt-6">
-          <h1 className="text-xl font-bold leading-tight text-gold sm:text-[1.65rem]">
-            {copy.title}
-          </h1>
+          <h1 className="public-auth-title">{copy.title}</h1>
           <p className="mt-1.5 text-sm text-muted-foreground">{copy.subtitle}</p>
         </div>
         <form onSubmit={submit} noValidate className="mt-4 flex flex-col gap-3 sm:mt-5 sm:gap-4">

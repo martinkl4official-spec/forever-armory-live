@@ -2,13 +2,12 @@ import { useMemo, useState } from "react";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { ArrowLeftRight, GitCompare } from "lucide-react";
+import { ArrowLeftRight } from "lucide-react";
 
 import { AppShell } from "@/components/eclipse/AppShell";
 import { EmptyGuide } from "@/components/eclipse/EmptyGuide";
 import { LoadingLine } from "@/components/eclipse/LoadingLine";
 import { MetaRow } from "@/components/eclipse/MetaRow";
-import { SectionHeader } from "@/components/eclipse/SectionHeader";
 import { StatDelta } from "@/components/eclipse/StatDelta";
 import { Button } from "@/components/ui/button";
 import { ECLIPSE_EMPTY } from "@/lib/eclipse-copy";
@@ -23,6 +22,8 @@ export const Route = createFileRoute("/app/compare")({
   component: ComparePage,
 });
 
+const emptyRoster: Hero[] = [];
+
 function ComparePage() {
   const { journey } = Route.useRouteContext();
   const list = useServerFn(listMyHeroes);
@@ -30,7 +31,7 @@ function ComparePage() {
     queryKey: ["my-heroes"],
     queryFn: () => list(),
   });
-  const roster = rosterQuery.data ?? [];
+  const roster = rosterQuery.data ?? emptyRoster;
   const [leftId, setLeftId] = useState<string>("");
   const [rightId, setRightId] = useState<string>("");
   const [query, setQuery] = useState("");
@@ -53,15 +54,19 @@ function ComparePage() {
 
   return (
     <AppShell profile={journey.profile} active="heroes" wide>
-      <SectionHeader
-        kicker="Roster"
-        title="Compare"
-        subtitle="Factual side-by-side stats from your saved Forever heroes."
-        action={<GitCompare className="size-6 text-primary" aria-hidden />}
-      />
+      <header className="workspace-heading mb-5">
+        <h1>Compare heroes</h1>
+      </header>
 
       {rosterQuery.isLoading ? (
         <LoadingLine label="Loading roster…" />
+      ) : rosterQuery.isError ? (
+        <p role="alert" className="heroes-message">
+          Couldn’t load your roster.{" "}
+          <button type="button" onClick={() => void rosterQuery.refetch()}>
+            Try again
+          </button>
+        </p>
       ) : roster.length < 2 ? (
         <EmptyGuide
           title="Need two heroes"
@@ -89,7 +94,7 @@ function ComparePage() {
             <label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
               Hero A
               <select
-                className="mt-1 block w-full rounded-lg border border-border/70 bg-background px-3 py-2 text-sm text-foreground"
+                className="mt-1 block w-full min-h-11 rounded-md border border-border/70 bg-surface px-3 py-2 text-sm text-foreground"
                 value={left?.id ?? ""}
                 onChange={(e) => setLeftId(e.target.value)}
               >
@@ -117,7 +122,7 @@ function ComparePage() {
             <label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
               Hero B
               <select
-                className="mt-1 block w-full rounded-lg border border-border/70 bg-background px-3 py-2 text-sm text-foreground"
+                className="mt-1 block w-full min-h-11 rounded-md border border-border/70 bg-surface px-3 py-2 text-sm text-foreground"
                 value={right?.id ?? ""}
                 onChange={(e) => setRightId(e.target.value)}
               >
@@ -137,18 +142,8 @@ function ComparePage() {
 
           {left && right && (
             <ul className="eclipse-list mt-4">
-              <DiffRow
-                label="Level"
-                a={left.level}
-                b={right.level}
-                better="higher"
-              />
-              <DiffRow
-                label="Item level"
-                a={left.itemLevel}
-                b={right.itemLevel}
-                better="higher"
-              />
+              <DiffRow label="Level" a={left.level} b={right.level} better="higher" />
+              <DiffRow label="Item level" a={left.itemLevel} b={right.itemLevel} better="higher" />
               <MetaRow label="Class">
                 {left.className ?? "—"} vs {right.className ?? "—"}
               </MetaRow>

@@ -3,7 +3,9 @@
 export function isStandaloneDisplay(): boolean {
   if (typeof window === "undefined") return false;
   const media = window.matchMedia("(display-mode: standalone)").matches;
-  const iosStandalone = "standalone" in navigator && Boolean((navigator as Navigator & { standalone?: boolean }).standalone);
+  const iosStandalone =
+    "standalone" in navigator &&
+    Boolean((navigator as Navigator & { standalone?: boolean }).standalone);
   return media || iosStandalone;
 }
 
@@ -20,6 +22,7 @@ export async function registerServiceWorker(): Promise<ServiceWorkerRegistration
   if (typeof window === "undefined" || !("serviceWorker" in navigator)) return null;
 
   try {
+    const alreadyControlled = Boolean(navigator.serviceWorker.controller);
     const registration = await navigator.serviceWorker.register("/sw.js", { scope: "/" });
 
     // Check for updates when the installed app returns to the foreground.
@@ -33,7 +36,7 @@ export async function registerServiceWorker(): Promise<ServiceWorkerRegistration
 
     let refreshing = false;
     navigator.serviceWorker.addEventListener("controllerchange", () => {
-      if (refreshing) return;
+      if (!alreadyControlled || refreshing) return;
       refreshing = true;
       window.location.reload();
     });

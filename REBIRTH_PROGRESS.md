@@ -44,3 +44,21 @@ Codex stopped mid-implementation. Preserved all Rebirth markup and assets, then 
 - No new artwork generated
 
 Baseline remains protected at `c013f9d` (`eclipse/full-redesign`).
+
+## December 10, 2026 · Rebirth polish
+
+- Continued from the deployed checkpoint `57d4a33`. The current pass is local.
+- Rebuilt Welcome, account entry and character lookup around shared public navigation and the existing citadel and archive illustrations. Removed the Eclipse release popup and duplicated character actions.
+- Reworked Social around Friends and Invitations, with an expandable add-friend form. Aligned onboarding, settings navigation and account controls with the shared shell.
+- Moved character identity and stats ahead of the portrait in the shared armory. Added a mobile jump to equipment and constrained equipment rows for 320px layouts.
+- Updated the install cache to the text-free Rebirth helm and cleared session query data on sign-in and sign-out.
+- Live Blizzard lookup and isolated signed-in fixtures were used for separate browser checks. The local ForeverDB key is empty. See [the release report](REBIRTH_RELEASE_REPORT.md) for results and screenshots.
+
+## December 10, 2026 · Interface simplification
+
+- Rebuilt Home around the primary character and an actionable Continue list. Removed its duplicate item search, equipment snapshots, advice panel, floating menu and install prompt. Their working tools are available through Intelligence, Heroes and Settings.
+- Added a desktop sidebar while retaining the mobile dock. Flattened armory tabs, equipment rows and Social lists. Reduced the public Welcome screen to the product, account creation and character lookup.
+- Replaced separate Intelligence category and tool navigation with a single grouped selector. Existing tool URLs still resolve individually. Friends and Invitations now have linkable views.
+- Removed seven retired UI components and their obsolete Home and navigation styling. Existing stored preferences still control compact Home and optional shortcuts.
+
+Browser captures using isolated signed-in data include [Home desktop](docs/rebirth/tidy-home-1440.jpg), [Heroes mobile](docs/rebirth/tidy-heroes-390.jpg) and [Intelligence desktop](docs/rebirth/tidy-intelligence-1440.jpg).

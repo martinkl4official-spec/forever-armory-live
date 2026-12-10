@@ -4,21 +4,11 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import {
   BookOpen,
-  Archive,
   ArrowUpRight,
-  ChevronRight,
-  Compass,
   Copy,
-  Gem,
-  Heart,
-  Layers,
-  ListChecks,
-  Map as MapIcon,
-  ScrollText,
   Search,
   SlidersHorizontal,
   Library,
-  WandSparkles,
   type LucideIcon,
   Loader2,
   Swords,
@@ -113,23 +103,23 @@ type IntelTab = (typeof toolIds)[number];
 type Tool = { id: IntelTab; label: string; icon: LucideIcon };
 const groups: { name: string; tools: Tool[] }[] = [
   { name: "Discover", tools: [
-    { id: "items", label: "Item explorer", icon: Search },
-    { id: "dungeons", label: "Dungeons & raids", icon: MapIcon },
-    { id: "sets", label: "Item sets", icon: Layers },
-    { id: "spellbook", label: "Class spellbook", icon: BookOpen },
-    { id: "changes", label: "Class changes", icon: ScrollText },
+    { id: "items", label: "Item explorer" },
+    { id: "dungeons", label: "Dungeons & raids" },
+    { id: "sets", label: "Item sets" },
+    { id: "spellbook", label: "Class spellbook" },
+    { id: "changes", label: "Class changes" },
   ] },
   { name: "Optimize", tools: [
-    { id: "bis", label: "Best in slot", icon: Gem },
-    { id: "gaps", label: "Gear gaps", icon: SlidersHorizontal },
-    { id: "gear", label: "Gear comparison", icon: Swords },
-    { id: "talents", label: "Talent calculator", icon: WandSparkles },
+    { id: "bis", label: "Best in slot" },
+    { id: "gaps", label: "Gear gaps" },
+    { id: "gear", label: "Gear comparison" },
+    { id: "talents", label: "Talent calculator" },
   ] },
   { name: "Plan", tools: [
-    { id: "builds", label: "Build library", icon: Library },
-    { id: "wishlist", label: "Wishlist", icon: Heart },
-    { id: "progression", label: "Progression", icon: ListChecks },
-    { id: "advisor", label: "Advisor", icon: Compass },
+    { id: "builds", label: "Build library" },
+    { id: "wishlist", label: "Wishlist" },
+    { id: "progression", label: "Progression" },
+    { id: "advisor", label: "Advisor" },
   ] },
 ];
 
@@ -362,45 +352,24 @@ function IntelligencePage() {
   return (
     <AppShell profile={journey.profile} active="intelligence" socialBadge={socialBadge} wide>
       <div className={cn("archive intel-root", focusMode && "archive-focus")}>
-        <header className="archive-masthead">
-          <div>
-            <p className="archive-edition"><Archive size={14} aria-hidden /> Field archive</p>
-            <h1>Intelligence</h1>
-            <p className="archive-intro">Explore the world, compare equipment, and plan your next build.</p>
+        <header className="workspace-heading intelligence-heading">
+          <h1>Intelligence</h1>
+          <div className="intelligence-controls">
+            <label className="intelligence-select">
+              <span className="sr-only">Choose a tool</span>
+              <select value={tab} onChange={(event) => setTab(event.target.value as IntelTab)}>
+                {groups.map(group => <optgroup key={group.name} label={group.name}>
+                  {group.tools.map(tool => <option key={tool.id} value={tool.id}>{tool.label}</option>)}
+                </optgroup>)}
+              </select>
+            </label>
+            <button type="button" className="archive-focus-toggle" aria-pressed={focusMode}
+              onClick={() => {setFocusMode(!focusMode); saveEclipseSettings({focusMode:!focusMode});}}>
+              <SlidersHorizontal size={15} aria-hidden /><span>Focus</span>
+            </button>
           </div>
         </header>
-        <div className="archive-categories">
-          <nav aria-label="Intelligence categories">
-            {groups.map((entry) => (
-              <Link key={entry.name} to="/app/intelligence"
-                search={{ tab: entry.tools[0]!.id, hero: heroParam }}
-                className={cn(entry === group && "active")}
-                aria-current={entry === group ? "page" : undefined}>
-                {entry.name}
-              </Link>
-            ))}
-          </nav>
-          <button type="button" className="archive-focus-toggle" aria-pressed={focusMode}
-            onClick={() => { setFocusMode(!focusMode); saveEclipseSettings({ focusMode: !focusMode }); }}>
-            <SlidersHorizontal size={14} aria-hidden /><span>Focus</span>
-          </button>
-        </div>
         <div className="archive-layout">
-          <aside className="archive-index">
-            <nav aria-label={`${group.name} tools`}>
-              {group.tools.map(({ id, label, icon: Icon }) => (
-                <Link key={id} to="/app/intelligence" search={{ tab: id, hero: heroParam }}
-                  className={cn(tab === id && "active")} aria-current={tab === id ? "page" : undefined}>
-                  <Icon size={16} aria-hidden /><span>{label}</span><ChevronRight size={14} aria-hidden />
-                </Link>
-              ))}
-            </nav>
-          </aside>
-          <label className="archive-tool-select">{group.name}
-            <select aria-label={`${group.name} tool`} value={tab} onChange={(e) => setTab(e.target.value as IntelTab)}>
-              {group.tools.map((tool) => <option key={tool.id} value={tool.id}>{tool.label}</option>)}
-            </select>
-          </label>
           <div className="archive-tool">
             <div className="archive-tool-heading">
               <h2>{activeTool.label}</h2>
@@ -429,7 +398,7 @@ function IntelligencePage() {
             {needsEquipment && heroCtxQuery.isError && <p role="alert">Could not load this hero’s armory.</p>}
             <PanelErrorBoundary title={activeTool.label} key={tab}>
               {tab === "items" && <div className="archive-search">
-                <p className="archive-description">Find items by name to inspect their stats, effects, and equipment requirements.</p>
+
                 <ItemExplorer key={q ?? ""} initialQuery={q ?? ""} />
               </div>}
               {tab === "dungeons" && <DungeonIntel />}
@@ -643,7 +612,7 @@ function IntelligencePage() {
             <section className="space-y-3">
               <div className="intel-panel">
                 <h2 className="intel-title text-base">Verified checklist</h2>
-  
+
                 <div className="mt-4 flex flex-wrap gap-4">
                   {character && <ProgressRing
                     value={gearFilled / Math.max(1, CORE_SLOTS.length)}
@@ -983,7 +952,7 @@ function BuildsPanel({
   return (
     <div className="space-y-3">
       <section className="intel-panel">
-        
+
         <Input
           value={libraryFilter}
           onChange={(e) => setLibraryFilter(e.target.value)}
@@ -1016,7 +985,7 @@ function BuildsPanel({
         <div className="flex items-center gap-2">
           <BookOpen className="size-4 text-gold" aria-hidden />
           <div>
-            
+
             <h2 className="intel-title text-base">Talent builds</h2>
           </div>
         </div>
@@ -1101,7 +1070,7 @@ function BuildsPanel({
       </section>
 
       <section className="intel-panel">
-        
+
         <h2 className="intel-title text-base">Gear sets</h2>
         <ul className="mt-3 space-y-2">
           {filteredGear.map((s) => {

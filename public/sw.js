@@ -1,6 +1,6 @@
 /* Forever Armory service worker — keep the shell fast, keep character data fresh. */
-const SHELL_CACHE = "fa-shell-v3";
-const SHELL_URLS = ["/offline.html", "/manifest.webmanifest", "/icons/icon-192.png", "/icons/apple-touch-icon.png"];
+const SHELL_CACHE = "fa-shell-rebirth-2";
+const SHELL_URLS = ["/offline.html", "/manifest.webmanifest", "/icons/rebirth-192.png", "/icons/rebirth-apple.png"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(

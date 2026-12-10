@@ -6,7 +6,6 @@ import { Loader2, ScrollText, UserX } from "lucide-react";
 import { z } from "zod";
 
 import { HeroSelectionCard } from "@/components/journey/HeroSelectionCard";
-import { JourneyBackdrop } from "@/components/journey/JourneyBackdrop";
 import { JourneyTopBar } from "@/components/journey/JourneyTopBar";
 import { Button } from "@/components/ui/button";
 import { SearchBar } from "@/components/wow/SearchBar";
@@ -26,7 +25,7 @@ export const Route = createFileRoute("/onboarding/hero")({
   validateSearch: searchSchema,
   // Players who already have heroes come back here to add more.
   beforeLoad: () => guardJourney(["choose-hero", "app"]),
-  head: () => ({ meta: [{ title: "Choose Your Hero — Forever Armory Eclipse" }] }),
+  head: () => ({ meta: [{ title: "Choose Your Hero — Forever Armory" }] }),
   component: ChooseHero,
 });
 
@@ -97,9 +96,7 @@ function ChooseHero() {
   const samples = SAMPLE_CHARACTERS.slice(0, 4);
 
   return (
-    <main className="eclipse-welcome eclipse-root relative h-dvh w-full overflow-y-auto overflow-x-hidden">
-      <div className="eclipse-welcome-aurora opacity-70" aria-hidden />
-      <JourneyBackdrop dim />
+    <main className="public-page rb-onboarding">
       <div className="relative z-10 flex min-h-full flex-col">
         <JourneyTopBar profile={journey.profile} />
 
@@ -108,11 +105,9 @@ function ChooseHero() {
             <p className="eclipse-kicker animate-fade-up break-words">
               {journey.profile ? `Greetings, ${journey.profile.username}` : "Greetings, adventurer"}
             </p>
-            <h1 className="eclipse-title animate-fade-up mt-2 [--delay:80ms]">
-              Choose Your Hero
-            </h1>
+            <h1 className="eclipse-title animate-fade-up mt-2 [--delay:80ms]">Choose Your Hero</h1>
             <p className="eclipse-sub animate-fade-up mx-auto [--delay:140ms]">
-              Every great journey begins with a Forever name.
+              Find your Forever EU character by first and last name.
             </p>
           </div>
 
@@ -209,7 +204,7 @@ function ChooseHero() {
                   className={cn("h-11 w-full max-w-sm", !isSelected && "opacity-60")}
                 >
                   {saving ? <Loader2 className="animate-spin" /> : null}
-                  Add Hero to Your Journey
+                  Add to my heroes
                 </Button>
               </div>
             )}

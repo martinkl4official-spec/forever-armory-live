@@ -1,15 +1,14 @@
 import { useState, type FormEvent, type ReactNode } from "react";
-import { createFileRoute } from "@tanstack/react-router";
+import { Link, createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { z } from "zod";
 import { useServerFn } from "@tanstack/react-start";
 import { Check, Clock3, Loader2, Swords, UserPlus, UserRound, Users, X } from "lucide-react";
 
 import { AppShell } from "@/components/eclipse/AppShell";
 import { CopyPlayerId } from "@/components/eclipse/CopyPlayerId";
-import { PresenceStrip } from "@/components/eclipse/PresenceStrip";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { ECLIPSE_EMPTY } from "@/lib/eclipse-copy";
 import { guardJourney } from "@/lib/journey-guard";
 import { formatPlayerId } from "@/lib/player-id";
 import {
@@ -26,8 +25,11 @@ import {
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/app/social")({
+  validateSearch: z.object({
+    section: z.enum(["friends", "invitations"]).optional().catch(undefined),
+  }),
   beforeLoad: () => guardJourney(["app"]),
-  head: () => ({ meta: [{ title: "Social — Forever Armory Eclipse" }] }),
+  head: () => ({ meta: [{ title: "Warband — Forever Armory" }] }),
   component: SocialPage,
 });
 
@@ -44,6 +46,7 @@ function SocialPage() {
   const runCancelInvite = useServerFn(cancelPlayInvite);
 
   const [playerIdInput, setPlayerIdInput] = useState("");
+  const inbox = Route.useSearch().section === "invitations";
   const [friendFilter, setFriendFilter] = useState("");
   const [busyKey, setBusyKey] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
@@ -111,54 +114,24 @@ function SocialPage() {
   const socialBadge = incoming.length + incomingInvites.length;
 
   return (
-    <AppShell
-      profile={journey.profile}
-      active="social"
-      socialBadge={socialBadge}
-    >
-      <div className="animate-fade-up flex flex-col gap-5 pb-2 sm:gap-6">
-          <header>
-            <p className="eclipse-kicker">Warband</p>
-            <h1 className="eclipse-title">Social</h1>
-            <p className="eclipse-sub">
-              Find friends by Player ID and send a Let&apos;s Play.
-            </p>
-            <PresenceStrip
-              className="mt-3"
-              items={[
-                { id: "friends", label: `${friends.length} in warband`, tone: "good" },
-                {
-                  id: "requests",
-                  label: `${incoming.length} requests`,
-                  tone: incoming.length > 0 ? "hot" : "neutral",
-                },
-                {
-                  id: "invites",
-                  label: `${incomingInvites.length} invites`,
-                  tone: incomingInvites.length > 0 ? "hot" : "neutral",
-                },
-                { id: "out", label: `${outgoing.length} outgoing` },
-              ]}
-            />
-          </header>
-
-          <section className="eclipse-panel">
-            <p className="eclipse-kicker">Party Intelligence</p>
-            <h2 className="mt-1 font-display text-lg text-foreground">Coming online</h2>
-            <p className="mt-2 text-sm text-muted-foreground">
-              {ECLIPSE_EMPTY.partyIntel}
-            </p>
-            <div className="eclipse-chip-row mt-3">
-              <span className="eclipse-chip">{friends.length} friends</span>
-              <span className="eclipse-chip">{socialBadge} alerts</span>
-              <span className="eclipse-chip">{outgoing.length} outgoing</span>
+    <AppShell profile={journey.profile} active="social" socialBadge={socialBadge}>
+      <div className="warband-page">
+        <header className="warband-header">
+          <div>
+            <h1>Your warband</h1>
+          </div>
+          {journey.profile && (
+            <div>
+              <small>Your Player ID</small>
+              <CopyPlayerId playerId={journey.profile.playerId} />
             </div>
-          </section>
-
-          <form
-            onSubmit={onAddFriend}
-            className="eclipse-panel flex flex-col gap-3"
-          >
+          )}
+        </header>
+        <details className="warband-add">
+          <summary>
+            <UserPlus size={17} /> Add a friend
+          </summary>
+          <form onSubmit={onAddFriend} className="eclipse-panel flex flex-col gap-3">
             <label htmlFor="social-player-id" className="eclipse-kicker">
               Add by Player ID
             </label>
@@ -183,189 +156,158 @@ function SocialPage() {
                 Add
               </Button>
             </div>
-            {journey.profile && (
-              <div className="space-y-1">
-                <p className="text-[11px] text-muted-foreground">Your Player ID</p>
-                <CopyPlayerId playerId={journey.profile.playerId} />
-              </div>
-            )}
           </form>
+        </details>
+        <nav className="warband-nav" aria-label="Warband views">
+          <Link to="/app/social" search={{ section: "friends" }} data-selected={!inbox}>
+            Friends
+          </Link>
+          <Link to="/app/social" search={{ section: "invitations" }} data-selected={inbox}>
+            Invitations {socialBadge > 0 && <span>({socialBadge})</span>}
+          </Link>
+        </nav>
 
-          <div aria-live="polite" className="empty:hidden space-y-2">
-            {error && (
-              <p className="animate-rise-in rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2.5 text-sm text-destructive">
-                {error}
-              </p>
-            )}
-            {message && (
-              <p className="animate-rise-in rounded-lg border border-primary/40 bg-primary/10 px-3 py-2.5 text-sm text-foreground">
-                {message}
-              </p>
-            )}
-          </div>
-
-          {social.isLoading && (
-            <p
-              role="status"
-              className="eclipse-list-item flex items-center justify-center gap-2 py-8 text-sm text-muted-foreground"
-            >
-              <Loader2 className="size-4 animate-spin text-primary" />
-              Gathering companions…
+        <div aria-live="polite" className="empty:hidden space-y-2">
+          {error && (
+            <p className="animate-rise-in rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2.5 text-sm text-destructive">
+              {error}
             </p>
           )}
-
-          {social.isError && !snapshot && (
-            <p role="status" className="eclipse-list-item px-4 py-4 text-sm text-destructive">
-              Your friends and invitations couldn&apos;t load. Try reopening Social.
+          {message && (
+            <p className="animate-rise-in rounded-lg border border-primary/40 bg-primary/10 px-3 py-2.5 text-sm text-foreground">
+              {message}
             </p>
           )}
-          {incomingInvites.length > 0 && (
-            <Section title="Let's Play" icon={Swords}>
-              {incomingInvites.map(({ invite, from }) => (
-                <div
-                  key={invite.id}
-                  className="eclipse-list-item flex flex-col gap-3 p-3 sm:flex-row sm:items-center"
-                >
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate font-semibold text-foreground">{from.username}</p>
-                    <p className="font-mono text-[10px] tracking-wider text-muted-foreground">
-                      {formatPlayerId(from.playerId)}
-                    </p>
-                    <p className="mt-1 text-xs text-muted-foreground">wants to play now</p>
-                  </div>
-                  <div className="flex gap-2">
-                    <Button
-                      size="sm"
-                      variant="hero"
-                      disabled={busyKey === `invite-ready-${invite.id}`}
-                      onClick={() =>
-                        runAction(`invite-ready-${invite.id}`, () =>
-                          runRespondInvite({ data: { inviteId: invite.id, ready: true } }),
-                        )
-                      }
-                    >
-                      {busyKey === `invite-ready-${invite.id}` ? (
-                        <Loader2 className="animate-spin" />
-                      ) : (
-                        <Check />
-                      )}
-                      Ready
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      disabled={busyKey === `invite-later-${invite.id}`}
-                      onClick={() =>
-                        runAction(`invite-later-${invite.id}`, () =>
-                          runRespondInvite({ data: { inviteId: invite.id, ready: false } }),
-                        )
-                      }
-                    >
-                      Maybe later
-                    </Button>
-                  </div>
+        </div>
+
+        {social.isLoading && (
+          <p
+            role="status"
+            className="eclipse-list-item flex items-center justify-center gap-2 py-8 text-sm text-muted-foreground"
+          >
+            <Loader2 className="size-4 animate-spin text-primary" />
+            Gathering companions…
+          </p>
+        )}
+
+        {social.isError && !snapshot && (
+          <p role="status" className="eclipse-list-item px-4 py-4 text-sm text-destructive">
+            Your friends and invitations couldn&apos;t load.{" "}
+            <button type="button" className="underline" onClick={() => void social.refetch()}>
+              Try again
+            </button>
+          </p>
+        )}
+        {inbox && snapshot && socialBadge + outgoing.length === 0 && (
+          <p className="warband-empty">No pending invitations.</p>
+        )}
+        {inbox && incomingInvites.length > 0 && (
+          <Section title="Let's Play" icon={Swords}>
+            {incomingInvites.map(({ invite, from }) => (
+              <div
+                key={invite.id}
+                className="eclipse-list-item flex flex-col gap-3 p-3 sm:flex-row sm:items-center"
+              >
+                <div className="min-w-0 flex-1">
+                  <p className="truncate font-semibold text-foreground">{from.username}</p>
+                  <p className="font-mono text-[10px] tracking-wider text-muted-foreground">
+                    {formatPlayerId(from.playerId)}
+                  </p>
+                  <p className="mt-1 text-xs text-muted-foreground">wants to play now</p>
                 </div>
-              ))}
-            </Section>
-          )}
-
-          {incoming.length > 0 && (
-            <Section title="Friend requests" icon={UserPlus}>
-              {incoming.map((req) => (
-                <RequestRow
-                  key={req.friendshipId}
-                  request={req}
-                  busyKey={busyKey}
-                  onAccept={() =>
-                    runAction(`friend-accept-${req.friendshipId}`, () =>
-                      runRespondFriend({ data: { friendshipId: req.friendshipId, accept: true } }),
-                    )
-                  }
-                  onDecline={() =>
-                    runAction(`friend-decline-${req.friendshipId}`, () =>
-                      runRespondFriend({ data: { friendshipId: req.friendshipId, accept: false } }),
-                    )
-                  }
-                />
-              ))}
-            </Section>
-          )}
-
-          {outgoing.length > 0 && (
-            <Section title="Outgoing requests" icon={Clock3}>
-              {outgoing.map((req) => (
-                <div key={req.friendshipId} className="eclipse-list-item flex items-center gap-3 p-3">
-                  <AvatarMark name={req.profile.username} />
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate font-semibold">{req.profile.username}</p>
-                    <p className="font-mono text-[10px] tracking-wider text-muted-foreground">
-                      {formatPlayerId(req.profile.playerId)}
-                    </p>
-                    <p className="text-[11px] text-muted-foreground">Waiting for answer…</p>
-                  </div>
+                <div className="flex gap-2">
                   <Button
                     size="sm"
-                    variant="ghost"
-                    disabled={busyKey === `friend-cancel-${req.friendshipId}`}
+                    variant="hero"
+                    disabled={busyKey === `invite-ready-${invite.id}`}
                     onClick={() =>
-                      runAction(`friend-cancel-${req.friendshipId}`, () =>
-                        runRemoveFriendship({ data: { friendshipId: req.friendshipId } }),
+                      runAction(`invite-ready-${invite.id}`, () =>
+                        runRespondInvite({ data: { inviteId: invite.id, ready: true } }),
                       )
                     }
                   >
-                    {busyKey === `friend-cancel-${req.friendshipId}` ? (
+                    {busyKey === `invite-ready-${invite.id}` ? (
                       <Loader2 className="animate-spin" />
                     ) : (
-                      <X />
+                      <Check />
                     )}
-                    Cancel
+                    Ready
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    disabled={busyKey === `invite-later-${invite.id}`}
+                    onClick={() =>
+                      runAction(`invite-later-${invite.id}`, () =>
+                        runRespondInvite({ data: { inviteId: invite.id, ready: false } }),
+                      )
+                    }
+                  >
+                    Maybe later
                   </Button>
                 </div>
-              ))}
-            </Section>
-          )}
+              </div>
+            ))}
+          </Section>
+        )}
 
-          {friends.some((f) => f.heroes.length > 0) && (
-            <section className="eclipse-panel">
-              <p className="eclipse-kicker">Warband heroes</p>
-              <h2 className="mt-1 font-display text-lg text-foreground">Primary characters</h2>
-              <ul className="mt-3 flex gap-2 overflow-x-auto pb-1">
-                {friends.flatMap((f) => {
-                  const hero = f.heroes.find((h) => h.isPrimary) ?? f.heroes[0];
-                  if (!hero) return [];
-                  return [
-                    <li
-                      key={`${f.friendshipId}-${hero.firstName}`}
-                      className="eclipse-list-item min-w-[11rem] flex-row items-center gap-2"
-                    >
-                      <span className="eclipse-avatar size-10">
-                        {hero.avatarUrl ? (
-                          <img src={hero.avatarUrl} alt="" />
-                        ) : (
-                          <span className="grid size-full place-items-center text-xs font-bold text-primary">
-                            {hero.firstName.slice(0, 1)}
-                          </span>
-                        )}
-                      </span>
-                      <span className="min-w-0">
-                        <span className="block text-[11px] text-muted-foreground">
-                          {f.profile.username}
-                        </span>
-                        <span className="block truncate text-sm font-semibold text-foreground">
-                          {hero.firstName} {hero.lastName}
-                        </span>
-                        <span className="block text-xs text-muted-foreground">
-                          {hero.level != null ? `L${hero.level}` : "L—"}
-                          {hero.className ? ` · ${hero.className}` : ""}
-                        </span>
-                      </span>
-                    </li>,
-                  ];
-                })}
-              </ul>
-            </section>
-          )}
+        {inbox && incoming.length > 0 && (
+          <Section title="Friend requests" icon={UserPlus}>
+            {incoming.map((req) => (
+              <RequestRow
+                key={req.friendshipId}
+                request={req}
+                busyKey={busyKey}
+                onAccept={() =>
+                  runAction(`friend-accept-${req.friendshipId}`, () =>
+                    runRespondFriend({ data: { friendshipId: req.friendshipId, accept: true } }),
+                  )
+                }
+                onDecline={() =>
+                  runAction(`friend-decline-${req.friendshipId}`, () =>
+                    runRespondFriend({ data: { friendshipId: req.friendshipId, accept: false } }),
+                  )
+                }
+              />
+            ))}
+          </Section>
+        )}
 
+        {inbox && outgoing.length > 0 && (
+          <Section title="Outgoing requests" icon={Clock3}>
+            {outgoing.map((req) => (
+              <div key={req.friendshipId} className="eclipse-list-item flex items-center gap-3 p-3">
+                <AvatarMark name={req.profile.username} />
+                <div className="min-w-0 flex-1">
+                  <p className="truncate font-semibold">{req.profile.username}</p>
+                  <p className="font-mono text-[10px] tracking-wider text-muted-foreground">
+                    {formatPlayerId(req.profile.playerId)}
+                  </p>
+                  <p className="text-[11px] text-muted-foreground">Waiting for answer…</p>
+                </div>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  disabled={busyKey === `friend-cancel-${req.friendshipId}`}
+                  onClick={() =>
+                    runAction(`friend-cancel-${req.friendshipId}`, () =>
+                      runRemoveFriendship({ data: { friendshipId: req.friendshipId } }),
+                    )
+                  }
+                >
+                  {busyKey === `friend-cancel-${req.friendshipId}` ? (
+                    <Loader2 className="animate-spin" />
+                  ) : (
+                    <X />
+                  )}
+                  Cancel
+                </Button>
+              </div>
+            ))}
+          </Section>
+        )}
+
+        {!inbox && (
           <Section title="Friends" icon={Users}>
             {friends.length > 3 && (
               <div className="px-1 pb-2">
@@ -381,7 +323,7 @@ function SocialPage() {
             {!social.isLoading && (snapshot || !social.isError) && friends.length === 0 && (
               <div className="eclipse-list-item flex items-center gap-3 px-4 py-5 text-sm text-muted-foreground">
                 <Users className="size-4 shrink-0 text-primary" aria-hidden />
-                No friends yet. Copy your Player ID above, or add theirs to start a warband.
+                No friends yet. Share your Player ID or add a friend to play together.
               </div>
             )}
             {friends.length > 0 && visibleFriends.length === 0 && (
@@ -422,6 +364,7 @@ function SocialPage() {
               />
             ))}
           </Section>
+        )}
       </div>
     </AppShell>
   );
@@ -585,6 +528,7 @@ function FriendRow({
           </p>
           {primary ? (
             <p className="mt-1 truncate text-xs text-muted-foreground">
+              {primary.firstName} {primary.lastName} ·{" "}
               {primary.level != null ? `Level ${primary.level}` : "Level —"}{" "}
               {primary.className ?? `${primary.firstName} ${primary.lastName}`}
               {friend.heroes.length > 1 ? ` · +${friend.heroes.length - 1} more` : ""}

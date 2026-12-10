@@ -20,14 +20,14 @@ function NotFoundComponent() {
       <div className="eclipse-welcome-aurora" aria-hidden />
       <div className="eclipse-welcome-content">
         <div className="eclipse-panel mx-auto max-w-md text-center">
-          <p className="eclipse-kicker">Eclipse</p>
+          <p className="eclipse-kicker">Forever Armory</p>
           <h1 className="eclipse-title">404</h1>
           <h2 className="mt-2 text-xl font-semibold text-foreground">Page not found</h2>
           <p className="eclipse-sub">
             The page you&apos;re looking for doesn&apos;t exist or has been moved.
           </p>
           <p className="mt-3 text-xs text-muted-foreground">
-            Tip: Ctrl/Cmd+K opens the Eclipse command palette when you&apos;re signed in.
+            Tip: Ctrl/Cmd+K opens the command palette when you&apos;re signed in.
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-2">
             <Link
@@ -93,22 +93,22 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         name: "viewport",
         content: "width=device-width, initial-scale=1, viewport-fit=cover",
       },
-      { name: "theme-color", content: "#c9a227" },
+      { name: "theme-color", content: "#121311" },
       { name: "color-scheme", content: "dark" },
-      { name: "application-name", content: "Forever Armory Eclipse" },
+      { name: "application-name", content: "Forever Armory" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" },
-      { name: "apple-mobile-web-app-title", content: "Armory Eclipse" },
+      { name: "apple-mobile-web-app-title", content: "Armory" },
       { name: "format-detection", content: "telephone=no" },
       { name: "foreverdb-verify", content: "dev-0454" },
-      { title: "Forever Armory Eclipse" },
+      { title: "Forever Armory" },
       {
         name: "description",
         content:
           "World of Warcraft Forever companion — armory, talents, Intelligence, and warband social.",
       },
-      { property: "og:title", content: "Forever Armory Eclipse" },
+      { property: "og:title", content: "Forever Armory" },
       {
         property: "og:description",
         content:
