@@ -197,3 +197,19 @@
 .gear-gap-row small {
   color: var(--muted-foreground);
 }
+.catalog-loot-tabs {
+  gap: 0.4rem;
+}
+
+.catalog-loot-tabs button {
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  padding: 0.4rem 0.7rem;
+  color: var(--muted-foreground);
+}
+
+.catalog-loot-tabs button[aria-pressed="true"] {
+  border-color: color-mix(in srgb, var(--primary) 55%, var(--border));
+  background: color-mix(in srgb, var(--primary) 10%, var(--card));
+  color: var(--primary);
+}

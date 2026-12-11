@@ -1,6 +1,5 @@
-import { Component, lazy, Suspense, useId, useState, type ReactNode } from "react";
-import { ClientOnly } from "@tanstack/react-router";
-import { Box, ExternalLink, Flag, List, Maximize, RefreshCw, ScanLine, Shield } from "lucide-react";
+import { useId, useState } from "react";
+import { Flag, List, Maximize, RefreshCw, ScanLine, Shield } from "lucide-react";
 
 import {
   Dialog,
@@ -10,13 +9,9 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { ArmoryTools } from "@/components/eclipse/ArmoryTools";
-import { chooseHands, chooseModel } from "@/lib/character-model";
 import { SLOT_LABELS, characterFullName, type Character, type SlotType } from "@/lib/wow-types";
 import { CharacterPortrait } from "./CharacterPortrait";
 import { EquipmentSlot } from "./EquipmentSlot";
-import { FactionBackdrop } from "./FactionBackdrop";
-
-const CharacterViewer = lazy(() => import("./CharacterViewer"));
 
 const RACKS = [
   {
@@ -37,23 +32,6 @@ export function ArmoryLoading() {
       <Shield size={22} aria-hidden /> Loading character sheet…
     </div>
   );
-}
-
-class ViewerErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
-  override state = { failed: false };
-  static getDerivedStateFromError() {
-    return { failed: true };
-  }
-
-  override render() {
-    return this.state.failed ? (
-      <p className="armory-model-status" role="status">
-        3D preview unavailable on this device.
-      </p>
-    ) : (
-      this.props.children
-    );
-  }
 }
 
 function CharacterIdentity({
@@ -121,50 +99,16 @@ function CharacterIdentity({
 
 function CharacterStage({
   character,
-  source,
   imageVersion,
 }: {
   character: Character;
-  source: "blizzard" | "sample";
   imageVersion: number;
 }) {
-  const [preview, setPreview] = useState(false);
-  const hands = chooseHands(character);
   const faction = { HORDE: "Horde", ALLIANCE: "Alliance", NEUTRAL: "Neutral" }[character.faction];
   const hasPortrait = Boolean(character.renderUrl || character.avatarUrl);
-  const officialProfile =
-    source === "blizzard" && character.surname
-      ? `https://worldofwarcraft.blizzard.com/en-gb/forever/eu/armory/character/${encodeURIComponent(
-          `${character.name}-${character.surname}`.toLowerCase(),
-        )}/`
-      : undefined;
   return (
     <div className="armory-picture" data-faction={character.faction.toLowerCase()}>
-      {character.renderUrl || character.avatarUrl ? (
-        <CharacterPortrait character={character} imageVersion={imageVersion} />
-      ) : (
-        <>
-          <FactionBackdrop faction={character.faction} living={false} />
-          {preview ? (
-            <ClientOnly fallback={<p className="armory-model-status">Loading 3D preview…</p>}>
-              <ViewerErrorBoundary>
-                <Suspense fallback={<p className="armory-model-status">Loading 3D preview…</p>}>
-                  <CharacterViewer
-                    model={chooseModel(character.race, character.className)}
-                    right={hands.right}
-                    left={hands.left}
-                    faction={character.faction}
-                  />
-                </Suspense>
-              </ViewerErrorBoundary>
-            </ClientOnly>
-          ) : (
-            <button type="button" className="armory-preview" onClick={() => setPreview(true)}>
-              <Box size={17} aria-hidden /> View class model
-            </button>
-          )}
-        </>
-      )}
+      <CharacterPortrait character={character} imageVersion={imageVersion} />
       <div className="armory-gallery-top">
         <span className="armory-faction">
           <Flag size={12} aria-hidden />
@@ -185,16 +129,6 @@ function CharacterStage({
               <div className="armory-picture">
                 <CharacterPortrait character={character} imageVersion={imageVersion} />
               </div>
-              {officialProfile && (
-                <a
-                  className="armory-text-action"
-                  href={officialProfile}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  View on Blizzard Armory <ExternalLink size={15} aria-hidden />
-                </a>
-              )}
             </DialogContent>
           </Dialog>
         )}
@@ -345,7 +279,6 @@ export function CharacterArmory({
             <CharacterStage
               key={characterFullName(character)}
               character={character}
-              source={source}
               imageVersion={imageVersion}
             />
           )}

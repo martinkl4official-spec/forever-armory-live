@@ -1,5 +1,5 @@
 /* Forever Armory service worker — keep the shell fast, keep character data fresh. */
-const SHELL_CACHE = "fa-shell-rebirth-2";
+const SHELL_CACHE = "fa-shell-rebirth-3";
 const SHELL_URLS = ["/offline.html", "/manifest.webmanifest", "/icons/rebirth-192.png", "/icons/rebirth-apple.png"];
 
 self.addEventListener("install", (event) => {
@@ -41,7 +41,6 @@ function isStaticAsset(url) {
     url.origin === self.location.origin &&
     (url.pathname.startsWith("/assets/") ||
       url.pathname.startsWith("/icons/") ||
-      url.pathname.startsWith("/models/") ||
       url.pathname === "/favicon.png" ||
       url.pathname === "/manifest.webmanifest")
   );

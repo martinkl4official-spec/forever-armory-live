@@ -397,14 +397,7 @@ html[data-eclipse-motion="reduce"] .armory-picture .armory-official-portrait {
     display: none;
   }
 
-  .armory-display .armory-preview {
-    width: calc(100% - 1rem);
-    padding-inline: 0.3rem;
-    justify-content: center;
-    font-size: 0.72rem;
-  }
-
-  .hero-switcher .roster-trigger > span {
+  .hero-switcher .roster-trigger-chevron {
     display: none;
   }
 }
@@ -422,9 +415,6 @@ html[data-eclipse-motion="reduce"] .armory-picture .armory-official-portrait {
   .armory-refresh-status,
   .armory-readout,
   .armory-gallery-top,
-  .armory-preview {
-    display: none !important;
-  }
   .armory-display[data-layout="stage"] {
     display: block;
     background: none;

@@ -294,6 +294,7 @@ export interface FdbDungeonStub {
   level: number | null;
   levelRange: [number, number] | null;
   players: number | null;
+  announced?: boolean;
   url: string;
 }
 
@@ -303,6 +304,9 @@ export interface FdbDungeonDrop {
   quality: string;
   qualityId: number;
   itemLevel: number;
+  requiredLevel?: number | null;
+  classes?: string | string[] | null;
+  from?: string;
   slot: string | null;
   seenInForever: boolean;
   sourceNote?: string;

@@ -153,7 +153,7 @@ function IntelligencePage() {
   const tab = requestedTab === "overview" ? "items" : requestedTab === "foreverdb" ? "bis" : requestedTab;
   const group = groups.find((entry) => entry.tools.some((tool) => tool.id === tab))!;
   const activeTool = group.tools.find((tool) => tool.id === tab)!;
-  const needsEquipment = ["bis", "gaps", "gear", "talents", "sets", "progression", "advisor"].includes(tab);
+  const needsEquipment = ["bis", "gaps", "gear", "talents", "sets", "progression", "advisor", "dungeons"].includes(tab);
   const usesClass = tab === "changes" || tab === "spellbook";
   const needsPlans = ["builds", "progression", "advisor"].includes(tab);
   const navigate = Route.useNavigate();
@@ -402,7 +402,15 @@ function IntelligencePage() {
               {tab === "items" && <div className="archive-search">
                 <ItemExplorer key={q ?? ""} initialQuery={q ?? ""} />
               </div>}
-              {tab === "dungeons" && <DungeonIntel />}
+              {tab === "dungeons" && <DungeonIntel key={selectedHero?.id} hero={selectedHero ? {
+                name: `${selectedHero.firstName} ${selectedHero.lastName}`,
+                className: character?.className ?? selectedHero.className,
+                spec: character?.spec ?? selectedHero.spec,
+                level: character?.level ?? selectedHero.level,
+                faction: character?.faction ?? selectedHero.faction,
+                equipped: character ? equipped : null,
+                equipmentPending: heroCtxQuery.isLoading,
+              } : null} />}
               {tab === "sets" && <ItemSetsPanel equipped={equipped} />}
               {tab === "changes" && <ClassIntel className={CLASS_LABEL[referenceClass ?? classSlug]} limit={20} />}
               {tab === "spellbook" && <ClassSpellbook key={referenceClass ?? classSlug} className={CLASS_LABEL[referenceClass ?? classSlug]} />}

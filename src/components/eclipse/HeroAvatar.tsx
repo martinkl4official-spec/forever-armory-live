@@ -1,4 +1,5 @@
 import { Sparkles } from "lucide-react";
+import { useState } from "react";
 
 import { cn } from "@/lib/utils";
 
@@ -15,9 +16,11 @@ export function HeroAvatar({
   size?: "sm" | "md" | "lg";
   className?: string;
 }) {
+  const [unavailableUrl, setUnavailableUrl] = useState<string>();
   const dim = size === "sm" ? "size-8" : size === "lg" ? "size-16" : "size-11";
   return (
     <span
+      aria-hidden="true"
       className={cn(
         "flex shrink-0 items-center justify-center overflow-hidden rounded-xl border bg-background/70",
         dim,
@@ -27,8 +30,14 @@ export function HeroAvatar({
         className,
       )}
     >
-      {url ? (
-        <img src={url} alt="" className="size-full object-cover object-top" draggable={false} />
+      {url && url !== unavailableUrl ? (
+        <img
+          src={url}
+          alt=""
+          className="size-full object-cover object-top"
+          draggable={false}
+          onError={() => setUnavailableUrl(url)}
+        />
       ) : name ? (
         <span className="text-xs font-bold text-primary">{name.slice(0, 1).toUpperCase()}</span>
       ) : (

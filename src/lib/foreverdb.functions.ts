@@ -4,6 +4,11 @@
  */
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import {
+  indexDungeonDrops,
+  isAvailableInstance,
+  rankedDungeonItems,
+} from "./intelligence/dungeon-picks";
 
 import {
   fdbGetBis,
@@ -174,6 +179,58 @@ export const fdbGetDungeonFn = createServerFn({ method: "GET" })
     const res = await fdbGetDungeon(data.dungeonId);
     if (!res.ok) return { ok: false as const, reason: res.reason };
     return { ok: true as const, dungeon: res.dungeon, build: res.meta.build };
+  });
+
+export const fdbGetDungeonPicksFn = createServerFn({ method: "GET" })
+  .validator((data: unknown) =>
+    z
+      .object({
+        specId: z.string().regex(/^[a-z0-9][a-z0-9-]{0,59}$/),
+        level: z.number().int().min(1).max(60),
+        side: z.enum(["a", "h"]).optional(),
+      })
+      .parse(data),
+  )
+  .handler(async ({ data }) => {
+    const [ranks, instances] = await Promise.all([
+      fdbGetBis(data.specId, {
+        mode: "pve",
+        level: data.level,
+        ...(data.side ? { side: data.side } : {}),
+      }),
+      fdbListDungeons({ limit: 100 }),
+    ]);
+    if (!ranks.ok) return ranks;
+    if (!instances.ok) return instances;
+    const rankedIds = new Set(
+      ranks.bis.slots.flatMap((slot) =>
+        rankedDungeonItems(slot)
+          .filter((item) => item.fromLevel <= data.level)
+          .map((item) => item.itemId),
+      ),
+    );
+    const eligible = instances.dungeons.filter((instance) =>
+      isAvailableInstance(instance, data.level),
+    );
+    const checked: FdbDungeonDetail[] = [];
+    let unavailable = 0;
+    const batchSize = 5;
+    for (let offset = 0; offset < eligible.length; offset += batchSize) {
+      const batch = await Promise.all(
+        eligible.slice(offset, offset + batchSize).map((instance) => fdbGetDungeon(instance.id)),
+      );
+      for (const result of batch) {
+        if (result.ok) checked.push(result.dungeon);
+        else unavailable++;
+      }
+    }
+    return {
+      ok: true as const,
+      slots: ranks.bis.slots,
+      sources: indexDungeonDrops(checked, rankedIds, ranks.bis.class, data.level),
+      unavailable,
+      checked: checked.length,
+    };
   });
 
 // ─── Classes & buffs/nerfs ───────────────────────────────────────────────────
