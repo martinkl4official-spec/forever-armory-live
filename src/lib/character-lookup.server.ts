@@ -6,6 +6,7 @@ import type { LookupResult } from "./wow-types";
 export async function resolveCharacterLookup(
   firstName: string,
   lastName: string,
+  fresh = false,
 ): Promise<LookupResult> {
   const id = process.env["BLIZZARD_CLIENT_ID"];
   const secret = process.env["BLIZZARD_CLIENT_SECRET"];
@@ -19,7 +20,7 @@ export async function resolveCharacterLookup(
 
   try {
     const token = await getAccessToken(id, secret);
-    const character = await fetchCharacter(firstName, lastName, token);
+    const character = await fetchCharacter(firstName, lastName, token, fresh);
     return character
       ? { status: "ok", source: "blizzard", character }
       : { status: "not_found", source: "blizzard" };

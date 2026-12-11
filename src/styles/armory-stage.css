@@ -73,6 +73,79 @@
   outline-offset: -3px;
 }
 
+.armory-inventory-actions,
+.armory-refresh {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.armory-refresh {
+  min-height: 44px;
+  padding-inline: 0.55rem;
+  border: 1px solid var(--border);
+  border-radius: 0.45rem;
+  color: var(--muted-foreground);
+  font-size: 0.8rem;
+}
+
+.armory-refresh:hover:not(:disabled) {
+  color: var(--foreground);
+  border-color: var(--primary);
+}
+
+.armory-refresh:disabled {
+  opacity: 0.6;
+}
+
+.armory-refresh-status,
+.armory-professions p,
+.armory-professions h3 {
+  font-size: 0.8rem;
+  color: var(--muted-foreground);
+}
+
+.armory-professions {
+  border-top: 1px solid var(--border);
+  padding-block: 0.8rem;
+}
+
+.armory-professions h2 {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  margin-bottom: 0.5rem;
+}
+
+.armory-profession-groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 0.65rem 1.5rem;
+}
+
+.armory-profession-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.75rem;
+  border-bottom: 1px solid var(--border);
+  padding-block: 0.45rem;
+  font-size: 0.9rem;
+}
+
+.armory-profession-row small {
+  display: block;
+  color: var(--muted-foreground);
+}
+
+.armory-profession-row dd {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.armory-profession-row dd span {
+  color: var(--muted-foreground);
+}
+
 .armory-display {
   --rack-width: clamp(3rem, 8vw, 5.25rem);
   --slot-size: clamp(2.75rem, 5.7vw, 3.12rem);
@@ -345,7 +418,8 @@ html[data-eclipse-motion="reduce"] .armory-picture .armory-official-portrait {
 }
 
 @media print {
-  .armory-layout-switch,
+  .armory-inventory-actions,
+  .armory-refresh-status,
   .armory-readout,
   .armory-gallery-top,
   .armory-preview {

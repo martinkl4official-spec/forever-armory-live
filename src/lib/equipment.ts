@@ -3,6 +3,14 @@ import type { EquippedItem, Quality, SlotType } from "./wow-types";
 /** Slots that should not pull character average item level down. */
 const ILVL_EXCLUDED_SLOTS: ReadonlySet<SlotType> = new Set(["SHIRT", "TABARD"]);
 
+export function countsTowardItemLevel(slot: SlotType) {
+  return !ILVL_EXCLUDED_SLOTS.has(slot);
+}
+
+export function validItemLevel(value: unknown): value is number {
+  return typeof value === "number" && Number.isFinite(value) && value > 0;
+}
+
 /**
  * Prefer Blizzard profile item level; if absent, average equipped piece levels
  * (excluding shirt/tabard). Returns undefined when nothing real is available.
@@ -11,12 +19,13 @@ export function resolveCharacterItemLevel(
   profileItemLevel: number | null | undefined,
   items: Array<Pick<EquippedItem, "slot" | "itemLevel">>,
 ): number | undefined {
-  if (typeof profileItemLevel === "number" && Number.isFinite(profileItemLevel)) {
+  if (validItemLevel(profileItemLevel)) {
     return Math.round(profileItemLevel);
   }
   const levels = items
-    .filter((item) => !ILVL_EXCLUDED_SLOTS.has(item.slot) && typeof item.itemLevel === "number")
-    .map((item) => item.itemLevel as number);
+    .filter((item) => countsTowardItemLevel(item.slot))
+    .map((item) => item.itemLevel)
+    .filter(validItemLevel);
   if (levels.length === 0) return undefined;
   const avg = levels.reduce((sum, n) => sum + n, 0) / levels.length;
   return Math.round(avg);

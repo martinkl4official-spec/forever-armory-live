@@ -1,6 +1,6 @@
 import { Component, lazy, Suspense, useId, useState, type ReactNode } from "react";
 import { ClientOnly } from "@tanstack/react-router";
-import { Box, Flag, List, Maximize, ScanLine, Shield } from "lucide-react";
+import { Box, ExternalLink, Flag, List, Maximize, RefreshCw, ScanLine, Shield } from "lucide-react";
 
 import {
   Dialog,
@@ -68,6 +68,10 @@ function CharacterIdentity({
         character.lastLogin,
       )
     : null;
+  const coverage = character.itemLevelCoverage;
+  const itemLevelLabel = coverage
+    ? `Average of ${coverage.known} of ${coverage.equipped} equipped pieces with known item levels`
+    : undefined;
   return (
     <header className="armory-profile-details">
       <div className="armory-identity">
@@ -87,7 +91,15 @@ function CharacterIdentity({
         </div>
         <div>
           <dt>Item level</dt>
-          <dd>{character.itemLevel ?? "—"}</dd>
+          <dd title={itemLevelLabel}>
+            {coverage && coverage.known < coverage.equipped && (
+              <>
+                <span aria-hidden>≈</span>
+                <span className="sr-only">Approximately </span>
+              </>
+            )}
+            {character.itemLevel ?? "—"}
+          </dd>
         </div>
         <div>
           <dt>Last seen</dt>
@@ -107,15 +119,29 @@ function CharacterIdentity({
   );
 }
 
-function CharacterStage({ character }: { character: Character }) {
+function CharacterStage({
+  character,
+  source,
+  imageVersion,
+}: {
+  character: Character;
+  source: "blizzard" | "sample";
+  imageVersion: number;
+}) {
   const [preview, setPreview] = useState(false);
   const hands = chooseHands(character);
   const faction = { HORDE: "Horde", ALLIANCE: "Alliance", NEUTRAL: "Neutral" }[character.faction];
   const hasPortrait = Boolean(character.renderUrl || character.avatarUrl);
+  const officialProfile =
+    source === "blizzard" && character.surname
+      ? `https://worldofwarcraft.blizzard.com/en-gb/forever/eu/armory/character/${encodeURIComponent(
+          `${character.name}-${character.surname}`.toLowerCase(),
+        )}/`
+      : undefined;
   return (
     <div className="armory-picture" data-faction={character.faction.toLowerCase()}>
       {character.renderUrl || character.avatarUrl ? (
-        <CharacterPortrait character={character} />
+        <CharacterPortrait character={character} imageVersion={imageVersion} />
       ) : (
         <>
           <FactionBackdrop faction={character.faction} living={false} />
@@ -157,8 +183,18 @@ function CharacterStage({ character }: { character: Character }) {
                 Official Blizzard character portrait
               </DialogDescription>
               <div className="armory-picture">
-                <CharacterPortrait character={character} />
+                <CharacterPortrait character={character} imageVersion={imageVersion} />
               </div>
+              {officialProfile && (
+                <a
+                  className="armory-text-action"
+                  href={officialProfile}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  View on Blizzard Armory <ExternalLink size={15} aria-hidden />
+                </a>
+              )}
             </DialogContent>
           </Dialog>
         )}
@@ -166,17 +202,67 @@ function CharacterStage({ character }: { character: Character }) {
     </div>
   );
 }
+function CharacterProfessions({ professions }: { professions: Character["professions"] }) {
+  const heading = useId();
+  return (
+    <section className="armory-professions" aria-labelledby={heading}>
+      <h2 id={heading}>Professions</h2>
+      {professions?.length ? (
+        <div className="armory-profession-groups">
+          {(["primary", "secondary"] as const).map((category) => {
+            const entries = professions.filter((profession) => profession.category === category);
+            return (
+              entries.length > 0 && (
+                <div key={category}>
+                  <h3>{category === "primary" ? "Primary" : "Secondary"}</h3>
+                  <dl>
+                    {entries.map(({ name, rank, maxRank, specialization }) => (
+                      <div className="armory-profession-row" key={name}>
+                        <dt>
+                          {name}
+                          {specialization && <small>{specialization}</small>}
+                        </dt>
+                        <dd>
+                          {rank}
+                          {maxRank !== undefined && <span> / {maxRank}</span>}
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                </div>
+              )
+            );
+          })}
+        </div>
+      ) : (
+        <p>
+          {professions
+            ? "Blizzard reports no learned professions."
+            : "Profession ranks are currently unavailable."}
+        </p>
+      )}
+    </section>
+  );
+}
+
 export function CharacterArmory({
   character,
   source,
   catalog = false,
+  onRefresh,
+  fetching = false,
 }: {
   character: Character;
   source: "blizzard" | "sample";
   catalog?: boolean;
+  onRefresh?: (() => Promise<string | undefined>) | undefined;
+  fetching?: boolean;
 }) {
   const [layout, setLayout] = useState<"stage" | "list">("stage");
   const [previewedSlot, setPreviewedSlot] = useState<SlotType>();
+  const [refreshing, setRefreshing] = useState(false);
+  const [refreshStatus, setRefreshStatus] = useState("");
+  const [imageVersion, setImageVersion] = useState(0);
   const items = new Map(character.items.map((item) => [item.slot, item]));
   const previewed = previewedSlot ? items.get(previewedSlot) : undefined;
   const slotCount = RACKS.reduce((count, rack) => count + rack.slots.length, 0);
@@ -184,6 +270,27 @@ export function CharacterArmory({
     (count, rack) => count + rack.slots.filter((slot) => items.has(slot)).length,
     0,
   );
+
+  async function refresh() {
+    if (!onRefresh || refreshing || fetching) return;
+    setRefreshing(true);
+    setRefreshStatus("Refreshing character…");
+    try {
+      const error = await onRefresh();
+      if (error) {
+        setRefreshStatus(error);
+      } else {
+        setImageVersion(Date.now());
+        setRefreshStatus(
+          "Character refreshed. Blizzard may publish portrait changes later than gear.",
+        );
+      }
+    } catch {
+      setRefreshStatus("Could not refresh the character. Try again.");
+    } finally {
+      setRefreshing(false);
+    }
+  }
 
   return (
     <section aria-label={characterFullName(character) + " armory"} className="armory-spread">
@@ -196,30 +303,51 @@ export function CharacterArmory({
               {equippedCount} / {slotCount}
             </span>
           </div>
-          <div className="armory-layout-switch" role="group" aria-label="Equipment layout">
-            <button
-              type="button"
-              onClick={() => setLayout("stage")}
-              aria-pressed={layout === "stage"}
-              aria-label="Character layout"
-              title="Character layout"
-            >
-              <ScanLine size={17} aria-hidden />
-            </button>
-            <button
-              type="button"
-              onClick={() => setLayout("list")}
-              aria-pressed={layout === "list"}
-              aria-label="Equipment list"
-              title="Equipment list"
-            >
-              <List size={17} aria-hidden />
-            </button>
+          <div className="armory-inventory-actions">
+            {source === "blizzard" && onRefresh && (
+              <button
+                type="button"
+                className="armory-refresh"
+                disabled={refreshing || fetching}
+                onClick={() => void refresh()}
+              >
+                <RefreshCw size={16} aria-hidden />
+                <span>Refresh</span>
+              </button>
+            )}
+            <div className="armory-layout-switch" role="group" aria-label="Equipment layout">
+              <button
+                type="button"
+                onClick={() => setLayout("stage")}
+                aria-pressed={layout === "stage"}
+                aria-label="Character layout"
+                title="Character layout"
+              >
+                <ScanLine size={17} aria-hidden />
+              </button>
+              <button
+                type="button"
+                onClick={() => setLayout("list")}
+                aria-pressed={layout === "list"}
+                aria-label="Equipment list"
+                title="Equipment list"
+              >
+                <List size={17} aria-hidden />
+              </button>
+            </div>
           </div>
         </header>
+        <p className={refreshStatus ? "armory-refresh-status" : "sr-only"} role="status">
+          {refreshStatus}
+        </p>
         <div className="armory-display" data-layout={layout}>
           {layout === "stage" && (
-            <CharacterStage key={characterFullName(character)} character={character} />
+            <CharacterStage
+              key={characterFullName(character)}
+              character={character}
+              source={source}
+              imageVersion={imageVersion}
+            />
           )}
           {RACKS.map((rack) => (
             <section
@@ -259,6 +387,16 @@ export function CharacterArmory({
           </div>
         )}
       </section>
+      {source === "blizzard" && <CharacterProfessions professions={character.professions} />}
+      {character.itemLevelsFromForeverDb && (
+        <p className="armory-refresh-status">
+          Item level data from{" "}
+          <a className="underline" href="https://foreverdb.net" target="_blank" rel="noreferrer">
+            ForeverDB.net
+          </a>
+          .
+        </p>
+      )}
     </section>
   );
 }

@@ -91,6 +91,14 @@ export interface EquippedItem {
   transmog?: string | undefined;
 }
 
+export interface CharacterProfession {
+  name: string;
+  category: "primary" | "secondary";
+  rank: number;
+  maxRank?: number;
+  specialization?: string;
+}
+
 export interface Character {
   name: string;
   surname?: string | undefined;
@@ -105,6 +113,9 @@ export interface Character {
   gender?: string | undefined;
   guild?: string | undefined;
   itemLevel?: number | undefined;
+  itemLevelCoverage?: { known: number; equipped: number } | undefined;
+  itemLevelsFromForeverDb?: boolean | undefined;
+  professions?: CharacterProfession[] | undefined;
   lastLogin?: number | undefined;
   /** Official Blizzard Forever render (main-raw), when character-media is available. */
   renderUrl?: string | undefined;

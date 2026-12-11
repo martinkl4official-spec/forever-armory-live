@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { ClientOnly, Link, createFileRoute, useNavigate } from "@tanstack/react-router";
-import { queryOptions, useQuery } from "@tanstack/react-query";
+import { queryOptions, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { ScrollText, Search as SearchIcon, UserX } from "lucide-react";
@@ -11,7 +11,7 @@ import { SearchBar } from "@/components/wow/SearchBar";
 import { getArmoryStatus, lookupCharacter } from "@/lib/characters.functions";
 import { loadRecentLookups, pushRecentLookup, type RecentLookup } from "@/lib/eclipse-recents";
 import { SAMPLE_CHARACTERS } from "@/lib/sample-characters";
-import { characterFullName } from "@/lib/wow-types";
+import { characterFullName, type LookupResult } from "@/lib/wow-types";
 
 const searchSchema = z.object({
   first: z.string().optional(),
@@ -50,6 +50,7 @@ function Index() {
   const { first, last } = Route.useSearch();
   const navigate = useNavigate({ from: "/lookup" });
   const lookup = useServerFn(lookupCharacter);
+  const queryClient = useQueryClient();
   const { data: status } = useQuery(statusQuery);
   const [recents, setRecents] = useState<RecentLookup[]>([]);
 
@@ -59,13 +60,39 @@ function Index() {
 
   const hasName = !!first && !!last;
 
+  const queryKey = ["character", "v2", first?.toLowerCase(), last?.toLowerCase()];
   const result = useQuery({
-    queryKey: ["character", "v2", first?.toLowerCase(), last?.toLowerCase()],
+    queryKey,
     queryFn: () => lookup({ data: { firstName: first!, lastName: last! } }),
     enabled: hasName,
     staleTime: 1000 * 60 * 2,
     retry: false,
+    refetchOnWindowFocus: false,
   });
+
+  async function refreshCharacter(firstName: string, lastName: string) {
+    const next = await lookup({ data: { firstName, lastName, fresh: true } });
+    if (next.status === "error") return next.message;
+    if (next.status === "not_found") return "Blizzard no longer lists this character.";
+    if (next.source !== "blizzard") return "Live character data is currently unavailable.";
+    await queryClient.cancelQueries({ queryKey, exact: true });
+    queryClient.setQueryData<LookupResult>(queryKey, (previous) => ({
+      ...next,
+      character: {
+        ...next.character,
+        renderUrl:
+          next.character.renderUrl ??
+          (previous?.status === "ok" ? previous.character.renderUrl : undefined),
+        avatarUrl:
+          next.character.avatarUrl ??
+          (previous?.status === "ok" ? previous.character.avatarUrl : undefined),
+        professions:
+          next.character.professions ??
+          (previous?.status === "ok" ? previous.character.professions : undefined),
+      },
+    }));
+    return undefined;
+  }
 
   useEffect(() => {
     if (result.data?.status === "ok" && first && last) {
@@ -141,6 +168,8 @@ function Index() {
                 key={searchedLabel}
                 character={result.data.character}
                 source={result.data.source}
+                fetching={result.isFetching}
+                onRefresh={first && last ? () => refreshCharacter(first, last) : undefined}
               />
             </div>
           )}

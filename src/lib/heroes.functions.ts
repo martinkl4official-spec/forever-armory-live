@@ -286,15 +286,23 @@ export const refreshHero = createServerFn({ method: "POST" })
       }
       if (!row) return { ok: false, message: "That hero is not on your journey." };
 
-      const lookup = await resolveCharacterLookup(row.first_name, row.last_name);
+      const lookup = await resolveCharacterLookup(row.first_name, row.last_name, true);
       if (lookup.status === "error") return { ok: false, message: lookup.message };
       if (lookup.status === "not_found") {
         return { ok: false, message: "That hero no longer appears in the Forever armory." };
       }
 
+      const character = {
+        ...lookup.character,
+        renderUrl: lookup.character.renderUrl ?? row.render_url ?? undefined,
+        avatarUrl: lookup.character.avatarUrl ?? row.avatar_url ?? undefined,
+      };
       const { data: updated, error: updateError } = await supabase
         .from("heroes")
-        .update(cacheFields(lookup.character))
+        .update({
+          ...cacheFields(character),
+          item_level: character.itemLevel ?? row.item_level,
+        })
         .eq("id", row.id)
         .eq("user_id", user.id)
         .select(HERO_SELECT)
@@ -306,7 +314,7 @@ export const refreshHero = createServerFn({ method: "POST" })
         return {
           ok: true,
           hero: toHero(row),
-          character: lookup.character,
+          character,
           source: lookup.source,
         };
       }
@@ -314,7 +322,7 @@ export const refreshHero = createServerFn({ method: "POST" })
       return {
         ok: true,
         hero: toHero(updated),
-        character: lookup.character,
+        character,
         source: lookup.source,
       };
     },

@@ -111,8 +111,30 @@ function MyHeroes() {
     enabled: Boolean(selected) && view !== "journey",
     staleTime: 60_000,
     retry: false,
+    refetchOnWindowFocus: false,
   });
   const armory = armoryQuery.data?.ok ? armoryQuery.data : null;
+
+  async function refreshSelectedHero(heroId: string) {
+    const refreshed = await runRefresh({ data: { heroId } });
+    if (!refreshed.ok) return refreshed.message;
+    if (refreshed.source !== "blizzard") return "Live character data is currently unavailable.";
+    const queryKey = ["hero-armory", heroId];
+    await queryClient.cancelQueries({ queryKey, exact: true });
+    queryClient.setQueryData(queryKey, (previous: typeof armoryQuery.data) => ({
+      ...refreshed,
+      character: {
+        ...refreshed.character,
+        professions:
+          refreshed.character.professions ??
+          (previous?.ok ? previous.character.professions : undefined),
+      },
+    }));
+    queryClient.setQueryData<Hero[]>(["my-heroes"], (roster) =>
+      roster?.map((hero) => (hero.id === heroId ? refreshed.hero : hero)),
+    );
+    return undefined;
+  }
 
   function changeRosterOpen(open: boolean) {
     setRosterOpen(open);
@@ -371,6 +393,8 @@ function MyHeroes() {
                     character={armory.character}
                     source={armory.source}
                     catalog
+                    fetching={armoryQuery.isFetching}
+                    onRefresh={() => refreshSelectedHero(selected.id)}
                   />
                 ) : armoryQuery.isPending ? (
                   <ArmoryLoading />

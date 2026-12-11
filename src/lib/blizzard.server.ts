@@ -1,7 +1,9 @@
-import { resolveCharacterItemLevel } from "./equipment";
+import { countsTowardItemLevel, resolveCharacterItemLevel, validItemLevel } from "./equipment";
+import { fdbGetItem } from "./intelligence/providers/foreverdb-api";
 import {
   SLOT_LABELS,
   type Character,
+  type CharacterProfession,
   type EquippedItem,
   type ItemEnchantmentLine,
   type ItemSetInfo,
@@ -46,10 +48,13 @@ async function bnet<T>(
   path: string,
   namespace: string,
   token: string,
+  fresh = false,
 ): Promise<{ status: number; data?: T }> {
   const sep = path.includes("?") ? "&" : "?";
   const res = await fetch(`${API}${path}${sep}namespace=${namespace}&locale=${LOCALE}`, {
     headers: { Authorization: `Bearer ${token}` },
+    cache: fresh ? "no-store" : "default",
+    signal: AbortSignal.timeout(10_000),
   });
   if (!res.ok) return { status: res.status };
   return { status: res.status, data: (await res.json()) as T };
@@ -157,6 +162,61 @@ interface BnetCharacterMedia {
   assets?: Array<{ key: string; value: string }>;
 }
 
+interface BnetProfession {
+  profession?: BnetName;
+  specialization?: BnetName;
+  tiers?: { skill_points?: number; max_skill_points?: number }[];
+}
+
+interface BnetProfessions {
+  primaries?: BnetProfession[];
+  secondaries?: BnetProfession[];
+}
+
+function mapProfessions(data: BnetProfessions | undefined): CharacterProfession[] | undefined {
+  if (!data) return undefined;
+  function group(entries: BnetProfession[], category: CharacterProfession["category"]) {
+    return entries.flatMap(({ profession, specialization, tiers }) => {
+      const name = profession?.name;
+      const rank = tiers?.reduce(
+        (best, tier) => {
+          const skill = tier.skill_points;
+          if (typeof skill !== "number" || !Number.isFinite(skill) || skill < 0) return best;
+          return !best || skill > (best.skill_points ?? -1) ? tier : best;
+        },
+        undefined as NonNullable<BnetProfession["tiers"]>[number] | undefined,
+      );
+      if (!name || rank?.skill_points === undefined) return [];
+      return [
+        {
+          name,
+          category,
+          rank: rank.skill_points,
+          ...(rank.max_skill_points ? { maxRank: rank.max_skill_points } : {}),
+          ...(specialization?.name ? { specialization: specialization.name } : {}),
+        },
+      ];
+    });
+  }
+  return [...group(data.primaries ?? [], "primary"), ...group(data.secondaries ?? [], "secondary")];
+}
+
+async function catalogItemLevel(id: number, token: string) {
+  const blizzard = await bnet<{ level?: number }>(
+    `/data/wow/item/${id}`,
+    NAMESPACES.static,
+    token,
+  ).catch(() => undefined);
+  if (validItemLevel(blizzard?.data?.level))
+    return { level: blizzard.data.level, fromForeverDb: false };
+  const forever = await fdbGetItem(id).catch(() => undefined);
+  const level =
+    forever?.ok && !forever.item.hidden && !forever.item.speculation
+      ? forever.item.itemLevel
+      : undefined;
+  return validItemLevel(level) ? { level, fromForeverDb: true } : undefined;
+}
+
 function pickMediaAsset(
   assets: Array<{ key: string; value: string }> | undefined,
   keys: string[],
@@ -173,30 +233,63 @@ export async function fetchCharacter(
   firstName: string,
   lastName: string,
   token: string,
+  fresh = false,
 ): Promise<Character | null> {
   const slug = foreverCharacterSlug(firstName, lastName);
   const base = `/profile/wow/character/${encodeURIComponent(slug)}`;
-  const [profile, equipment, media] = await Promise.all([
-    bnet<BnetProfile>(base, NAMESPACES.profile, token),
-    bnet<BnetEquipment>(`${base}/equipment`, NAMESPACES.profile, token),
-    bnet<BnetCharacterMedia>(`${base}/character-media`, NAMESPACES.profile, token),
+  const [profile, equipment, media, professions] = await Promise.all([
+    bnet<BnetProfile>(base, NAMESPACES.profile, token, fresh),
+    bnet<BnetEquipment>(`${base}/equipment`, NAMESPACES.profile, token, fresh),
+    bnet<BnetCharacterMedia>(`${base}/character-media`, NAMESPACES.profile, token, fresh).catch(
+      () => undefined,
+    ),
+    bnet<BnetProfessions>(`${base}/professions`, NAMESPACES.profile, token, fresh).catch(
+      () => undefined,
+    ),
   ]);
   if (profile.status === 404) return null;
   if (!profile.data) throw new Error(`Blizzard profile request failed (${profile.status})`);
+  if (!equipment.data && equipment.status !== 404) {
+    throw new Error(`Blizzard equipment request failed (${equipment.status})`);
+  }
 
   const p = profile.data;
-  const raw = equipment.data?.equipped_items ?? [];
-  const items: EquippedItem[] = await Promise.all(
-    raw
-      .filter((i) => i.slot.type in SLOT_LABELS)
-      .map(async (i) => mapEquippedItem(i, token)),
+  const raw = (equipment.data?.equipped_items ?? []).filter((i) =>
+    Object.hasOwn(SLOT_LABELS, i.slot.type),
   );
+  const profileItemLevel = validItemLevel(p.equipped_item_level)
+    ? p.equipped_item_level
+    : p.average_item_level;
+  const missingIds = new Set(
+    raw
+      .filter(
+        (i) => countsTowardItemLevel(i.slot.type as SlotType) && !validItemLevel(i.level?.value),
+      )
+      .map((i) => i.item.id),
+  );
+  const itemLevels = new Map([...missingIds].map((id) => [id, catalogItemLevel(id, token)]));
+  const mappedItems = await Promise.all(
+    raw.map(async (i) => {
+      const [item, catalogLevel] = await Promise.all([
+        mapEquippedItem(i, token),
+        itemLevels.get(i.item.id),
+      ]);
+      if (validItemLevel(item.itemLevel) || !catalogLevel) return { item, fromForeverDb: false };
+      return {
+        item: { ...item, itemLevel: catalogLevel.level },
+        fromForeverDb: catalogLevel.fromForeverDb,
+      };
+    }),
+  );
+  const items = mappedItems.map(({ item }) => item);
+  const gear = items.filter((i) => countsTowardItemLevel(i.slot));
+  const itemLevel = resolveCharacterItemLevel(profileItemLevel, gear);
 
   const faction =
     p.faction?.type === "HORDE" ? "HORDE" : p.faction?.type === "ALLIANCE" ? "ALLIANCE" : "NEUTRAL";
   const rulesetOrRealm = p.ruleset?.name ?? p.realm?.name ?? "Forever";
   const rulesetOrRealmSlug = p.realm?.slug ?? rulesetOrRealm.toLowerCase().replace(/\s+/g, "-");
-  const assets = media.data?.assets;
+  const assets = media?.data?.assets;
   return {
     name: p.name,
     surname: p.surname ?? lastName.trim(),
@@ -209,10 +302,16 @@ export async function fetchCharacter(
     faction,
     gender: p.gender?.name,
     guild: p.guild?.name,
-    itemLevel: resolveCharacterItemLevel(
-      p.equipped_item_level ?? p.average_item_level,
-      items,
-    ),
+    itemLevel,
+    itemLevelsFromForeverDb: mappedItems.some(({ fromForeverDb }) => fromForeverDb),
+    itemLevelCoverage:
+      !validItemLevel(profileItemLevel) && itemLevel !== undefined
+        ? {
+            known: gear.filter((item) => validItemLevel(item.itemLevel)).length,
+            equipped: gear.length,
+          }
+        : undefined,
+    professions: mapProfessions(professions?.data),
     lastLogin: p.last_login_timestamp,
     renderUrl: pickMediaAsset(assets, ["main-raw", "main-sd-raw", "main"]),
     avatarUrl: pickMediaAsset(assets, ["avatar", "avatar-sd"]),
@@ -308,7 +407,7 @@ async function mapEquippedItem(i: BnetEquipped, token: string): Promise<Equipped
     quality: (i.quality?.type ?? "COMMON") as Quality,
     stats,
   };
-  if (typeof i.level?.value === "number") mapped.itemLevel = i.level.value;
+  if (validItemLevel(i.level?.value)) mapped.itemLevel = i.level.value;
   if (i.item_subclass?.name) mapped.subclass = i.item_subclass.name;
   if (statLines.length) mapped.statLines = statLines;
   if (i.media) {
@@ -320,11 +419,13 @@ async function mapEquippedItem(i: BnetEquipped, token: string): Promise<Equipped
   if (armor) mapped.armor = armor;
   if (weaponDamage) mapped.weaponDamage = weaponDamage;
   if (i.weapon?.dps?.display_string) mapped.weaponDps = i.weapon.dps.display_string;
-  if (i.weapon?.attack_speed?.display_string) mapped.weaponSpeed = i.weapon.attack_speed.display_string;
+  if (i.weapon?.attack_speed?.display_string)
+    mapped.weaponSpeed = i.weapon.attack_speed.display_string;
   if (i.durability?.display_string) mapped.durability = i.durability.display_string;
   if (i.unique_equipped) mapped.uniqueEquipped = i.unique_equipped;
   if (i.description?.trim()) mapped.description = i.description.trim();
-  if (i.requirements?.level?.display_string) mapped.levelRequirement = i.requirements.level.display_string;
+  if (i.requirements?.level?.display_string)
+    mapped.levelRequirement = i.requirements.level.display_string;
   if (i.requirements?.playable_classes?.display_string) {
     mapped.classRequirement = i.requirements.playable_classes.display_string;
   }

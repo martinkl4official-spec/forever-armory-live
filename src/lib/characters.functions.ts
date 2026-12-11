@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { setResponseHeader } from "@tanstack/react-start/server";
 import { z } from "zod";
 
 import { resolveCharacterLookup } from "./character-lookup.server";
@@ -14,6 +15,7 @@ const namePart = z
 const lookupSchema = z.object({
   firstName: namePart,
   lastName: namePart,
+  fresh: z.boolean().optional(),
 });
 
 export const getArmoryStatus = createServerFn({ method: "GET" }).handler(async () => {
@@ -36,6 +38,7 @@ export const getRealms = createServerFn({ method: "GET" }).handler(async (): Pro
 
 export const lookupCharacter = createServerFn({ method: "GET" })
   .validator((input) => lookupSchema.parse(input))
-  .handler(async ({ data }): Promise<LookupResult> =>
-    resolveCharacterLookup(data.firstName, data.lastName),
-  );
+  .handler(async ({ data }): Promise<LookupResult> => {
+    setResponseHeader("Cache-Control", "private, no-store");
+    return resolveCharacterLookup(data.firstName, data.lastName, data.fresh);
+  });
