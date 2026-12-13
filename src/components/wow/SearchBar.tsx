@@ -43,28 +43,20 @@ export function SearchBar({
     <form onSubmit={submit} className="w-full" role="search" aria-label="Search characters">
       <div
         className={cn(
-          "flex items-center gap-1.5 rounded-xl border border-input bg-background/80 p-1 shadow-inner sm:gap-2",
+          "character-search-fields flex items-stretch gap-1.5 rounded-xl border border-input bg-background/80 p-1 shadow-inner sm:gap-2",
           !compact && "p-2",
         )}
       >
         <label
           className={cn(
-            "flex min-w-0 flex-1 items-center gap-2 rounded-lg bg-background/50 px-2 focus-within:ring-2 focus-within:ring-ring/50",
+            "character-search-field flex min-w-0 flex-1 flex-col items-start justify-center rounded-lg bg-background/50 px-2 focus-within:ring-2 focus-within:ring-ring/50",
             compact ? "min-h-(--touch-target) py-1.5 sm:px-3" : "px-3 py-2.5",
           )}
         >
-          <Search
-            className={cn(
-              "shrink-0 text-primary",
-              compact ? "hidden size-3.5 min-[375px]:block sm:size-4" : "size-5",
-            )}
-            aria-hidden
-          />
-          <span className="sr-only">First name</span>
+          <span>First name</span>
           <input
             value={firstName}
             onChange={(e) => setFirstName(e.target.value)}
-            placeholder="First"
             autoComplete="off"
             spellCheck={false}
             maxLength={12}
@@ -74,15 +66,14 @@ export function SearchBar({
         </label>
         <label
           className={cn(
-            "flex min-w-0 flex-1 items-center gap-2 rounded-lg bg-background/50 px-2 focus-within:ring-2 focus-within:ring-ring/50",
+            "character-search-field flex min-w-0 flex-1 flex-col items-start justify-center rounded-lg bg-background/50 px-2 focus-within:ring-2 focus-within:ring-ring/50",
             compact ? "min-h-(--touch-target) py-1.5 sm:px-3" : "px-3 py-2.5",
           )}
         >
-          <span className="sr-only">Last name</span>
+          <span>Last name</span>
           <input
             value={lastName}
             onChange={(e) => setLastName(e.target.value)}
-            placeholder="Last"
             autoComplete="off"
             spellCheck={false}
             maxLength={12}
@@ -96,7 +87,7 @@ export function SearchBar({
           size={compact ? "sm" : "xl"}
           disabled={loading}
           aria-label="Search"
-          className={cn(compact && "h-11 min-w-11 shrink-0 px-2.5 sm:px-4")}
+          className={cn("self-center", compact && "h-11 min-w-11 shrink-0 px-2.5 sm:px-4")}
         >
           {loading ? <Loader2 className="size-4 animate-spin" /> : <Search className="size-4" />}
           <span className="hidden sm:inline">Search</span>

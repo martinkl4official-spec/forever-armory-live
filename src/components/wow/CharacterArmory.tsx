@@ -242,6 +242,7 @@ export function CharacterArmory({
               <button
                 type="button"
                 className="armory-refresh"
+                title="Refresh character"
                 disabled={refreshing || fetching}
                 onClick={() => void refresh()}
               >
@@ -254,10 +255,11 @@ export function CharacterArmory({
                 type="button"
                 onClick={() => setLayout("stage")}
                 aria-pressed={layout === "stage"}
-                aria-label="Character layout"
-                title="Character layout"
+                aria-label="Portrait layout"
+                title="Portrait layout"
               >
                 <ScanLine size={17} aria-hidden />
+                <span>Portrait</span>
               </button>
               <button
                 type="button"
@@ -267,6 +269,7 @@ export function CharacterArmory({
                 title="Equipment list"
               >
                 <List size={17} aria-hidden />
+                <span>List</span>
               </button>
             </div>
           </div>

@@ -10,6 +10,7 @@
 @import "./styles/armory-stage.css";
 @import "./styles/intel-rebirth.css";
 @import "./styles/catalog.css";
+@import "./styles/armory-polish.css";
 
 @custom-variant dark (&:is(.dark *));
 

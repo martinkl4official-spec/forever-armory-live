@@ -3,11 +3,27 @@ import { Link, createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { z } from "zod";
 import { useServerFn } from "@tanstack/react-start";
-import { Check, Clock3, Loader2, Swords, UserPlus, UserRound, Users, X } from "lucide-react";
+import {
+  Check,
+  Clock3,
+  Loader2,
+  MoreHorizontal,
+  Swords,
+  UserPlus,
+  UserRound,
+  Users,
+  X,
+} from "lucide-react";
 
 import { AppShell } from "@/components/eclipse/AppShell";
 import { CopyPlayerId } from "@/components/eclipse/CopyPlayerId";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { guardJourney } from "@/lib/journey-guard";
 import { formatPlayerId } from "@/lib/player-id";
@@ -502,8 +518,8 @@ function FriendRow({
   const primary = friend.heroes.find((h) => h.isPrimary) ?? friend.heroes[0];
 
   return (
-    <div className="eclipse-list-item flex flex-col gap-3 p-3">
-      <div className="flex items-start gap-3">
+    <div className="eclipse-list-item warband-friend p-3">
+      <div className="warband-friend-identity flex min-w-0 items-start gap-3">
         <span className="flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-border/60 bg-background/70">
           {primary?.avatarUrl ? (
             <img
@@ -539,7 +555,7 @@ function FriendRow({
         </div>
       </div>
 
-      <div className="flex flex-wrap gap-2">
+      <div className="warband-friend-actions flex flex-wrap gap-2">
         {inboundOpen ? (
           <>
             <Button
@@ -584,22 +600,29 @@ function FriendRow({
             Let&apos;s Play
           </Button>
         )}
-
-        <Button
-          size="sm"
-          variant="ghost"
-          disabled={busyKey === `unfriend-${friend.friendshipId}`}
-          onClick={onRemove}
-          className="ml-auto text-muted-foreground"
-        >
-          {busyKey === `unfriend-${friend.friendshipId}` ? (
-            <Loader2 className="animate-spin" />
-          ) : (
-            <X />
-          )}
-          Remove
-        </Button>
       </div>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button
+            size="icon"
+            variant="ghost"
+            className="warband-friend-menu"
+            aria-label={`More actions for ${friend.profile.username}`}
+            disabled={busyKey === `unfriend-${friend.friendshipId}`}
+          >
+            {busyKey === `unfriend-${friend.friendshipId}` ? (
+              <Loader2 className="animate-spin" aria-hidden />
+            ) : (
+              <MoreHorizontal aria-hidden />
+            )}
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end">
+          <DropdownMenuItem onSelect={onRemove} className="text-destructive">
+            Remove friend
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
     </div>
   );
 }

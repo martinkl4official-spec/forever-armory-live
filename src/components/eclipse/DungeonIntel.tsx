@@ -349,7 +349,7 @@ function HeroDungeonPicks({ hero }: { hero: DungeonHero }) {
           <p className="catalog-note">
             Best confirmed drop per slot from ForeverDB’s PvE rankings.
           </p>
-          <ul className="catalog-list">
+          <ul className="catalog-list catalog-hero-picks">
             {entries.map(({ slot, item, sources, status }) => (
               <li key={slot}>
                 <a
@@ -370,12 +370,16 @@ function HeroDungeonPicks({ hero }: { hero: DungeonHero }) {
                   )}
                   <span>
                     <strong>{item.name}</strong>
-                    <small>
-                      {SLOT_LABELS[slot]} · {status}
+                    <small className="catalog-pick-rank">
+                      <span>{SLOT_LABELS[slot]}</span>
+                      <span>{status}</span>
                     </small>
                     {sources.map((source) => (
-                      <small key={`${source.instance}-${source.boss}`}>
-                        {source.instance} · {source.boss}
+                      <small
+                        className="catalog-pick-source"
+                        key={`${source.instance}-${source.boss}`}
+                      >
+                        <b>{source.instance}</b> · {source.boss}
                         {source.chance != null && ` · ${source.chance}% observed drop rate`}
                       </small>
                     ))}

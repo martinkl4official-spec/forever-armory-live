@@ -420,6 +420,13 @@ export function ItemExplorer({ initialQuery = "", compact = false }: ItemExplore
         </div>
       </details>
 
+      {!committed.trim() && (
+        <div className="intel-search-guide">
+          <strong>Find an item in ForeverDB</strong>
+          <p>Enter a name, item ID, or ForeverDB item link. Use filters to narrow a name search.</p>
+        </div>
+      )}
+
       {searchQuery.isLoading && (
         <p className="intel-muted flex items-center gap-2">
           <Loader2 className="size-4 animate-spin" /> Searching ForeverDB…

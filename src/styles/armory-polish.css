@@ -1,0 +1,603 @@
+:root {
+  --radius-control: 0.8rem;
+  --radius-panel: clamp(1rem, 2.8vw, 1.65rem);
+  --surface-edge: color-mix(in srgb, var(--border) 76%, transparent);
+  --surface-soft: color-mix(in srgb, var(--card) 82%, var(--background));
+  --surface-depth:
+    inset 0 1px color-mix(in srgb, var(--foreground) 7%, transparent), 0 12px 30px #0002;
+}
+
+.rb-shell {
+  background:
+    radial-gradient(
+      ellipse at 70% 0%,
+      color-mix(in srgb, var(--primary) 6%, transparent),
+      transparent 58%
+    ),
+    var(--background);
+}
+
+.rb-bar .rb-icon-button,
+.rb-bar .rb-account,
+.hero-switcher .armory-action,
+.hero-switcher .roster-trigger,
+.armory-refresh,
+.armory-layout-switch,
+.catalog-toolbar select,
+.catalog-loot-tabs button,
+.personal-subtle-button {
+  border-radius: var(--radius-control);
+}
+
+.heroes-page {
+  gap: clamp(0.8rem, 2vw, 1.25rem);
+}
+
+.heroes-heading h1,
+.intelligence-heading h1 {
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+.hero-views {
+  padding: 0.3rem;
+  border-radius: 1.05rem;
+  border-color: var(--surface-edge);
+  background: var(--surface-soft);
+  box-shadow: inset 0 1px #ffffff10;
+}
+
+.hero-views a {
+  min-height: 44px;
+  border-radius: var(--radius-control);
+}
+
+.armory-profile-details {
+  padding: clamp(0.85rem, 2.4vw, 1.35rem);
+  border: 1px solid var(--surface-edge);
+  border-radius: var(--radius-panel);
+  background:
+    radial-gradient(
+      ellipse at 5% 0%,
+      color-mix(in srgb, var(--primary) 9%, transparent),
+      transparent 72%
+    ),
+    var(--surface-soft);
+  box-shadow: var(--surface-depth);
+}
+
+.armory-profile-details .armory-identity h2 {
+  line-height: 1.08;
+  overflow-wrap: anywhere;
+}
+
+.armory-profile-details .armory-stats {
+  gap: 0.45rem;
+  max-width: 29rem;
+}
+
+.armory-profile-details .armory-stats > div {
+  min-width: 0;
+  border: 1px solid var(--surface-edge);
+  border-radius: var(--radius-control);
+  background: color-mix(in srgb, var(--background) 64%, transparent);
+  padding: 0.45rem clamp(0.35rem, 1.2vw, 0.85rem);
+  font-variant-numeric: tabular-nums;
+}
+
+.armory-display[data-layout="stage"] {
+  border-radius: var(--radius-panel);
+  background: radial-gradient(
+    ellipse at 50% 35%,
+    color-mix(in srgb, var(--primary) 9%, var(--card)),
+    var(--surface-soft) 67%,
+    var(--background)
+  );
+  box-shadow: var(--surface-depth);
+}
+
+.armory-display .armory-picture {
+  border-radius: clamp(0.7rem, 1.9vw, 1.2rem);
+}
+
+.armory-display[data-layout="stage"] .gear-row {
+  border-radius: 0.72rem;
+  box-shadow:
+    inset 0 1px #ffffff12,
+    0 3px 8px #0004;
+}
+
+.armory-display[data-layout="stage"] .gear-row .gear-art {
+  border-radius: 0.52rem;
+}
+
+.armory-display[data-layout="stage"] .gear-row.is-empty {
+  box-shadow: none;
+  background: color-mix(in srgb, var(--background) 70%, transparent);
+}
+
+.armory-display .armory-action {
+  border-radius: 0.72rem;
+}
+
+.armory-professions,
+.home-next,
+.personal-settings-content,
+.archive-tool {
+  border: 1px solid var(--surface-edge);
+  border-radius: var(--radius-panel);
+  padding: clamp(0.85rem, 2.1vw, 1.35rem);
+  background: var(--surface-soft);
+  box-shadow: var(--surface-depth);
+  min-width: 0;
+}
+
+.home-feature,
+.lookup-message,
+.rebirth-roster-sheet {
+  border-radius: var(--radius-panel);
+  box-shadow: var(--surface-depth);
+}
+
+.rebirth-roster-sheet {
+  transition-property: opacity;
+}
+
+.public-auth,
+.public-search,
+.warband-empty {
+  border-radius: var(--radius-panel);
+}
+
+.public-cta,
+.public-search :is(input, button),
+.warband-add,
+.home-feature-action,
+.home-shortcuts a {
+  border-radius: var(--radius-control);
+}
+
+.armory-readout {
+  border-radius: var(--radius-control);
+  background: color-mix(in srgb, var(--card) 62%, transparent);
+  padding-inline: 0.65rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.catalog-list {
+  gap: 0.4rem;
+}
+
+.catalog-list > li {
+  border: 1px solid var(--surface-edge);
+  border-radius: var(--radius-control);
+  background: color-mix(in srgb, var(--background) 68%, var(--card));
+}
+
+.catalog-list-action {
+  min-height: 46px;
+  border-radius: var(--radius-control);
+}
+
+.catalog-list-action :is(strong, small) {
+  overflow-wrap: anywhere;
+}
+
+.rb-shell :is(a, button, select, input):focus-visible,
+.public-page :is(a, button, select, input):focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+@media (max-width: 767px) {
+  .rb-bar .rb-nav {
+    border-radius: 1.2rem 1.2rem 0 0;
+    box-shadow: 0 -7px 24px #0003;
+  }
+
+  .rebirth-roster-sheet {
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
+  }
+}
+
+@media (max-width: 380px) {
+  .armory-inventory-heading {
+    flex-wrap: wrap;
+    row-gap: 0.4rem;
+  }
+
+  .armory-inventory-actions {
+    margin-inline-start: auto;
+  }
+
+  .hero-views {
+    gap: 0.15rem;
+  }
+  .armory-profile-details {
+    padding-inline: 0.65rem;
+  }
+  .archive-tool {
+    padding-inline: 0.65rem;
+  }
+}
+
+@media print {
+  :is(.armory-profile-details, .armory-display[data-layout="stage"], .armory-professions) {
+    background: none;
+    box-shadow: none;
+    border: 0;
+  }
+}
+
+.compare-pickers,
+.compare-summaries {
+  display: grid;
+  gap: 0.65rem;
+}
+
+.compare-pickers {
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: end;
+  margin-bottom: 0.8rem;
+}
+
+.compare-swap {
+  min-height: 44px;
+}
+
+.compare-summaries {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.compare-summary {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.compare-results {
+  margin-top: 0.8rem;
+  overflow: hidden;
+  border: 1px solid var(--surface-edge);
+  border-radius: var(--radius-panel);
+  background: var(--surface-soft);
+}
+
+.compare-results table {
+  width: 100%;
+  table-layout: fixed;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.compare-results :is(th, td) {
+  padding: 0.65rem clamp(0.45rem, 2vw, 1rem);
+  border-bottom: 1px solid var(--surface-edge);
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+.compare-results :is(thead th, small, tbody th) {
+  color: var(--muted-foreground);
+  font-weight: 500;
+}
+
+.compare-results small {
+  display: block;
+  font-size: 0.75rem;
+}
+
+.compare-results tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+.compare-results [data-higher="true"],
+.compare-results a {
+  color: var(--primary);
+}
+
+.compare-results a {
+  display: inline-flex;
+  min-height: 32px;
+  align-items: center;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.intel-quick-tools {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.35rem;
+  max-width: 37rem;
+  margin-bottom: 0.75rem;
+}
+
+.intel-quick-tools button,
+.intel-search-guide {
+  border: 1px solid var(--surface-edge);
+  border-radius: var(--radius-control);
+  background: var(--surface-soft);
+}
+
+.intel-quick-tools button {
+  min-height: 44px;
+  padding: 0.36rem;
+  font-size: 0.78rem;
+}
+
+.intel-quick-tools button[aria-pressed="true"] {
+  border-color: color-mix(in srgb, var(--primary) 55%, var(--border));
+  background: color-mix(in srgb, var(--primary) 12%, var(--card));
+  color: var(--primary);
+}
+
+.intel-search-guide {
+  padding: 0.8rem;
+  color: var(--foreground);
+}
+
+.intel-search-guide p {
+  margin-top: 0.2rem;
+  color: var(--muted-foreground);
+  font-size: 0.85rem;
+}
+
+.catalog-hero-picks .catalog-list-action {
+  padding-block: 0.68rem;
+}
+
+.catalog-hero-picks .catalog-pick-rank {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.6rem;
+  margin-bottom: 0.3rem;
+}
+
+.catalog-pick-rank span:first-child,
+.catalog-pick-source b {
+  color: var(--foreground);
+  font-weight: 600;
+}
+
+.catalog-pick-rank span:last-child {
+  color: var(--primary);
+}
+
+.armory-inventory-heading .armory-layout-switch button {
+  display: inline-flex;
+  justify-content: center;
+  gap: 0.3rem;
+  padding-inline: 0.5rem;
+  font-size: 0.72rem;
+}
+
+.warband-friend {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 0.5rem 0.65rem;
+}
+
+.warband-friend-actions {
+  grid-column: 1 / -1;
+  padding-inline-start: 3.5rem;
+}
+
+.warband-friend-menu {
+  grid-area: 1 / 2;
+  min-width: 44px;
+  min-height: 44px;
+}
+
+.personal-setting select {
+  width: 100%;
+}
+
+.personal-setting:has(.personal-switch) {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 1rem;
+}
+
+.home-hero-avatar {
+  position: relative;
+  display: grid;
+  width: 3.6rem;
+  aspect-ratio: 1;
+  place-items: center;
+  overflow: hidden;
+  margin-bottom: 0.65rem;
+  border: 1px solid color-mix(in srgb, var(--primary) 48%, var(--border));
+  border-radius: 1rem;
+  background: var(--card);
+  color: var(--primary);
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+}
+
+.home-hero-avatar img {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+}
+
+.character-search-fields .character-search-field {
+  min-height: 44px;
+  border: 1px solid var(--surface-edge);
+  background: color-mix(in srgb, var(--background) 78%, var(--card));
+}
+
+.character-search-field > span {
+  color: var(--muted-foreground);
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.public-entry .public-intro {
+  position: relative;
+}
+
+.item-inspect:is([data-quality="rare"], [data-quality="heirloom"]) .text-quality-rare {
+  color: color-mix(in srgb, var(--quality-rare) 60%, var(--foreground));
+}
+
+.item-inspect a {
+  color: var(--primary);
+}
+
+@media (min-width: 640px) {
+  .warband-friend {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: center;
+  }
+
+  .warband-friend-actions {
+    grid-area: 1 / 2;
+    padding-inline-start: 0;
+  }
+
+  .warband-friend-menu {
+    grid-column: 3;
+  }
+}
+
+@media (max-width: 849px) {
+  .public-entry .public-landscape::before {
+    background: linear-gradient(90deg, #121311f5, #121311d6 64%, #12131196);
+  }
+}
+
+@media (max-width: 719px) {
+  .heroes-page,
+  .armory-spread {
+    gap: 0.65rem;
+  }
+
+  .heroes-page .heroes-heading h1 {
+    font-size: clamp(1.9rem, 8vw, 2.45rem);
+  }
+
+  .armory-profile-details {
+    gap: 0.45rem;
+    padding: 0.65rem 0.7rem;
+  }
+
+  .armory-profile-details .armory-identity h2 {
+    margin-block: 0.13rem;
+    font-size: clamp(1.4rem, 6vw, 2.05rem);
+  }
+
+  .armory-profile-details .armory-stats {
+    gap: 0;
+    max-width: none;
+    border-top: 1px solid var(--surface-edge);
+    padding-top: 0.35rem;
+  }
+
+  .armory-profile-details .armory-stats > div {
+    border: 0;
+    background: transparent;
+    padding: 0.1rem 0.35rem;
+  }
+
+  .armory-profile-details .armory-stats > div + div {
+    border-inline-start: 1px solid var(--surface-edge);
+    border-radius: 0;
+  }
+
+  .armory-inventory {
+    gap: 0.4rem;
+  }
+
+  .armory-equipment-title span {
+    font-size: 0.72rem;
+    white-space: nowrap;
+  }
+
+  .armory-display[data-layout="stage"] {
+    padding-inline: 0.3rem;
+  }
+
+  .lookup-heading.compact {
+    gap: 0.45rem;
+    padding: 0.65rem 0.75rem;
+  }
+
+  .lookup-heading.compact h1 {
+    margin: 0;
+  }
+
+  .lookup-suggestions {
+    margin-block: 0.4rem;
+  }
+
+  .lookup-suggestions:empty {
+    display: none;
+  }
+
+  .home-feature-portrait {
+    display: none;
+  }
+
+  .compare-summary {
+    padding: 0.65rem;
+  }
+
+  .compare-swap span {
+    display: none;
+  }
+}
+
+@media (max-width: 380px) {
+  .heroes-heading {
+    gap: 0.4rem;
+  }
+
+  .armory-inventory-heading {
+    flex-wrap: nowrap;
+    gap: 0.25rem;
+  }
+
+  .armory-equipment-title {
+    gap: 0.3rem;
+  }
+
+  .armory-inventory-heading .armory-layout-switch button {
+    padding-inline: 0.28rem;
+  }
+
+  .warband-friend-actions {
+    padding-inline-start: 0;
+  }
+}
+
+@media (max-width: 420px) {
+  .armory-refresh {
+    min-width: 44px;
+    justify-content: center;
+    padding-inline: 0.3rem;
+  }
+
+  .armory-refresh span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 350px) {
+  .armory-layout-switch button > span {
+    display: none;
+  }
+
+  .hero-switcher .roster-trigger {
+    gap: 0.3rem;
+    padding-inline: 0.45rem;
+  }
+}

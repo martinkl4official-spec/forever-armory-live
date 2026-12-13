@@ -103,6 +103,7 @@ export const Route = createFileRoute("/app/intelligence")({
 
 type IntelTab = (typeof toolIds)[number];
 type Tool = { id: IntelTab; label: string };
+const quickToolIds: IntelTab[] = ["items", "dungeons", "bis"];
 const groups: { name: string; tools: Tool[] }[] = [
   { name: "Discover", tools: [
     { id: "items", label: "Item explorer" },
@@ -371,6 +372,13 @@ function IntelligencePage() {
             </button>
           </div>
         </header>
+        <div className="intel-quick-tools" role="group" aria-label="Loot tools">
+          {groups.flatMap((group) => group.tools).filter(({ id }) => quickToolIds.includes(id)).map(({ id, label }) => (
+            <button type="button" key={id} aria-pressed={tab === id} onClick={() => setTab(id)}>
+              {label}
+            </button>
+          ))}
+        </div>
         <div className="archive-layout">
           <div className="archive-tool">
             <div className="archive-tool-heading">

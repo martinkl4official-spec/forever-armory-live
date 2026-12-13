@@ -105,6 +105,20 @@ function Home() {
               </>
             ) : primary ? (
               <>
+                <span className="home-hero-avatar" aria-hidden="true">
+                  {primary.firstName.slice(0, 1)}
+                  {primary.lastName.slice(0, 1)}
+                  {primary.avatarUrl && (
+                    <img
+                      src={primary.avatarUrl}
+                      alt=""
+                      decoding="async"
+                      onError={(event) => {
+                        event.currentTarget.hidden = true;
+                      }}
+                    />
+                  )}
+                </span>
                 <p className="workspace-label">Primary hero</p>
                 <h2>
                   {primary.firstName} {primary.lastName}

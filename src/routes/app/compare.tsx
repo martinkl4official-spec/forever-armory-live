@@ -7,14 +7,11 @@ import { ArrowLeftRight } from "lucide-react";
 import { AppShell } from "@/components/eclipse/AppShell";
 import { EmptyGuide } from "@/components/eclipse/EmptyGuide";
 import { LoadingLine } from "@/components/eclipse/LoadingLine";
-import { MetaRow } from "@/components/eclipse/MetaRow";
-import { StatDelta } from "@/components/eclipse/StatDelta";
 import { Button } from "@/components/ui/button";
 import { ECLIPSE_EMPTY } from "@/lib/eclipse-copy";
 import { listMyHeroes } from "@/lib/heroes.functions";
 import { guardJourney } from "@/lib/journey-guard";
 import type { Hero } from "@/lib/journey-types";
-import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/app/compare")({
   beforeLoad: () => guardJourney(["app"]),
@@ -51,6 +48,13 @@ function ComparePage() {
     const id = rightId || roster[1]?.id || roster[0]?.id;
     return roster.find((h) => h.id === id) ?? null;
   }, [rightId, roster]);
+
+  const pickerOptions = (selected: Hero | null) =>
+    filtered.length && selected && !filtered.some((hero) => hero.id === selected.id)
+      ? [selected, ...filtered]
+      : filtered.length
+        ? filtered
+        : roster;
 
   return (
     <AppShell profile={journey.profile} active="heroes" wide>
@@ -90,7 +94,7 @@ function ComparePage() {
               className="mb-3 h-9 w-full rounded-lg border border-border/60 bg-background/70 px-3 text-sm outline-none placeholder:text-muted-foreground focus:border-primary/50"
             />
           )}
-          <div className="mb-4 grid gap-3 sm:grid-cols-[1fr_auto_1fr] sm:items-end">
+          <div className="compare-pickers">
             <label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
               Hero A
               <select
@@ -98,7 +102,7 @@ function ComparePage() {
                 value={left?.id ?? ""}
                 onChange={(e) => setLeftId(e.target.value)}
               >
-                {(filtered.length ? filtered : roster).map((h) => (
+                {pickerOptions(left).map((h) => (
                   <option key={h.id} value={h.id}>
                     {h.firstName} {h.lastName}
                   </option>
@@ -109,7 +113,7 @@ function ComparePage() {
               type="button"
               size="sm"
               variant="secondary"
-              className="mx-auto"
+              className="compare-swap"
               aria-label="Swap heroes"
               onClick={() => {
                 setLeftId(right?.id ?? "");
@@ -117,7 +121,7 @@ function ComparePage() {
               }}
             >
               <ArrowLeftRight className="size-3.5" aria-hidden />
-              Swap
+              <span>Swap</span>
             </Button>
             <label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
               Hero B
@@ -126,7 +130,7 @@ function ComparePage() {
                 value={right?.id ?? ""}
                 onChange={(e) => setRightId(e.target.value)}
               >
-                {(filtered.length ? filtered : roster).map((h) => (
+                {pickerOptions(right).map((h) => (
                   <option key={h.id} value={h.id}>
                     {h.firstName} {h.lastName}
                   </option>
@@ -135,49 +139,45 @@ function ComparePage() {
             </label>
           </div>
 
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="compare-summaries">
             <HeroCompareCard hero={left} label="A" />
             <HeroCompareCard hero={right} label="B" />
           </div>
 
           {left && right && (
-            <ul className="eclipse-list mt-4">
-              <DiffRow label="Level" a={left.level} b={right.level} better="higher" />
-              <DiffRow label="Item level" a={left.itemLevel} b={right.itemLevel} better="higher" />
-              <MetaRow label="Class">
-                {left.className ?? "—"} vs {right.className ?? "—"}
-              </MetaRow>
-              <MetaRow label="Race">
-                {left.race ?? "—"} vs {right.race ?? "—"}
-              </MetaRow>
-              <MetaRow label="Faction">
-                {left.faction ?? "—"} vs {right.faction ?? "—"}
-              </MetaRow>
-              <MetaRow label="Realm">
-                {left.realm ?? "—"} vs {right.realm ?? "—"}
-              </MetaRow>
-              <li className="eclipse-list-item text-sm">
-                <span className="text-muted-foreground">Open</span>
-                <span className="ml-auto flex flex-wrap justify-end gap-2">
-                  <Link
-                    to="/app/heroes"
-                    search={{ hero: left.id }}
-                    viewTransition
-                    className="text-primary underline-offset-2 hover:underline"
-                  >
-                    {left.firstName}
-                  </Link>
-                  <Link
-                    to="/app/heroes"
-                    search={{ hero: right.id }}
-                    viewTransition
-                    className="text-primary underline-offset-2 hover:underline"
-                  >
-                    {right.firstName}
-                  </Link>
-                </span>
-              </li>
-            </ul>
+            <div className="compare-results">
+              <table>
+                <caption className="sr-only">Hero attributes</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Attribute</th>
+                    <th scope="col">Hero A</th>
+                    <th scope="col">Hero B</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <CompareRow label="Level" a={left.level} b={right.level} />
+                  <CompareRow label="Item level" a={left.itemLevel} b={right.itemLevel} />
+                  <CompareRow label="Class" a={left.className} b={right.className} />
+                  <CompareRow label="Race" a={left.race} b={right.race} />
+                  <CompareRow label="Faction" a={left.faction} b={right.faction} />
+                  <CompareRow label="Realm" a={left.realm} b={right.realm} />
+                  <tr>
+                    <th scope="row">Armory</th>
+                    <td>
+                      <Link to="/app/heroes" search={{ hero: left.id }} viewTransition>
+                        {left.firstName}
+                      </Link>
+                    </td>
+                    <td>
+                      <Link to="/app/heroes" search={{ hero: right.id }} viewTransition>
+                        {right.firstName}
+                      </Link>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
           )}
         </>
       )}
@@ -188,7 +188,7 @@ function ComparePage() {
 function HeroCompareCard({ hero, label }: { hero: Hero | null; label: string }) {
   if (!hero) return null;
   return (
-    <article className="eclipse-panel">
+    <article className="eclipse-panel compare-summary">
       <p className="eclipse-kicker">Hero {label}</p>
       <h2 className="mt-1 font-display text-lg text-primary">
         {hero.firstName} {hero.lastName}
@@ -204,36 +204,18 @@ function HeroCompareCard({ hero, label }: { hero: Hero | null; label: string }) 
   );
 }
 
-function DiffRow({
-  label,
-  a,
-  b,
-  better,
-}: {
-  label: string;
-  a: number | null | undefined;
-  b: number | null | undefined;
-  better: "higher";
-}) {
-  const av = a ?? null;
-  const bv = b ?? null;
-  let note = "Same or unknown";
-  let delta: number | null = null;
-  if (av != null && bv != null && av !== bv) {
-    const win = better === "higher" ? (av > bv ? "A" : "B") : av < bv ? "A" : "B";
-    note = `${win} higher (${av} vs ${bv})`;
-    delta = av - bv;
-  } else if (av != null && bv != null) {
-    note = `Tied at ${av}`;
-    delta = 0;
-  }
+type CompareValue = string | number | null | undefined;
+
+function CompareRow({ label, a, b }: { label: string; a: CompareValue; b: CompareValue }) {
+  const numeric = typeof a === "number" && typeof b === "number";
   return (
-    <li className="eclipse-list-item text-sm">
-      <span className="text-muted-foreground">{label}</span>
-      <span className={cn("ml-auto flex items-center gap-2 text-foreground")}>
-        <StatDelta value={delta} />
-        <span>{note}</span>
-      </span>
-    </li>
+    <tr>
+      <th scope="row">
+        {label}
+        {numeric && a === b && <small>Tied</small>}
+      </th>
+      <td data-higher={numeric && a > b}>{a ?? <small>Unavailable</small>}</td>
+      <td data-higher={numeric && b > a}>{b ?? <small>Unavailable</small>}</td>
+    </tr>
   );
 }
