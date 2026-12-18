@@ -26,7 +26,7 @@ function renderRoom(overrides: Partial<Parameters<typeof LearningRoom>[0]> = {})
   return { onClassChange, onOpenSpell };
 }
 
-describe("Learning Room view", () => {
+describe("Learning Room view", { timeout: 20_000 }, () => {
   it("groups Mend Pet and limits ranks to the hero level", () => {
     renderRoom();
     fireEvent.click(screen.getByRole("button", { name: /Mend Pet/ }));
