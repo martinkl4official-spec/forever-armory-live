@@ -1,0 +1,2380 @@
+{
+  "classSlug": "warrior",
+  "className": "Warrior",
+  "checked": "2026-11-27",
+  "gameBuild": "1.60.1.70755",
+  "sourceUrl": "https://talentsforever.com/export/warrior.json",
+  "license": "CC BY 4.0",
+  "attribution": "Spell data from Talents Forever (https://talentsforever.com), licensed CC BY 4.0. Game text belongs to Blizzard Entertainment.",
+  "coverageNote": "Includes every class-tab rank that has a spell id. Descriptions are the export's Forever tooltip. Classic comparison text is not copied. The general tab is omitted.",
+  "coverageGaps": [
+    "General tab (11 rows) is not included. It is shared weapon and proficiency training, not this class spellbook."
+  ],
+  "abilities": [
+    {
+      "id": "battle-stance",
+      "name": "Battle Stance",
+      "line": "Arms",
+      "talentGranted": false,
+      "ranks": [
+        {
+          "rank": null,
+          "level": 1,
+          "spellId": 2457,
+          "description": "A balanced combat stance.",
+          "school": "Physical",
+          "cost": null,
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": "1 sec cooldown",
+          "spellPower": null,
+          "icon": "ability_warrior_offensivestance",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755"
+        }
+      ]
+    },
+    {
+      "id": "charge",
+      "name": "Charge",
+      "line": "Arms",
+      "talentGranted": false,
+      "ranks": [
+        {
+          "rank": "Rank 1",
+          "level": 4,
+          "spellId": 100,
+          "description": "Charge an enemy, generate 9 Rage, and Stun it for 1 sec. Cannot be used in combat.",
+          "school": "Physical",
+          "cost": null,
+          "range": "8-25 yd range",
+          "castTime": "Instant",
+          "cooldown": "15 sec cooldown",
+          "spellPower": null,
+          "icon": "ability_warrior_charge",
+          "learnTag": null,
+          "extra": [
+            "Requires Battle Stance"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 2",
+          "level": 26,
+          "spellId": 6178,
+          "description": "Charge an enemy, generate 12 Rage, and Stun it for 1 sec. Cannot be used in combat.",
+          "school": "Physical",
+          "cost": null,
+          "range": "8-25 yd range",
+          "castTime": "Instant",
+          "cooldown": "15 sec cooldown",
+          "spellPower": null,
+          "icon": "ability_warrior_charge",
+          "learnTag": null,
+          "extra": [
+            "Requires Battle Stance"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 3",
+          "level": 46,
+          "spellId": 11578,
+          "description": "Charge an enemy, generate 15 Rage, and Stun it for 1 sec. Cannot be used in combat.",
+          "school": "Physical",
+          "cost": null,
+          "range": "8-25 yd range",
+          "castTime": "Instant",
+          "cooldown": "15 sec cooldown",
+          "spellPower": null,
+          "icon": "ability_warrior_charge",
+          "learnTag": null,
+          "extra": [
+            "Requires Battle Stance"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        }
+      ]
+    },
+    {
+      "id": "hamstring",
+      "name": "Hamstring",
+      "line": "Arms",
+      "talentGranted": false,
+      "ranks": [
+        {
+          "rank": "Rank 1",
+          "level": 8,
+          "spellId": 1715,
+          "description": "Maims the enemy, causing 5 damage and slowing the enemy's movement by 40% for 15 sec.",
+          "school": "Physical",
+          "cost": "10 Rage",
+          "range": "Melee Range",
+          "castTime": "Instant",
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "ability_shockwave",
+          "learnTag": null,
+          "extra": [
+            "Requires Battle Stance, Berserker Stance"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 2",
+          "level": 32,
+          "spellId": 7372,
+          "description": "Maims the enemy, causing 18 damage and slowing the enemy's movement by 45% for 15 sec.",
+          "school": "Physical",
+          "cost": "10 Rage",
+          "range": "Melee Range",
+          "castTime": "Instant",
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "ability_shockwave",
+          "learnTag": null,
+          "extra": [
+            "Requires Battle Stance, Berserker Stance"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 3",
+          "level": 54,
+          "spellId": 7373,
+          "description": "Maims the enemy, causing 45 damage and slowing the enemy's movement by 50% for 15 sec.",
+          "school": "Physical",
+          "cost": "10 Rage",
+          "range": "Melee Range",
+          "castTime": "Instant",
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "ability_shockwave",
+          "learnTag": null,
+          "extra": [
+            "Requires Battle Stance, Berserker Stance"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        }
+      ]
+    },
+    {
+      "id": "heroic-strike",
+      "name": "Heroic Strike",
+      "line": "Arms",
+      "talentGranted": false,
+      "ranks": [
+        {
+          "rank": "Rank 1",
+          "level": 1,
+          "spellId": 78,
+          "description": "A strong attack that increases melee damage by 11 and causes a high amount of threat.",
+          "school": "Physical",
+          "cost": "15 Rage",
+          "range": null,
+          "castTime": "Next melee",
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "ability_rogue_ambush",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 2",
+          "level": 8,
+          "spellId": 284,
+          "description": "A strong attack that increases melee damage by 21 and causes a high amount of threat.",
+          "school": "Physical",
+          "cost": "15 Rage",
+          "range": null,
+          "castTime": "Next melee",
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "ability_rogue_ambush",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 3",
+          "level": 16,
+          "spellId": 285,
+          "description": "A strong attack that increases melee damage by 32 and causes a high amount of threat.",
+          "school": "Physical",
+          "cost": "15 Rage",
+          "range": null,
+          "castTime": "Next melee",
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "ability_rogue_ambush",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 4",
+          "level": 24,
+          "spellId": 1608,
+          "description": "A strong attack that increases melee damage by 44 and causes a high amount of threat.",
+          "school": "Physical",
+          "cost": "15 Rage",
+          "range": null,
+          "castTime": "Next melee",
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "ability_rogue_ambush",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 5",
+          "level": 32,
+          "spellId": 11564,
+          "description": "A strong attack that increases melee damage by 58 and causes a high amount of threat.",
+          "school": "Physical",
+          "cost": "15 Rage",
+          "range": null,
+          "castTime": "Next melee",
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "ability_rogue_ambush",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 6",
+          "level": 40,
+          "spellId": 11565,
+          "description": "A strong attack that increases melee damage by 80 and causes a high amount of threat.",
+          "school": "Physical",
+          "cost": "15 Rage",
+          "range": null,
+          "castTime": "Next melee",
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "ability_rogue_ambush",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 7",
+          "level": 48,
+          "spellId": 11566,
+          "description": "A strong attack that increases melee damage by 111 and causes a high amount of threat.",
+          "school": "Physical",
+          "cost": "15 Rage",
+          "range": null,
+          "castTime": "Next melee",
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "ability_rogue_ambush",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 8",
+          "level": 56,
+          "spellId": 11567,
+          "description": "A strong attack that increases melee damage by 138 and causes a high amount of threat.",
+          "school": "Physical",
+          "cost": "15 Rage",
+          "range": null,
+          "castTime": "Next melee",
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "ability_rogue_ambush",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 9",
+          "level": 60,
+          "spellId": 25286,
+          "description": "A strong attack that increases melee damage by 157 and causes a high amount of threat.",
+          "school": "Physical",
+          "cost": "15 Rage",
+          "range": null,
+          "castTime": "Next melee",
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "ability_rogue_ambush",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755"
+        }
+      ]
+    },
+    {
+      "id": "mocking-blow",
+      "name": "Mocking Blow",
+      "line": "Arms",
+      "talentGranted": false,
+      "ranks": [
+        {
+          "rank": "Rank 1",
+          "level": 16,
+          "spellId": 694,
+          "description": "A mocking attack that causes 22 damage, a moderate amount of threat and forces the target to focus attacks on you for 6 sec.",
+          "school": "Physical",
+          "cost": "10 Rage",
+          "range": "Melee Range",
+          "castTime": "Instant",
+          "cooldown": "2 min cooldown",
+          "spellPower": null,
+          "icon": "ability_warrior_punishingblow",
+          "learnTag": null,
+          "extra": [
+            "Requires Battle Stance"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 2",
+          "level": 26,
+          "spellId": 7400,
+          "description": "A mocking attack that causes 31 damage, a moderate amount of threat and forces the target to focus attacks on you for 6 sec.",
+          "school": "Physical",
+          "cost": "10 Rage",
+          "range": "Melee Range",
+          "castTime": "Instant",
+          "cooldown": "2 min cooldown",
+          "spellPower": null,
+          "icon": "ability_warrior_punishingblow",
+          "learnTag": null,
+          "extra": [
+            "Requires Battle Stance"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 3",
+          "level": 36,
+          "spellId": 7402,
+          "description": "A mocking attack that causes 46 damage, a moderate amount of threat and forces the target to focus attacks on you for 6 sec.",
+          "school": "Physical",
+          "cost": "10 Rage",
+          "range": "Melee Range",
+          "castTime": "Instant",
+          "cooldown": "2 min cooldown",
+          "spellPower": null,
+          "icon": "ability_warrior_punishingblow",
+          "learnTag": null,
+          "extra": [
+            "Requires Battle Stance"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 4",
+          "level": 46,
+          "spellId": 20559,
+          "description": "A mocking attack that causes 71 damage, a moderate amount of threat and forces the target to focus attacks on you for 6 sec.",
+          "school": "Physical",
+          "cost": "10 Rage",
+          "range": "Melee Range",
+          "castTime": "Instant",
+          "cooldown": "2 min cooldown",
+          "spellPower": null,
+          "icon": "ability_warrior_punishingblow",
+          "learnTag": null,
+          "extra": [
+            "Requires Battle Stance"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 5",
+          "level": 56,
+          "spellId": 20560,
+          "description": "A mocking attack that causes 93 damage, a moderate amount of threat and forces the target to focus attacks on you for 6 sec.",
+          "school": "Physical",
+          "cost": "10 Rage",
+          "range": "Melee Range",
+          "castTime": "Instant",
+          "cooldown": "2 min cooldown",
+          "spellPower": null,
+          "icon": "ability_warrior_punishingblow",
+          "learnTag": null,
+          "extra": [
+            "Requires Battle Stance"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        }
+      ]
+    },
+    {
+      "id": "mortal-strike",
+      "name": "Mortal Strike",
+      "line": "Arms",
+      "talentGranted": true,
+      "ranks": [
+        {
+          "rank": "Rank 1",
+          "level": 40,
+          "spellId": 12294,
+          "description": "A vicious strike that deals weapon damage plus 85 and wounds the target, reducing the effectiveness of any healing by 50% for 10 sec.",
+          "school": "Physical",
+          "cost": "30 Rage",
+          "range": "Melee Range",
+          "castTime": "Instant",
+          "cooldown": "6 sec cooldown",
+          "spellPower": null,
+          "icon": "ability_warrior_savageblow",
+          "learnTag": "talent",
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 2",
+          "level": 48,
+          "spellId": 21551,
+          "description": "A vicious strike that deals weapon damage plus 110 and wounds the target, reducing the effectiveness of any healing by 50% for 10 sec.",
+          "school": "Physical",
+          "cost": "30 Rage",
+          "range": "Melee Range",
+          "castTime": "Instant",
+          "cooldown": "6 sec cooldown",
+          "spellPower": null,
+          "icon": "ability_warrior_savageblow",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 3",
+          "level": 54,
+          "spellId": 21552,
+          "description": "A vicious strike that deals weapon damage plus 135 and wounds the target, reducing the effectiveness of any healing by 50% for 10 sec.",
+          "school": "Physical",
+          "cost": "30 Rage",
+          "range": "Melee Range",
+          "castTime": "Instant",
+          "cooldown": "6 sec cooldown",
+          "spellPower": null,
+          "icon": "ability_warrior_savageblow",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 4",
+          "level": 60,
+          "spellId": 21553,
+          "description": "A vicious strike that deals weapon damage plus 160 and wounds the target, reducing the effectiveness of any healing by 50% for 10 sec.",
+          "school": "Physical",
+          "cost": "30 Rage",
+          "range": "Melee Range",
+          "castTime": "Instant",
+          "cooldown": "6 sec cooldown",
+          "spellPower": null,
+          "icon": "ability_warrior_savageblow",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755"
+        }
+      ]
+    },
+    {
+      "id": "overpower",
+      "name": "Overpower",
+      "line": "Arms",
+      "talentGranted": false,
+      "ranks": [
+        {
+          "rank": "Rank 1",
+          "level": 12,
+          "spellId": 7384,
+          "description": "Instantly overpower the enemy, causing weapon damage plus 5. Only useable after the target dodges. The Overpower cannot be blocked, dodged or parried.",
+          "school": "Physical",
+          "cost": "5 Rage",
+          "range": "Melee Range",
+          "castTime": "Instant",
+          "cooldown": "5 sec cooldown",
+          "spellPower": null,
+          "icon": "ability_meleedamage",
+          "learnTag": null,
+          "extra": [
+            "Requires Battle Stance"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 2",
+          "level": 28,
+          "spellId": 7887,
+          "description": "Instantly overpower the enemy, causing weapon damage plus 15. Only useable after the target dodges. The Overpower cannot be blocked, dodged or parried.",
+          "school": "Physical",
+          "cost": "5 Rage",
+          "range": "Melee Range",
+          "castTime": "Instant",
+          "cooldown": "5 sec cooldown",
+          "spellPower": null,
+          "icon": "ability_meleedamage",
+          "learnTag": null,
+          "extra": [
+            "Requires Battle Stance"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 3",
+          "level": 44,
+          "spellId": 11584,
+          "description": "Instantly overpower the enemy, causing weapon damage plus 25. Only useable after the target dodges. The Overpower cannot be blocked, dodged or parried.",
+          "school": "Physical",
+          "cost": "5 Rage",
+          "range": "Melee Range",
+          "castTime": "Instant",
+          "cooldown": "5 sec cooldown",
+          "spellPower": null,
+          "icon": "ability_meleedamage",
+          "learnTag": null,
+          "extra": [
+            "Requires Battle Stance"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 4",
+          "level": 60,
+          "spellId": 11585,
+          "description": "Instantly overpower the enemy, causing weapon damage plus 35. Only useable after the target dodges. The Overpower cannot be blocked, dodged or parried.",
+          "school": "Physical",
+          "cost": "5 Rage",
+          "range": "Melee Range",
+          "castTime": "Instant",
+          "cooldown": "5 sec cooldown",
+          "spellPower": null,
+          "icon": "ability_meleedamage",
+          "learnTag": null,
+          "extra": [
+            "Requires Battle Stance"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        }
+      ]
+    },
+    {
+      "id": "rend",
+      "name": "Rend",
+      "line": "Arms",
+      "talentGranted": false,
+      "ranks": [
+        {
+          "rank": "Rank 1",
+          "level": 4,
+          "spellId": 772,
+          "description": "Wounds the target causing them to bleed for 15 damage over 9 sec.",
+          "school": "Physical",
+          "cost": "10 Rage",
+          "range": "Melee Range",
+          "castTime": "Instant",
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "ability_gouge",
+          "learnTag": null,
+          "extra": [
+            "Requires Battle Stance, Defensive Stance"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 2",
+          "level": 10,
+          "spellId": 6546,
+          "description": "Wounds the target causing them to bleed for 28 damage over 12 sec.",
+          "school": "Physical",
+          "cost": "10 Rage",
+          "range": "Melee Range",
+          "castTime": "Instant",
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "ability_gouge",
+          "learnTag": null,
+          "extra": [
+            "Requires Battle Stance, Defensive Stance"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 3",
+          "level": 20,
+          "spellId": 6547,
+          "description": "Wounds the target causing them to bleed for 45 damage over 15 sec.",
+          "school": "Physical",
+          "cost": "10 Rage",
+          "range": "Melee Range",
+          "castTime": "Instant",
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "ability_gouge",
+          "learnTag": null,
+          "extra": [
+            "Requires Battle Stance, Defensive Stance"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 4",
+          "level": 30,
+          "spellId": 6548,
+          "description": "Wounds the target causing them to bleed for 66 damage over 18 sec.",
+          "school": "Physical",
+          "cost": "10 Rage",
+          "range": "Melee Range",
+          "castTime": "Instant",
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "ability_gouge",
+          "learnTag": null,
+          "extra": [
+            "Requires Battle Stance, Defensive Stance"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 5",
+          "level": 40,
+          "spellId": 11572,
+          "description": "Wounds the target causing them to bleed for 98 damage over 21 sec.",
+          "school": "Physical",
+          "cost": "10 Rage",
+          "range": "Melee Range",
+          "castTime": "Instant",
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "ability_gouge",
+          "learnTag": null,
+          "extra": [
+            "Requires Battle Stance, Defensive Stance"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 6",
+          "level": 50,
+          "spellId": 11573,
+          "description": "Wounds the target causing them to bleed for 126 damage over 21 sec.",
+          "school": "Physical",
+          "cost": "10 Rage",
+          "range": "Melee Range",
+          "castTime": "Instant",
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "ability_gouge",
+          "learnTag": null,
+          "extra": [
+            "Requires Battle Stance, Defensive Stance"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 7",
+          "level": 60,
+          "spellId": 11574,
+          "description": "Wounds the target causing them to bleed for 147 damage over 21 sec.",
+          "school": "Physical",
+          "cost": "10 Rage",
+          "range": "Melee Range",
+          "castTime": "Instant",
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "ability_gouge",
+          "learnTag": null,
+          "extra": [
+            "Requires Battle Stance, Defensive Stance"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        }
+      ]
+    },
+    {
+      "id": "retaliation",
+      "name": "Retaliation",
+      "line": "Arms",
+      "talentGranted": false,
+      "ranks": [
+        {
+          "rank": null,
+          "level": 20,
+          "spellId": 20230,
+          "description": "Instantly counterattack any enemy that strikes you in melee for 15 sec. Melee attacks made from behind cannot be counterattacked. A maximum of 30 attacks will cause retaliation.",
+          "school": "Physical",
+          "cost": null,
+          "range": null,
+          "castTime": null,
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "ability_warrior_challange",
+          "learnTag": null,
+          "extra": [
+            "Instant · 15 min cooldown",
+            "Requires Battle Stance"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        }
+      ]
+    },
+    {
+      "id": "spearing-strike",
+      "name": "Spearing Strike",
+      "line": "Arms",
+      "talentGranted": true,
+      "ranks": [
+        {
+          "rank": null,
+          "level": 25,
+          "spellId": 1310222,
+          "description": "A brutal attack that deals 75% weapon damage. Deals an additional 75% weapon damage against Giants, Dragonkin, and mounted targets. Mounted targets are dismounted.",
+          "school": "Physical",
+          "cost": "15 Rage",
+          "range": "Melee Range",
+          "castTime": "Instant",
+          "cooldown": "20 sec cooldown",
+          "spellPower": null,
+          "icon": "inv_spear_01",
+          "learnTag": "talent",
+          "extra": [
+            "Requires Battle Stance"
+          ],
+          "sourceNote": "game client 1.60.1.70755, server hotfix 2026-11-03"
+        }
+      ]
+    },
+    {
+      "id": "sweeping-strikes",
+      "name": "Sweeping Strikes",
+      "line": "Arms",
+      "talentGranted": true,
+      "ranks": [
+        {
+          "rank": null,
+          "level": 30,
+          "spellId": 12292,
+          "description": "Your next 5 melee attacks strike an additional nearby opponent.",
+          "school": "Physical",
+          "cost": "30 Rage",
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": "30 sec cooldown",
+          "spellPower": null,
+          "icon": "ability_rogue_slicedice",
+          "learnTag": "talent",
+          "extra": [
+            "Requires Battle Stance"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        }
+      ]
+    },
+    {
+      "id": "tactical-mastery",
+      "name": "Tactical Mastery",
+      "line": "Arms",
+      "talentGranted": false,
+      "ranks": [
+        {
+          "rank": null,
+          "level": 14,
+          "spellId": 1310185,
+          "description": "You retain up to 10 Rage when you change Stances.",
+          "school": "Physical",
+          "cost": null,
+          "range": null,
+          "castTime": null,
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "spell_nature_enchantarmor",
+          "learnTag": null,
+          "extra": [
+            "Passive"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        }
+      ]
+    },
+    {
+      "id": "thunder-clap",
+      "name": "Thunder Clap",
+      "line": "Arms",
+      "talentGranted": false,
+      "ranks": [
+        {
+          "rank": "Rank 1",
+          "level": 6,
+          "spellId": 6343,
+          "description": "Blasts nearby enemies, increasing the time between their attacks by 20% for 10 sec and doing 10 damage to them. Will affect up to 4 targets.",
+          "school": "Physical",
+          "cost": "20 Rage",
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": "6 sec cooldown",
+          "spellPower": null,
+          "icon": "spell_nature_thunderclap",
+          "learnTag": null,
+          "extra": [
+            "Requires Battle Stance, Defensive Stance"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 2",
+          "level": 18,
+          "spellId": 8198,
+          "description": "Blasts nearby enemies with thunder increasing, the time between their attacks by 20% for 14 sec and doing 23 damage to them. Will affect up to 4 targets.",
+          "school": "Physical",
+          "cost": "20 Rage",
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": "6 sec cooldown",
+          "spellPower": null,
+          "icon": "spell_nature_thunderclap",
+          "learnTag": null,
+          "extra": [
+            "Requires Battle Stance, Defensive Stance"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 3",
+          "level": 28,
+          "spellId": 8204,
+          "description": "Blasts nearby enemies with thunder, increasing the time between their attacks by 20% for 18 sec and doing 37 damage to them. Will affect up to 4 targets.",
+          "school": "Physical",
+          "cost": "20 Rage",
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": "6 sec cooldown",
+          "spellPower": null,
+          "icon": "spell_nature_thunderclap",
+          "learnTag": null,
+          "extra": [
+            "Requires Battle Stance, Defensive Stance"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 4",
+          "level": 38,
+          "spellId": 8205,
+          "description": "Blasts nearby enemies with thunder, increasing the time between their attacks by 20% for 22 sec and doing 55 damage to them. Will affect up to 4 targets.",
+          "school": "Physical",
+          "cost": "20 Rage",
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": "6 sec cooldown",
+          "spellPower": null,
+          "icon": "spell_nature_thunderclap",
+          "learnTag": null,
+          "extra": [
+            "Requires Battle Stance, Defensive Stance"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 5",
+          "level": 48,
+          "spellId": 11580,
+          "description": "Blasts nearby enemies with thunder, increasing the time between their attacks by 20% for 26 sec and doing 82 damage to them. Will affect up to 4 targets.",
+          "school": "Physical",
+          "cost": "20 Rage",
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": "6 sec cooldown",
+          "spellPower": null,
+          "icon": "spell_nature_thunderclap",
+          "learnTag": null,
+          "extra": [
+            "Requires Battle Stance, Defensive Stance"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 6",
+          "level": 58,
+          "spellId": 11581,
+          "description": "Blasts nearby enemies with thunder, increasing the time between their attacks by 20% for 30 sec and doing 103 damage to them. Will affect up to 4 targets.",
+          "school": "Physical",
+          "cost": "20 Rage",
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": "6 sec cooldown",
+          "spellPower": null,
+          "icon": "spell_nature_thunderclap",
+          "learnTag": null,
+          "extra": [
+            "Requires Battle Stance, Defensive Stance"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        }
+      ]
+    },
+    {
+      "id": "victory-rush",
+      "name": "Victory Rush",
+      "line": "Arms",
+      "talentGranted": false,
+      "ranks": [
+        {
+          "rank": null,
+          "level": 20,
+          "spellId": 402927,
+          "description": "Instantly attack the target causing 15% of Attack Power damage and healing you for 10% of your maximum health. Only useable within 20 sec after you kill a non-trivial enemy.",
+          "school": "Physical",
+          "cost": null,
+          "range": "Melee Range",
+          "castTime": "Instant",
+          "cooldown": "30 sec cooldown",
+          "spellPower": null,
+          "icon": "ability_warrior_devastate",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755"
+        }
+      ]
+    },
+    {
+      "id": "battle-shout",
+      "name": "Battle Shout",
+      "line": "Fury",
+      "talentGranted": false,
+      "ranks": [
+        {
+          "rank": "Rank 1",
+          "level": 1,
+          "spellId": 6673,
+          "description": "The warrior shouts, increasing the melee attack power of all party or raid members within 20 yards by 12. Lasts 3 min.",
+          "school": "Physical",
+          "cost": "10 Rage",
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "ability_warrior_battleshout",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 2",
+          "level": 12,
+          "spellId": 5242,
+          "description": "The warrior shouts, increasing the melee attack power of all party or raid members within 20 yards by 23. Lasts 3 min.",
+          "school": "Physical",
+          "cost": "10 Rage",
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "ability_warrior_battleshout",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 3",
+          "level": 22,
+          "spellId": 6192,
+          "description": "The warrior shouts, increasing the melee attack power of all party or raid members within 20 yards by 35. Lasts 3 min.",
+          "school": "Physical",
+          "cost": "10 Rage",
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "ability_warrior_battleshout",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 4",
+          "level": 32,
+          "spellId": 11549,
+          "description": "The warrior shouts, increasing the melee attack power of all party or raid members within 20 yards by 56. Lasts 3 min.",
+          "school": "Physical",
+          "cost": "10 Rage",
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "ability_warrior_battleshout",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 5",
+          "level": 42,
+          "spellId": 11550,
+          "description": "The warrior shouts, increasing the melee attack power of all party or raid members within 20 yards by 83. Lasts 3 min.",
+          "school": "Physical",
+          "cost": "10 Rage",
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "ability_warrior_battleshout",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 6",
+          "level": 52,
+          "spellId": 11551,
+          "description": "The warrior shouts, increasing the melee attack power of all party or raid members within 20 yards by 115. Lasts 3 min.",
+          "school": "Physical",
+          "cost": "10 Rage",
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "ability_warrior_battleshout",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 7",
+          "level": 60,
+          "spellId": 25289,
+          "description": "The warrior shouts, increasing the melee attack power of all party or raid members within 20 yards by 139. Lasts 3 min.",
+          "school": "Physical",
+          "cost": "10 Rage",
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "ability_warrior_battleshout",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755"
+        }
+      ]
+    },
+    {
+      "id": "berserker-rage",
+      "name": "Berserker Rage",
+      "line": "Fury",
+      "talentGranted": false,
+      "ranks": [
+        {
+          "rank": null,
+          "level": 30,
+          "spellId": 18499,
+          "description": "The warrior enters a berserker rage, becoming immune to Fear and Incapacitate effects and generating extra rage when taking damage. Lasts 10 sec.",
+          "school": "Physical",
+          "cost": null,
+          "range": null,
+          "castTime": null,
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "spell_nature_ancestralguardian",
+          "learnTag": null,
+          "extra": [
+            "Instant · 30 sec cooldown",
+            "Requires Berserker Stance"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        }
+      ]
+    },
+    {
+      "id": "berserker-stance",
+      "name": "Berserker Stance",
+      "line": "Fury",
+      "talentGranted": false,
+      "ranks": [
+        {
+          "rank": null,
+          "level": 30,
+          "spellId": 2458,
+          "description": "An aggressive stance. Critical strike chance increased by 3% and all damage taken is increased by 10%.",
+          "school": "Physical",
+          "cost": null,
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": "1 sec cooldown",
+          "spellPower": null,
+          "icon": "ability_racial_avatar",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755"
+        }
+      ]
+    },
+    {
+      "id": "bloodthirst",
+      "name": "Bloodthirst",
+      "line": "Fury",
+      "talentGranted": true,
+      "ranks": [
+        {
+          "rank": "Rank 1",
+          "level": 40,
+          "spellId": 23881,
+          "description": "Instantly attack the target causing damage equal to 45% of your Attack Power plus 30 and increasing your movement speed by 10% for 10 sec.",
+          "school": "Physical",
+          "cost": "30 Rage",
+          "range": "Melee Range",
+          "castTime": "Instant",
+          "cooldown": "6 sec cooldown",
+          "spellPower": null,
+          "icon": "spell_nature_bloodlust",
+          "learnTag": "talent",
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 2",
+          "level": 48,
+          "spellId": 23892,
+          "description": "Instantly attack the target causing damage equal to 45% of your Attack Power plus 37 and increasing your movement speed by 10% for 10 sec.",
+          "school": "Physical",
+          "cost": "30 Rage",
+          "range": "Melee Range",
+          "castTime": "Instant",
+          "cooldown": "6 sec cooldown",
+          "spellPower": null,
+          "icon": "spell_nature_bloodlust",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 3",
+          "level": 54,
+          "spellId": 23893,
+          "description": "Instantly attack the target causing damage equal to 45% of your Attack Power plus 43 and increasing your movement speed by 10% for 10 sec.",
+          "school": "Physical",
+          "cost": "30 Rage",
+          "range": "Melee Range",
+          "castTime": "Instant",
+          "cooldown": "6 sec cooldown",
+          "spellPower": null,
+          "icon": "spell_nature_bloodlust",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 4",
+          "level": 60,
+          "spellId": 23894,
+          "description": "Instantly attack the target causing damage equal to 45% of your Attack Power plus 48 and increasing your movement speed by 10% for 10 sec.",
+          "school": "Physical",
+          "cost": "30 Rage",
+          "range": "Melee Range",
+          "castTime": "Instant",
+          "cooldown": "6 sec cooldown",
+          "spellPower": null,
+          "icon": "spell_nature_bloodlust",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755"
+        }
+      ]
+    },
+    {
+      "id": "challenging-shout",
+      "name": "Challenging Shout",
+      "line": "Fury",
+      "talentGranted": false,
+      "ranks": [
+        {
+          "rank": null,
+          "level": 26,
+          "spellId": 1161,
+          "description": "Forces all nearby enemies within 10 yards to focus attacks on you for 6 sec.",
+          "school": "Physical",
+          "cost": "5 Rage",
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": "10 min cooldown",
+          "spellPower": null,
+          "icon": "ability_bullrush",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755"
+        }
+      ]
+    },
+    {
+      "id": "cleave",
+      "name": "Cleave",
+      "line": "Fury",
+      "talentGranted": false,
+      "ranks": [
+        {
+          "rank": "Rank 1",
+          "level": 20,
+          "spellId": 845,
+          "description": "A sweeping attack that does your weapon damage plus 5 to the target and a second nearby enemy.",
+          "school": "Physical",
+          "cost": "20 Rage",
+          "range": null,
+          "castTime": "Next melee",
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "ability_warrior_cleave",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 2",
+          "level": 30,
+          "spellId": 7369,
+          "description": "A sweeping attack that does your weapon damage plus 10 to the target and a second nearby enemy.",
+          "school": "Physical",
+          "cost": "20 Rage",
+          "range": null,
+          "castTime": "Next melee",
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "ability_warrior_cleave",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 3",
+          "level": 40,
+          "spellId": 11608,
+          "description": "A sweeping attack that does your weapon damage plus 18 to the target and a second nearby enemy.",
+          "school": "Physical",
+          "cost": "20 Rage",
+          "range": null,
+          "castTime": "Next melee",
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "ability_warrior_cleave",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 4",
+          "level": 50,
+          "spellId": 11609,
+          "description": "A sweeping attack that does your weapon damage plus 32 to the target and a second nearby enemy.",
+          "school": "Physical",
+          "cost": "20 Rage",
+          "range": null,
+          "castTime": "Next melee",
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "ability_warrior_cleave",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 5",
+          "level": 60,
+          "spellId": 20569,
+          "description": "A sweeping attack that does your weapon damage plus 50 to the target and a second nearby enemy.",
+          "school": "Physical",
+          "cost": "20 Rage",
+          "range": null,
+          "castTime": "Next melee",
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "ability_warrior_cleave",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755"
+        }
+      ]
+    },
+    {
+      "id": "death-wish",
+      "name": "Death Wish",
+      "line": "Fury",
+      "talentGranted": true,
+      "ranks": [
+        {
+          "rank": null,
+          "level": 30,
+          "spellId": 12328,
+          "description": "When activated, increases your Physical damage done by 20% and makes you immune to Fear effects, but increases all damage you take by 5%. Lasts 30 sec.",
+          "school": "Physical",
+          "cost": "10 Rage",
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": "3 min cooldown",
+          "spellPower": null,
+          "icon": "spell_shadow_deathpact",
+          "learnTag": "talent",
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755"
+        }
+      ]
+    },
+    {
+      "id": "demoralizing-shout",
+      "name": "Demoralizing Shout",
+      "line": "Fury",
+      "talentGranted": false,
+      "ranks": [
+        {
+          "rank": "Rank 1",
+          "level": 14,
+          "spellId": 1160,
+          "description": "Reduces the melee attack power of all enemies within 10 yards by 63 for 45 sec.",
+          "school": "Physical",
+          "cost": "10 Rage",
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "ability_warrior_warcry",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 2",
+          "level": 24,
+          "spellId": 6190,
+          "description": "Reduces the melee attack power of all enemies within 10 yards by 91 for 45 sec.",
+          "school": "Physical",
+          "cost": "10 Rage",
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "ability_warrior_warcry",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 3",
+          "level": 34,
+          "spellId": 11554,
+          "description": "Reduces the melee attack power of all enemies within 10 yards by 112 for 45 sec.",
+          "school": "Physical",
+          "cost": "10 Rage",
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "ability_warrior_warcry",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 4",
+          "level": 44,
+          "spellId": 11555,
+          "description": "Reduces the melee attack power of all enemies within 10 yards by 161 for 45 sec.",
+          "school": "Physical",
+          "cost": "10 Rage",
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "ability_warrior_warcry",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 5",
+          "level": 54,
+          "spellId": 11556,
+          "description": "Reduces the melee attack power of all enemies within 10 yards by 204 for 45 sec.",
+          "school": "Physical",
+          "cost": "10 Rage",
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "ability_warrior_warcry",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755"
+        }
+      ]
+    },
+    {
+      "id": "execute",
+      "name": "Execute",
+      "line": "Fury",
+      "talentGranted": false,
+      "ranks": [
+        {
+          "rank": "Rank 1",
+          "level": 24,
+          "spellId": 5308,
+          "description": "Attempt to finish off a wounded foe, causing 125 damage and converting each extra point of rage into 3 additional damage. Only usable on enemies that have 20% or less health.",
+          "school": "Physical",
+          "cost": "15 Rage",
+          "range": "Melee Range",
+          "castTime": "Instant",
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "inv_sword_48",
+          "learnTag": null,
+          "extra": [
+            "Requires Battle Stance, Berserker Stance"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 2",
+          "level": 32,
+          "spellId": 20658,
+          "description": "Attempt to finish off a wounded foe, causing 200 damage and converting each extra point of rage into 6 additional damage. Only usable on enemies that have 20% or less health.",
+          "school": "Physical",
+          "cost": "15 Rage",
+          "range": "Melee Range",
+          "castTime": "Instant",
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "inv_sword_48",
+          "learnTag": null,
+          "extra": [
+            "Requires Battle Stance, Berserker Stance"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 3",
+          "level": 40,
+          "spellId": 20660,
+          "description": "Attempt to finish off a wounded foe, causing 325 damage and converting each extra point of rage into 9 additional damage. Only usable on enemies that have 20% or less health.",
+          "school": "Physical",
+          "cost": "15 Rage",
+          "range": "Melee Range",
+          "castTime": "Instant",
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "inv_sword_48",
+          "learnTag": null,
+          "extra": [
+            "Requires Battle Stance, Berserker Stance"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 4",
+          "level": 48,
+          "spellId": 20661,
+          "description": "Attempt to finish off a wounded foe, causing 450 damage and converting each extra point of rage into 12 additional damage. Only usable on enemies that have 20% or less health.",
+          "school": "Physical",
+          "cost": "15 Rage",
+          "range": "Melee Range",
+          "castTime": "Instant",
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "inv_sword_48",
+          "learnTag": null,
+          "extra": [
+            "Requires Battle Stance, Berserker Stance"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 5",
+          "level": 56,
+          "spellId": 20662,
+          "description": "Attempt to finish off a wounded foe, causing 600 damage and converting each extra point of rage into 15 additional damage. Only usable on enemies that have 20% or less health.",
+          "school": "Physical",
+          "cost": "15 Rage",
+          "range": "Melee Range",
+          "castTime": "Instant",
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "inv_sword_48",
+          "learnTag": null,
+          "extra": [
+            "Requires Battle Stance, Berserker Stance"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        }
+      ]
+    },
+    {
+      "id": "intercept",
+      "name": "Intercept",
+      "line": "Fury",
+      "talentGranted": false,
+      "ranks": [
+        {
+          "rank": "Rank 1",
+          "level": 30,
+          "spellId": 20252,
+          "description": "Charge an enemy, causing 25 damage and stunning it for 3 sec.",
+          "school": "Physical",
+          "cost": "10 Rage",
+          "range": "8-25 yd range",
+          "castTime": "Instant",
+          "cooldown": "30 sec cooldown",
+          "spellPower": null,
+          "icon": "ability_rogue_sprint",
+          "learnTag": null,
+          "extra": [
+            "Requires Berserker Stance"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 2",
+          "level": 42,
+          "spellId": 20616,
+          "description": "Charge an enemy, causing 45 damage and stunning it for 3 sec.",
+          "school": "Physical",
+          "cost": "10 Rage",
+          "range": "8-25 yd range",
+          "castTime": "Instant",
+          "cooldown": "30 sec cooldown",
+          "spellPower": null,
+          "icon": "ability_rogue_sprint",
+          "learnTag": null,
+          "extra": [
+            "Requires Berserker Stance"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 3",
+          "level": 52,
+          "spellId": 20617,
+          "description": "Charge an enemy, causing 65 damage and stunning it for 3 sec.",
+          "school": "Physical",
+          "cost": "10 Rage",
+          "range": "8-25 yd range",
+          "castTime": "Instant",
+          "cooldown": "30 sec cooldown",
+          "spellPower": null,
+          "icon": "ability_rogue_sprint",
+          "learnTag": null,
+          "extra": [
+            "Requires Berserker Stance"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        }
+      ]
+    },
+    {
+      "id": "intimidating-shout",
+      "name": "Intimidating Shout",
+      "line": "Fury",
+      "talentGranted": false,
+      "ranks": [
+        {
+          "rank": null,
+          "level": 22,
+          "spellId": 5246,
+          "description": "The warrior shouts, causing the targeted enemy to cower in fear. Up to 5 enemies within 8 yds will flee in fear. Lasts 8 sec.",
+          "school": "Physical",
+          "cost": "25 Rage",
+          "range": "10 yd range",
+          "castTime": "Instant",
+          "cooldown": "3 min cooldown",
+          "spellPower": null,
+          "icon": "ability_golemthunderclap",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755"
+        }
+      ]
+    },
+    {
+      "id": "piercing-howl",
+      "name": "Piercing Howl",
+      "line": "Fury",
+      "talentGranted": true,
+      "ranks": [
+        {
+          "rank": null,
+          "level": 20,
+          "spellId": 12323,
+          "description": "Causes all enemies within 10 yds to be Dazed, reducing movement speed by 50% for 6 sec.",
+          "school": "Physical",
+          "cost": "10 Rage",
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "spell_shadow_deathscream",
+          "learnTag": "talent",
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755"
+        }
+      ]
+    },
+    {
+      "id": "pummel",
+      "name": "Pummel",
+      "line": "Fury",
+      "talentGranted": false,
+      "ranks": [
+        {
+          "rank": "Rank 1",
+          "level": 38,
+          "spellId": 6552,
+          "description": "Pummel the target for 20 damage. It also interrupts spellcasting and prevents any spell in that school from being cast for 4 sec.",
+          "school": "Physical",
+          "cost": "10 Rage",
+          "range": "Melee Range",
+          "castTime": "Instant",
+          "cooldown": "10 sec cooldown",
+          "spellPower": null,
+          "icon": "inv_gauntlets_04",
+          "learnTag": null,
+          "extra": [
+            "Requires Berserker Stance"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 2",
+          "level": 58,
+          "spellId": 6554,
+          "description": "Pummel the target for 50 damage. It also interrupts spellcasting and prevents any spell in that school from being cast for 4 sec.",
+          "school": "Physical",
+          "cost": "10 Rage",
+          "range": "Melee Range",
+          "castTime": "Instant",
+          "cooldown": "10 sec cooldown",
+          "spellPower": null,
+          "icon": "inv_gauntlets_04",
+          "learnTag": null,
+          "extra": [
+            "Requires Berserker Stance"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        }
+      ]
+    },
+    {
+      "id": "reckless-swings",
+      "name": "Reckless Swings",
+      "line": "Fury",
+      "talentGranted": true,
+      "ranks": [
+        {
+          "rank": null,
+          "level": 25,
+          "spellId": 1329555,
+          "description": "Your next 4 melee attacks generate 5 additional Rage. Lasts 8 sec.",
+          "school": "Physical",
+          "cost": null,
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": "15 sec cooldown",
+          "spellPower": null,
+          "icon": "ability_warrior_bloodfrenzy",
+          "learnTag": "talent",
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755, server hotfix 2026-11-03"
+        }
+      ]
+    },
+    {
+      "id": "recklessness",
+      "name": "Recklessness",
+      "line": "Fury",
+      "talentGranted": false,
+      "ranks": [
+        {
+          "rank": null,
+          "level": 50,
+          "spellId": 1719,
+          "description": "The warrior will gain 100% increased critical strike chance and will be immune to Fear effects for the next 15 sec, but all damage taken is increased by 20%.",
+          "school": "Physical",
+          "cost": null,
+          "range": null,
+          "castTime": null,
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "ability_criticalstrike",
+          "learnTag": null,
+          "extra": [
+            "Instant · 30 min cooldown",
+            "Requires Berserker Stance"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        }
+      ]
+    },
+    {
+      "id": "slam",
+      "name": "Slam",
+      "line": "Fury",
+      "talentGranted": false,
+      "ranks": [
+        {
+          "rank": "Rank 1",
+          "level": 20,
+          "spellId": 1240193,
+          "description": "Slams the opponent, causing weapon damage plus 16.",
+          "school": "Physical",
+          "cost": "15 Rage",
+          "range": "Melee Range",
+          "castTime": "1.5 sec cast",
+          "cooldown": "15 sec cooldown",
+          "spellPower": null,
+          "icon": "ability_warrior_decisivestrike",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755, server hotfix 2026-11-03"
+        },
+        {
+          "rank": "Rank 2",
+          "level": 30,
+          "spellId": 1464,
+          "description": "Slams the opponent, causing weapon damage plus 32.",
+          "school": "Physical",
+          "cost": "15 Rage",
+          "range": "Melee Range",
+          "castTime": "1.5 sec cast",
+          "cooldown": "15 sec cooldown",
+          "spellPower": null,
+          "icon": "ability_warrior_decisivestrike",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755, server hotfix 2026-11-03"
+        },
+        {
+          "rank": "Rank 3",
+          "level": 38,
+          "spellId": 8820,
+          "description": "Slams the opponent, causing weapon damage plus 43.",
+          "school": "Physical",
+          "cost": "15 Rage",
+          "range": "Melee Range",
+          "castTime": "1.5 sec cast",
+          "cooldown": "15 sec cooldown",
+          "spellPower": null,
+          "icon": "ability_warrior_decisivestrike",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755, server hotfix 2026-11-03"
+        },
+        {
+          "rank": "Rank 4",
+          "level": 46,
+          "spellId": 11604,
+          "description": "Slams the opponent, causing weapon damage plus 68.",
+          "school": "Physical",
+          "cost": "15 Rage",
+          "range": "Melee Range",
+          "castTime": "1.5 sec cast",
+          "cooldown": "15 sec cooldown",
+          "spellPower": null,
+          "icon": "ability_warrior_decisivestrike",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755, server hotfix 2026-11-03"
+        },
+        {
+          "rank": "Rank 5",
+          "level": 54,
+          "spellId": 11605,
+          "description": "Slams the opponent, causing weapon damage plus 87.",
+          "school": "Physical",
+          "cost": "15 Rage",
+          "range": "Melee Range",
+          "castTime": "1.5 sec cast",
+          "cooldown": "15 sec cooldown",
+          "spellPower": null,
+          "icon": "ability_warrior_decisivestrike",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755, server hotfix 2026-11-03"
+        }
+      ]
+    },
+    {
+      "id": "whirlwind",
+      "name": "Whirlwind",
+      "line": "Fury",
+      "talentGranted": false,
+      "ranks": [
+        {
+          "rank": null,
+          "level": 36,
+          "spellId": 1680,
+          "description": "In a whirlwind of steel you attack up to 4 enemies within 8 yards, causing weapon damage from both melee weapons to each enemy.",
+          "school": "Physical",
+          "cost": "25 Rage",
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": "10 sec cooldown",
+          "spellPower": null,
+          "icon": "ability_whirlwind",
+          "learnTag": null,
+          "extra": [
+            "Requires Berserker Stance"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        }
+      ]
+    },
+    {
+      "id": "bloodrage",
+      "name": "Bloodrage",
+      "line": "Protection",
+      "talentGranted": false,
+      "ranks": [
+        {
+          "rank": null,
+          "level": 10,
+          "spellId": 2687,
+          "description": "Generates 10 rage at the cost of health, and then generates an additional 10 rage over 10 sec.",
+          "school": "Physical",
+          "cost": null,
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": "1 min cooldown",
+          "spellPower": null,
+          "icon": "ability_racial_bloodrage",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755"
+        }
+      ]
+    },
+    {
+      "id": "concussion-blow",
+      "name": "Concussion Blow",
+      "line": "Protection",
+      "talentGranted": true,
+      "ranks": [
+        {
+          "rank": null,
+          "level": 30,
+          "spellId": 12809,
+          "description": "Stuns the target for 5 sec.",
+          "school": "Physical",
+          "cost": "10 Rage",
+          "range": "Melee Range",
+          "castTime": "Instant",
+          "cooldown": "45 sec cooldown",
+          "spellPower": null,
+          "icon": "ability_thunderbolt",
+          "learnTag": "talent",
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755"
+        }
+      ]
+    },
+    {
+      "id": "defensive-stance",
+      "name": "Defensive Stance",
+      "line": "Protection",
+      "talentGranted": false,
+      "ranks": [
+        {
+          "rank": null,
+          "level": 10,
+          "spellId": 71,
+          "description": "A defensive combat stance. Decreases damage taken by 10% and damage caused by 10%. Increases all threat generated by 80%.",
+          "school": "Physical",
+          "cost": null,
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": "1 sec cooldown",
+          "spellPower": null,
+          "icon": "ability_warrior_defensivestance",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755, server hotfix 2026-11-04"
+        }
+      ]
+    },
+    {
+      "id": "disarm",
+      "name": "Disarm",
+      "line": "Protection",
+      "talentGranted": false,
+      "ranks": [
+        {
+          "rank": null,
+          "level": 18,
+          "spellId": 676,
+          "description": "Disarm the enemy's weapon for 10 sec.",
+          "school": "Physical",
+          "cost": "20 Rage",
+          "range": "Melee Range",
+          "castTime": "Instant",
+          "cooldown": "1 min cooldown",
+          "spellPower": null,
+          "icon": "ability_warrior_disarm",
+          "learnTag": null,
+          "extra": [
+            "Requires Defensive Stance"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        }
+      ]
+    },
+    {
+      "id": "last-stand",
+      "name": "Last Stand",
+      "line": "Protection",
+      "talentGranted": true,
+      "ranks": [
+        {
+          "rank": null,
+          "level": 20,
+          "spellId": 12975,
+          "description": "When activated, this ability temporarily grants you 30% of your maximum health for 20 sec. After the effect expires, the health is lost.",
+          "school": "Physical",
+          "cost": null,
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": "3 min cooldown",
+          "spellPower": null,
+          "icon": "spell_holy_ashestoashes",
+          "learnTag": "talent",
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755"
+        }
+      ]
+    },
+    {
+      "id": "revenge",
+      "name": "Revenge",
+      "line": "Protection",
+      "talentGranted": false,
+      "ranks": [
+        {
+          "rank": "Rank 1",
+          "level": 14,
+          "spellId": 6572,
+          "description": "Instantly counterattack an enemy for 20 to 24 plus 25% of your Attack Power damage and a high amount of threat. Revenge must follow a block, dodge or parry.",
+          "school": "Physical",
+          "cost": "5 Rage",
+          "range": "Melee Range",
+          "castTime": "Instant",
+          "cooldown": "5 sec cooldown",
+          "spellPower": null,
+          "icon": "ability_warrior_revenge",
+          "learnTag": null,
+          "extra": [
+            "Requires Defensive Stance"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 2",
+          "level": 24,
+          "spellId": 6574,
+          "description": "Instantly counterattack an enemy for 31 to 37 plus 25% of your Attack Power damage and a high amount of threat. Revenge must follow a block, dodge or parry.",
+          "school": "Physical",
+          "cost": "5 Rage",
+          "range": "Melee Range",
+          "castTime": "Instant",
+          "cooldown": "5 sec cooldown",
+          "spellPower": null,
+          "icon": "ability_warrior_revenge",
+          "learnTag": null,
+          "extra": [
+            "Requires Defensive Stance"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 3",
+          "level": 34,
+          "spellId": 7379,
+          "description": "Instantly counterattack an enemy for 43 to 53 plus 25% of your Attack Power damage and a high amount of threat. Revenge must follow a block, dodge or parry.",
+          "school": "Physical",
+          "cost": "5 Rage",
+          "range": "Melee Range",
+          "castTime": "Instant",
+          "cooldown": "5 sec cooldown",
+          "spellPower": null,
+          "icon": "ability_warrior_revenge",
+          "learnTag": null,
+          "extra": [
+            "Requires Defensive Stance"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 4",
+          "level": 44,
+          "spellId": 11600,
+          "description": "Instantly counterattack an enemy for 73 to 91 plus 25% of your Attack Power damage and a high amount of threat. Revenge must follow a block, dodge or parry.",
+          "school": "Physical",
+          "cost": "5 Rage",
+          "range": "Melee Range",
+          "castTime": "Instant",
+          "cooldown": "5 sec cooldown",
+          "spellPower": null,
+          "icon": "ability_warrior_revenge",
+          "learnTag": null,
+          "extra": [
+            "Requires Defensive Stance"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 5",
+          "level": 54,
+          "spellId": 11601,
+          "description": "Instantly counterattack an enemy for 109 to 133 plus 25% of your Attack Power damage and a high amount of threat. Revenge must follow a block, dodge or parry.",
+          "school": "Physical",
+          "cost": "5 Rage",
+          "range": "Melee Range",
+          "castTime": "Instant",
+          "cooldown": "5 sec cooldown",
+          "spellPower": null,
+          "icon": "ability_warrior_revenge",
+          "learnTag": null,
+          "extra": [
+            "Requires Defensive Stance"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 6",
+          "level": 60,
+          "spellId": 25288,
+          "description": "Instantly counterattack an enemy for 138 to 168 plus 25% of your Attack Power damage and a high amount of threat. Revenge must follow a block, dodge or parry.",
+          "school": "Physical",
+          "cost": "5 Rage",
+          "range": "Melee Range",
+          "castTime": "Instant",
+          "cooldown": "5 sec cooldown",
+          "spellPower": null,
+          "icon": "ability_warrior_revenge",
+          "learnTag": null,
+          "extra": [
+            "Requires Defensive Stance"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        }
+      ]
+    },
+    {
+      "id": "shield-bash",
+      "name": "Shield Bash",
+      "line": "Protection",
+      "talentGranted": false,
+      "ranks": [
+        {
+          "rank": "Rank 1",
+          "level": 12,
+          "spellId": 72,
+          "description": "Bashes the target with your shield for 6 damage. It also interrupts spellcasting and prevents any spell in that school from being cast for 6 sec.",
+          "school": "Physical",
+          "cost": "10 Rage",
+          "range": "Melee Range",
+          "castTime": "Instant",
+          "cooldown": "12 sec cooldown",
+          "spellPower": null,
+          "icon": "ability_warrior_shieldbash",
+          "learnTag": null,
+          "extra": [
+            "Requires Battle Stance, Defensive Stance",
+            "Requires Shields"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 2",
+          "level": 32,
+          "spellId": 1671,
+          "description": "Bashes the target with your shield for 18 damage. It also interrupts spellcasting and prevents any spell in that school from being cast for 6 sec.",
+          "school": "Physical",
+          "cost": "10 Rage",
+          "range": "Melee Range",
+          "castTime": "Instant",
+          "cooldown": "12 sec cooldown",
+          "spellPower": null,
+          "icon": "ability_warrior_shieldbash",
+          "learnTag": null,
+          "extra": [
+            "Requires Battle Stance, Defensive Stance",
+            "Requires Shields"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 3",
+          "level": 52,
+          "spellId": 1672,
+          "description": "Bashes the target with your shield for 45 damage. It also interrupts spellcasting and prevents any spell in that school from being cast for 6 sec.",
+          "school": "Physical",
+          "cost": "10 Rage",
+          "range": "Melee Range",
+          "castTime": "Instant",
+          "cooldown": "12 sec cooldown",
+          "spellPower": null,
+          "icon": "ability_warrior_shieldbash",
+          "learnTag": null,
+          "extra": [
+            "Requires Battle Stance, Defensive Stance",
+            "Requires Shields"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        }
+      ]
+    },
+    {
+      "id": "shield-block",
+      "name": "Shield Block",
+      "line": "Protection",
+      "talentGranted": false,
+      "ranks": [
+        {
+          "rank": null,
+          "level": 16,
+          "spellId": 2565,
+          "description": "Increases chance to block by 75% for 7 sec, but will only block 2 attacks.",
+          "school": "Physical",
+          "cost": "10 Rage",
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": "5 sec cooldown",
+          "spellPower": null,
+          "icon": "ability_defend",
+          "learnTag": null,
+          "extra": [
+            "Requires Defensive Stance",
+            "Requires Shields"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        }
+      ]
+    },
+    {
+      "id": "shield-slam",
+      "name": "Shield Slam",
+      "line": "Protection",
+      "talentGranted": true,
+      "ranks": [
+        {
+          "rank": "Rank 1",
+          "level": 40,
+          "spellId": 23922,
+          "description": "Slam the target with your shield, causing 421 to 439 damage, increased by your Block Value, and has a 50% chance of dispelling 1 magic effect on the target. Causes a very high amount of threat.",
+          "school": "Physical",
+          "cost": "20 Rage",
+          "range": "Melee Range",
+          "castTime": "Instant",
+          "cooldown": "6 sec cooldown",
+          "spellPower": null,
+          "icon": "inv_shield_05",
+          "learnTag": "talent",
+          "extra": [
+            "Requires Shields"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 2",
+          "level": 48,
+          "spellId": 23923,
+          "description": "Slam the target with your shield, causing 494 to 516 damage, increased by your Block Value, and has a 50% chance of dispelling 1 magic effect on the target. Causes a very high amount of threat.",
+          "school": "Physical",
+          "cost": "20 Rage",
+          "range": "Melee Range",
+          "castTime": "Instant",
+          "cooldown": "6 sec cooldown",
+          "spellPower": null,
+          "icon": "inv_shield_05",
+          "learnTag": null,
+          "extra": [
+            "Requires Shields"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 3",
+          "level": 54,
+          "spellId": 23924,
+          "description": "Slam the target with your shield, causing 567 to 593 damage, increased by your Block Value, and has a 50% chance of dispelling 1 magic effect on the target. Causes a very high amount of threat.",
+          "school": "Physical",
+          "cost": "20 Rage",
+          "range": "Melee Range",
+          "castTime": "Instant",
+          "cooldown": "6 sec cooldown",
+          "spellPower": null,
+          "icon": "inv_shield_05",
+          "learnTag": null,
+          "extra": [
+            "Requires Shields"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 4",
+          "level": 60,
+          "spellId": 23925,
+          "description": "Slam the target with your shield, causing 640 to 670 damage, increased by your Block Value, and has a 50% chance of dispelling 1 magic effect on the target. Causes a very high amount of threat.",
+          "school": "Physical",
+          "cost": "20 Rage",
+          "range": "Melee Range",
+          "castTime": "Instant",
+          "cooldown": "6 sec cooldown",
+          "spellPower": null,
+          "icon": "inv_shield_05",
+          "learnTag": null,
+          "extra": [
+            "Requires Shields"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        }
+      ]
+    },
+    {
+      "id": "shield-wall",
+      "name": "Shield Wall",
+      "line": "Protection",
+      "talentGranted": false,
+      "ranks": [
+        {
+          "rank": null,
+          "level": 28,
+          "spellId": 871,
+          "description": "Reduces the damage taken from all attacks by 60% for 12 sec.",
+          "school": "Physical",
+          "cost": null,
+          "range": null,
+          "castTime": null,
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "ability_warrior_shieldwall",
+          "learnTag": null,
+          "extra": [
+            "Instant · 15 min cooldown",
+            "Requires Defensive Stance",
+            "Requires Shields"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        }
+      ]
+    },
+    {
+      "id": "sunder-armor",
+      "name": "Sunder Armor",
+      "line": "Protection",
+      "talentGranted": false,
+      "ranks": [
+        {
+          "rank": "Rank 1",
+          "level": 10,
+          "spellId": 7386,
+          "description": "Sunders the target's armor, reducing it by 90 per Sunder Armor and causes a high amount of threat. Can be applied up to 5 times. Lasts 30 sec.",
+          "school": "Physical",
+          "cost": "15 Rage",
+          "range": "Melee Range",
+          "castTime": "Instant",
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "ability_warrior_sunder",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 2",
+          "level": 22,
+          "spellId": 7405,
+          "description": "Sunders the target's armor, reducing it by 180 per Sunder Armor and causes a high amount of threat. Can be applied up to 5 times. Lasts 30 sec.",
+          "school": "Physical",
+          "cost": "15 Rage",
+          "range": "Melee Range",
+          "castTime": "Instant",
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "ability_warrior_sunder",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 3",
+          "level": 34,
+          "spellId": 8380,
+          "description": "Sunders the target's armor, reducing it by 270 per Sunder Armor and causes a high amount of threat. Can be applied up to 5 times. Lasts 30 sec.",
+          "school": "Physical",
+          "cost": "15 Rage",
+          "range": "Melee Range",
+          "castTime": "Instant",
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "ability_warrior_sunder",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 4",
+          "level": 46,
+          "spellId": 11596,
+          "description": "Sunders the target's armor, reducing it by 360 per Sunder Armor and causes a high amount of threat. Can be applied up to 5 times. Lasts 30 sec.",
+          "school": "Physical",
+          "cost": "15 Rage",
+          "range": "Melee Range",
+          "castTime": "Instant",
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "ability_warrior_sunder",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 5",
+          "level": 58,
+          "spellId": 11597,
+          "description": "Sunders the target's armor, reducing it by 450 per Sunder Armor and causes a high amount of threat. Can be applied up to 5 times. Lasts 30 sec.",
+          "school": "Physical",
+          "cost": "15 Rage",
+          "range": "Melee Range",
+          "castTime": "Instant",
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "ability_warrior_sunder",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755"
+        }
+      ]
+    },
+    {
+      "id": "taunt",
+      "name": "Taunt",
+      "line": "Protection",
+      "talentGranted": false,
+      "ranks": [
+        {
+          "rank": null,
+          "level": 10,
+          "spellId": 355,
+          "description": "Taunts the target to attack you, but has no effect if the target is already attacking you.",
+          "school": "Physical",
+          "cost": null,
+          "range": "Melee Range",
+          "castTime": "Instant",
+          "cooldown": "8 sec cooldown",
+          "spellPower": null,
+          "icon": "spell_nature_reincarnation",
+          "learnTag": null,
+          "extra": [
+            "Requires Defensive Stance"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        }
+      ]
+    }
+  ]
+}

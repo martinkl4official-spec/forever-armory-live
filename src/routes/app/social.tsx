@@ -29,6 +29,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { HoldToConfirm } from "@/components/ui/hold-to-confirm";
 import { Input } from "@/components/ui/input";
 import { guardJourney } from "@/lib/journey-guard";
 import { formatPlayerId, normalizePlayerId } from "@/lib/player-id";
@@ -162,9 +163,9 @@ function SocialPage() {
   return (
     <AppShell profile={journey.profile} active="social" socialBadge={socialBadge}>
       <div className="warband-page">
-        <header className="warband-header">
+        <header className="warband-header lodge-hearth">
           <div>
-            <h1>Your warband</h1>
+            <h1>Warband Hearth</h1>
             <p>Find friends, inspect their heroes, and plan your next run.</p>
           </div>
           {journey.profile && (
@@ -475,7 +476,8 @@ function SocialPage() {
           <DialogContent>
             <DialogTitle>Remove {removing?.profile.username}?</DialogTitle>
             <DialogDescription>
-              You’ll need to send a new friend request to reconnect.
+              You’ll need to send a new friend request to reconnect. Hold and release to confirm, or
+              activate Remove friend with the keyboard.
             </DialogDescription>
             {error && (
               <p role="alert" className="text-sm text-destructive">
@@ -486,10 +488,9 @@ function SocialPage() {
               <Button variant="outline" disabled={busy} onClick={() => setRemoving(null)}>
                 Keep friend
               </Button>
-              <Button
-                variant="destructive"
+              <HoldToConfirm
                 disabled={busy}
-                onClick={async () => {
+                onConfirm={async () => {
                   if (
                     removing &&
                     (await runAction(
@@ -503,7 +504,7 @@ function SocialPage() {
                 }}
               >
                 Remove friend
-              </Button>
+              </HoldToConfirm>
             </div>
           </DialogContent>
         </Dialog>

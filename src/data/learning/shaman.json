@@ -1,0 +1,3487 @@
+{
+  "classSlug": "shaman",
+  "className": "Shaman",
+  "checked": "2026-11-27",
+  "gameBuild": "1.60.1.70755",
+  "sourceUrl": "https://talentsforever.com/export/shaman.json",
+  "license": "CC BY 4.0",
+  "attribution": "Spell data from Talents Forever (https://talentsforever.com), licensed CC BY 4.0. Game text belongs to Blizzard Entertainment.",
+  "coverageNote": "Includes every class-tab rank that has a spell id. Descriptions are the export's Forever tooltip. Classic comparison text is not copied. The general tab is omitted.",
+  "coverageGaps": [
+    "General tab (5 rows) is not included. It is shared weapon and proficiency training, not this class spellbook.",
+    "Listed as removed in this export and not included: Fire Nova Totem."
+  ],
+  "abilities": [
+    {
+      "id": "call-of-the-ancestors",
+      "name": "Call of the Ancestors",
+      "line": "Elemental",
+      "talentGranted": false,
+      "ranks": [
+        {
+          "rank": null,
+          "level": 30,
+          "spellId": 66843,
+          "description": "Simultaneously places up to 4 totems specified in the Totem Bar. Can call different totems than Call of the Elements.",
+          "school": "Fire, Nature, Frost",
+          "cost": null,
+          "range": null,
+          "castTime": "3 sec cast",
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "spell_shaman_dropall_02",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755"
+        }
+      ]
+    },
+    {
+      "id": "call-of-the-elements",
+      "name": "Call of the Elements",
+      "line": "Elemental",
+      "talentGranted": false,
+      "ranks": [
+        {
+          "rank": null,
+          "level": 20,
+          "spellId": 66842,
+          "description": "Simultaneously places up to 4 totems specified in the Totem Bar.",
+          "school": "Fire, Nature, Frost",
+          "cost": null,
+          "range": null,
+          "castTime": "3 sec cast",
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "spell_shaman_dropall_01",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755"
+        }
+      ]
+    },
+    {
+      "id": "call-of-the-spirits",
+      "name": "Call of the Spirits",
+      "line": "Elemental",
+      "talentGranted": false,
+      "ranks": [
+        {
+          "rank": null,
+          "level": 40,
+          "spellId": 66844,
+          "description": "Simultaneously places up to 4 totems specified in the Totem Bar. Can call different totems than Call of the Elements or Call of the Ancestors.",
+          "school": "Fire, Nature, Frost",
+          "cost": null,
+          "range": null,
+          "castTime": "3 sec cast",
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "spell_shaman_dropall_03",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755"
+        }
+      ]
+    },
+    {
+      "id": "chain-lightning",
+      "name": "Chain Lightning",
+      "line": "Elemental",
+      "talentGranted": false,
+      "ranks": [
+        {
+          "rank": "Rank 1",
+          "level": 32,
+          "spellId": 421,
+          "description": "Hurls a lightning bolt at the enemy, dealing 208 to 236 Nature damage and then jumping to additional nearby enemies. Each jump reduces the damage by 30%. Affects 3 total targets.",
+          "school": "Nature",
+          "cost": "245 Mana",
+          "range": "30 yd range",
+          "castTime": "2.5 sec cast",
+          "cooldown": "6 sec cooldown",
+          "spellPower": "71.4% of spell power (direct)",
+          "icon": "spell_nature_chainlightning",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755, server hotfix 2026-11-03"
+        },
+        {
+          "rank": "Rank 2",
+          "level": 40,
+          "spellId": 930,
+          "description": "Hurls a lightning bolt at the enemy, dealing 339 to 379 Nature damage and then jumping to additional nearby enemies. Each jump reduces the damage by 30%. Affects 3 total targets.",
+          "school": "Nature",
+          "cost": "360 Mana",
+          "range": "30 yd range",
+          "castTime": "2.5 sec cast",
+          "cooldown": "6 sec cooldown",
+          "spellPower": "71.4% of spell power (direct)",
+          "icon": "spell_nature_chainlightning",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755, server hotfix 2026-11-03"
+        },
+        {
+          "rank": "Rank 3",
+          "level": 48,
+          "spellId": 2860,
+          "description": "Hurls a lightning bolt at the enemy, dealing 416 to 466 Nature damage and then jumping to additional nearby enemies. Each jump reduces the damage by 30%. Affects 3 total targets.",
+          "school": "Nature",
+          "cost": "425 Mana",
+          "range": "30 yd range",
+          "castTime": "2.5 sec cast",
+          "cooldown": "6 sec cooldown",
+          "spellPower": "71.4% of spell power (direct)",
+          "icon": "spell_nature_chainlightning",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755, server hotfix 2026-11-03"
+        },
+        {
+          "rank": "Rank 4",
+          "level": 56,
+          "spellId": 10605,
+          "description": "Hurls a lightning bolt at the enemy, dealing 495 to 551 Nature damage and then jumping to additional nearby enemies. Each jump reduces the damage by 30%. Affects 3 total targets.",
+          "school": "Nature",
+          "cost": "495 Mana",
+          "range": "30 yd range",
+          "castTime": "2.5 sec cast",
+          "cooldown": "6 sec cooldown",
+          "spellPower": "71.4% of spell power (direct)",
+          "icon": "spell_nature_chainlightning",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755, server hotfix 2026-11-03"
+        }
+      ]
+    },
+    {
+      "id": "earth-shock",
+      "name": "Earth Shock",
+      "line": "Elemental",
+      "talentGranted": false,
+      "ranks": [
+        {
+          "rank": "Rank 1",
+          "level": 4,
+          "spellId": 8042,
+          "description": "Instantly shocks the target with concussive force, causing 21 to 23 Nature damage. It also interrupts spellcasting and prevents any spell in that school from being cast for 2 sec. Causes a high amount of threat.",
+          "school": "Nature",
+          "cost": "30 Mana",
+          "range": "20 yd range",
+          "castTime": "Instant",
+          "cooldown": "6 sec cooldown",
+          "spellPower": "38.6% of spell power (direct)",
+          "icon": "spell_nature_earthshock",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755, server hotfix 2026-11-03"
+        },
+        {
+          "rank": "Rank 2",
+          "level": 8,
+          "spellId": 8044,
+          "description": "Instantly shocks the target with concussive force, causing 38 to 40 Nature damage. It also interrupts spellcasting and prevents any spell in that school from being cast for 2 sec. Causes a high amount of threat.",
+          "school": "Nature",
+          "cost": "50 Mana",
+          "range": "20 yd range",
+          "castTime": "Instant",
+          "cooldown": "6 sec cooldown",
+          "spellPower": "38.6% of spell power (direct)",
+          "icon": "spell_nature_earthshock",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755, server hotfix 2026-11-03"
+        },
+        {
+          "rank": "Rank 3",
+          "level": 14,
+          "spellId": 8045,
+          "description": "Instantly shocks the target with concussive force, causing 69 to 73 Nature damage. It also interrupts spellcasting and prevents any spell in that school from being cast for 2 sec. Causes a high amount of threat.",
+          "school": "Nature",
+          "cost": "85 Mana",
+          "range": "20 yd range",
+          "castTime": "Instant",
+          "cooldown": "6 sec cooldown",
+          "spellPower": "38.6% of spell power (direct)",
+          "icon": "spell_nature_earthshock",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755, server hotfix 2026-11-03"
+        },
+        {
+          "rank": "Rank 4",
+          "level": 24,
+          "spellId": 8046,
+          "description": "Instantly shocks the target with concussive force, causing 131 to 139 Nature damage. It also interrupts spellcasting and prevents any spell in that school from being cast for 2 sec. Causes a high amount of threat.",
+          "school": "Nature",
+          "cost": "145 Mana",
+          "range": "20 yd range",
+          "castTime": "Instant",
+          "cooldown": "6 sec cooldown",
+          "spellPower": "38.6% of spell power (direct)",
+          "icon": "spell_nature_earthshock",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755, server hotfix 2026-11-03"
+        },
+        {
+          "rank": "Rank 5",
+          "level": 36,
+          "spellId": 10412,
+          "description": "Instantly shocks the target with concussive force, causing 241 to 255 Nature damage. It also interrupts spellcasting and prevents any spell in that school from being cast for 2 sec. Causes a high amount of threat.",
+          "school": "Nature",
+          "cost": "240 Mana",
+          "range": "20 yd range",
+          "castTime": "Instant",
+          "cooldown": "6 sec cooldown",
+          "spellPower": "38.6% of spell power (direct)",
+          "icon": "spell_nature_earthshock",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755, server hotfix 2026-11-03"
+        },
+        {
+          "rank": "Rank 6",
+          "level": 48,
+          "spellId": 10413,
+          "description": "Instantly shocks the target with concussive force, causing 380 to 402 Nature damage. It also interrupts spellcasting and prevents any spell in that school from being cast for 2 sec. Causes a high amount of threat.",
+          "school": "Nature",
+          "cost": "345 Mana",
+          "range": "20 yd range",
+          "castTime": "Instant",
+          "cooldown": "6 sec cooldown",
+          "spellPower": "38.6% of spell power (direct)",
+          "icon": "spell_nature_earthshock",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755, server hotfix 2026-11-03"
+        },
+        {
+          "rank": "Rank 7",
+          "level": 60,
+          "spellId": 10414,
+          "description": "Instantly shocks the target with concussive force, causing 517 to 545 Nature damage. It also interrupts spellcasting and prevents any spell in that school from being cast for 2 sec. Causes a high amount of threat.",
+          "school": "Nature",
+          "cost": "450 Mana",
+          "range": "20 yd range",
+          "castTime": "Instant",
+          "cooldown": "6 sec cooldown",
+          "spellPower": "38.6% of spell power (direct)",
+          "icon": "spell_nature_earthshock",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755, server hotfix 2026-11-03"
+        }
+      ]
+    },
+    {
+      "id": "earthbind-totem",
+      "name": "Earthbind Totem",
+      "line": "Elemental",
+      "talentGranted": false,
+      "ranks": [
+        {
+          "rank": null,
+          "level": 6,
+          "spellId": 2484,
+          "description": "Summons an Earthbind Totem with 5 health at the feet of the caster for 45 sec that slows the movement speed of enemies within 10 yards.",
+          "school": "Nature",
+          "cost": "6% of base mana",
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": "15 sec cooldown",
+          "spellPower": null,
+          "icon": "spell_nature_strengthofearthtotem02",
+          "learnTag": null,
+          "extra": [
+            "Tools: Earth Totem"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        }
+      ]
+    },
+    {
+      "id": "fire-nova",
+      "name": "Fire Nova",
+      "line": "Elemental",
+      "talentGranted": false,
+      "ranks": [
+        {
+          "rank": "Rank 1",
+          "level": 12,
+          "spellId": 408341,
+          "description": "Instantly inflicts 32 to 38 fire damage to enemies within 10 yd of your active Fire totem.",
+          "school": "Fire",
+          "cost": "65 Mana",
+          "range": "30 yd range",
+          "castTime": "Instant",
+          "cooldown": "10 sec cooldown",
+          "spellPower": "14.3% of spell power (direct)",
+          "icon": "spell_fire_sealoffire",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 2",
+          "level": 22,
+          "spellId": 408342,
+          "description": "Instantly inflicts 54 to 62 fire damage to enemies within 10 yd of your active Fire totem.",
+          "school": "Fire",
+          "cost": "120 Mana",
+          "range": "30 yd range",
+          "castTime": "Instant",
+          "cooldown": "10 sec cooldown",
+          "spellPower": "14.3% of spell power (direct)",
+          "icon": "spell_fire_sealoffire",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 3",
+          "level": 32,
+          "spellId": 408343,
+          "description": "Instantly inflicts 126 to 142 fire damage to enemies within 10 yd of your active Fire totem.",
+          "school": "Fire",
+          "cost": "210 Mana",
+          "range": "30 yd range",
+          "castTime": "Instant",
+          "cooldown": "10 sec cooldown",
+          "spellPower": "14.3% of spell power (direct)",
+          "icon": "spell_fire_sealoffire",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 4",
+          "level": 42,
+          "spellId": 408344,
+          "description": "Instantly inflicts 173 to 195 fire damage to enemies within 10 yd of your active Fire totem.",
+          "school": "Fire",
+          "cost": "290 Mana",
+          "range": "30 yd range",
+          "castTime": "Instant",
+          "cooldown": "10 sec cooldown",
+          "spellPower": "14.3% of spell power (direct)",
+          "icon": "spell_fire_sealoffire",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 5",
+          "level": 52,
+          "spellId": 408345,
+          "description": "Instantly inflicts 232 to 258 fire damage to enemies within 10 yd of your active Fire totem.",
+          "school": "Fire",
+          "cost": "375 Mana",
+          "range": "30 yd range",
+          "castTime": "Instant",
+          "cooldown": "10 sec cooldown",
+          "spellPower": "14.3% of spell power (direct)",
+          "icon": "spell_fire_sealoffire",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755"
+        }
+      ]
+    },
+    {
+      "id": "flame-shock",
+      "name": "Flame Shock",
+      "line": "Elemental",
+      "talentGranted": false,
+      "ranks": [
+        {
+          "rank": "Rank 1",
+          "level": 10,
+          "spellId": 8050,
+          "description": "Instantly sears the target with fire, causing 29 Fire damage immediately and 28 Fire damage over 12 sec.",
+          "school": "Fire",
+          "cost": "55 Mana",
+          "range": "20 yd range",
+          "castTime": "Instant",
+          "cooldown": "6 sec cooldown",
+          "spellPower": "21.4% of spell power (direct), 10% of spell power (per tick)",
+          "icon": "spell_fire_flameshock",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755, server hotfix 2026-11-03"
+        },
+        {
+          "rank": "Rank 2",
+          "level": 18,
+          "spellId": 8052,
+          "description": "Instantly sears the target with fire, causing 56 Fire damage immediately and 48 Fire damage over 12 sec.",
+          "school": "Fire",
+          "cost": "95 Mana",
+          "range": "20 yd range",
+          "castTime": "Instant",
+          "cooldown": "6 sec cooldown",
+          "spellPower": "21.4% of spell power (direct), 10% of spell power (per tick)",
+          "icon": "spell_fire_flameshock",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755, server hotfix 2026-11-03"
+        },
+        {
+          "rank": "Rank 3",
+          "level": 28,
+          "spellId": 8053,
+          "description": "Instantly sears the target with fire, causing 101 Fire damage immediately and 96 Fire damage over 12 sec.",
+          "school": "Fire",
+          "cost": "160 Mana",
+          "range": "20 yd range",
+          "castTime": "Instant",
+          "cooldown": "6 sec cooldown",
+          "spellPower": "21.4% of spell power (direct), 10% of spell power (per tick)",
+          "icon": "spell_fire_flameshock",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755, server hotfix 2026-11-03"
+        },
+        {
+          "rank": "Rank 4",
+          "level": 40,
+          "spellId": 10447,
+          "description": "Instantly sears the target with fire, causing 171 Fire damage immediately and 168 Fire damage over 12 sec.",
+          "school": "Fire",
+          "cost": "250 Mana",
+          "range": "20 yd range",
+          "castTime": "Instant",
+          "cooldown": "6 sec cooldown",
+          "spellPower": "21.4% of spell power (direct), 10% of spell power (per tick)",
+          "icon": "spell_fire_flameshock",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755, server hotfix 2026-11-03"
+        },
+        {
+          "rank": "Rank 5",
+          "level": 52,
+          "spellId": 10448,
+          "description": "Instantly sears the target with fire, causing 253 Fire damage immediately and 256 Fire damage over 12 sec.",
+          "school": "Fire",
+          "cost": "345 Mana",
+          "range": "20 yd range",
+          "castTime": "Instant",
+          "cooldown": "6 sec cooldown",
+          "spellPower": "21.4% of spell power (direct), 10% of spell power (per tick)",
+          "icon": "spell_fire_flameshock",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755, server hotfix 2026-11-03"
+        },
+        {
+          "rank": "Rank 6",
+          "level": 60,
+          "spellId": 29228,
+          "description": "Instantly sears the target with fire, causing 292 Fire damage immediately and 320 Fire damage over 12 sec.",
+          "school": "Fire",
+          "cost": "410 Mana",
+          "range": "20 yd range",
+          "castTime": "Instant",
+          "cooldown": "6 sec cooldown",
+          "spellPower": "21.4% of spell power (direct), 10% of spell power (per tick)",
+          "icon": "spell_fire_flameshock",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755, server hotfix 2026-11-03"
+        }
+      ]
+    },
+    {
+      "id": "frost-shock",
+      "name": "Frost Shock",
+      "line": "Elemental",
+      "talentGranted": false,
+      "ranks": [
+        {
+          "rank": "Rank 1",
+          "level": 20,
+          "spellId": 8056,
+          "description": "Instantly shocks the target with frost, causing 99 to 105 Frost damage and slowing movement speed by 50%. Lasts 8 sec.",
+          "school": "Frost",
+          "cost": "115 Mana",
+          "range": "20 yd range",
+          "castTime": "Instant",
+          "cooldown": "6 sec cooldown",
+          "spellPower": "38.6% of spell power (direct)",
+          "icon": "spell_frost_frostshock",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755, server hotfix 2026-11-03"
+        },
+        {
+          "rank": "Rank 2",
+          "level": 34,
+          "spellId": 8058,
+          "description": "Instantly shocks the target with frost, causing 221 to 235 Frost damage and slowing movement speed by 50%. Lasts 8 sec.",
+          "school": "Frost",
+          "cost": "225 Mana",
+          "range": "20 yd range",
+          "castTime": "Instant",
+          "cooldown": "6 sec cooldown",
+          "spellPower": "38.6% of spell power (direct)",
+          "icon": "spell_frost_frostshock",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755, server hotfix 2026-11-03"
+        },
+        {
+          "rank": "Rank 3",
+          "level": 46,
+          "spellId": 10472,
+          "description": "Instantly shocks the target with frost, causing 352 to 372 Frost damage and slowing movement speed by 50%. Lasts 8 sec.",
+          "school": "Frost",
+          "cost": "325 Mana",
+          "range": "20 yd range",
+          "castTime": "Instant",
+          "cooldown": "6 sec cooldown",
+          "spellPower": "38.6% of spell power (direct)",
+          "icon": "spell_frost_frostshock",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755, server hotfix 2026-11-03"
+        },
+        {
+          "rank": "Rank 4",
+          "level": 58,
+          "spellId": 10473,
+          "description": "Instantly shocks the target with frost, causing 495 to 523 Frost damage and slowing movement speed by 50%. Lasts 8 sec.",
+          "school": "Frost",
+          "cost": "430 Mana",
+          "range": "20 yd range",
+          "castTime": "Instant",
+          "cooldown": "6 sec cooldown",
+          "spellPower": "38.6% of spell power (direct)",
+          "icon": "spell_frost_frostshock",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755, server hotfix 2026-11-03"
+        }
+      ]
+    },
+    {
+      "id": "lightning-bolt",
+      "name": "Lightning Bolt",
+      "line": "Elemental",
+      "talentGranted": false,
+      "ranks": [
+        {
+          "rank": "Rank 1",
+          "level": 1,
+          "spellId": 403,
+          "description": "Casts a bolt of lightning at the target for 15 to 17 Nature damage.",
+          "school": "Nature",
+          "cost": "15 Mana",
+          "range": "30 yd range",
+          "castTime": "1.5 sec cast",
+          "cooldown": null,
+          "spellPower": "42.9% of spell power (direct)",
+          "icon": "spell_nature_lightning",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755, server hotfix 2026-11-03"
+        },
+        {
+          "rank": "Rank 2",
+          "level": 8,
+          "spellId": 529,
+          "description": "Casts a bolt of lightning at the target for 28 to 32 Nature damage.",
+          "school": "Nature",
+          "cost": "30 Mana",
+          "range": "30 yd range",
+          "castTime": "2 sec cast",
+          "cooldown": null,
+          "spellPower": "57.1% of spell power (direct)",
+          "icon": "spell_nature_lightning",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755, server hotfix 2026-11-03"
+        },
+        {
+          "rank": "Rank 3",
+          "level": 14,
+          "spellId": 548,
+          "description": "Casts a bolt of lightning at the target for 49 to 57 Nature damage.",
+          "school": "Nature",
+          "cost": "45 Mana",
+          "range": "30 yd range",
+          "castTime": "2.5 sec cast",
+          "cooldown": null,
+          "spellPower": "71.4% of spell power (direct)",
+          "icon": "spell_nature_lightning",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755, server hotfix 2026-11-03"
+        },
+        {
+          "rank": "Rank 4",
+          "level": 20,
+          "spellId": 915,
+          "description": "Casts a bolt of lightning at the target for 70 to 80 Nature damage.",
+          "school": "Nature",
+          "cost": "60 Mana",
+          "range": "30 yd range",
+          "castTime": "2.5 sec cast",
+          "cooldown": null,
+          "spellPower": "71.4% of spell power (direct)",
+          "icon": "spell_nature_lightning",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755, server hotfix 2026-11-03"
+        },
+        {
+          "rank": "Rank 5",
+          "level": 26,
+          "spellId": 943,
+          "description": "Casts a bolt of lightning at the target for 105 to 119 Nature damage.",
+          "school": "Nature",
+          "cost": "85 Mana",
+          "range": "30 yd range",
+          "castTime": "2.5 sec cast",
+          "cooldown": null,
+          "spellPower": "71.4% of spell power (direct)",
+          "icon": "spell_nature_lightning",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755, server hotfix 2026-11-03"
+        },
+        {
+          "rank": "Rank 6",
+          "level": 32,
+          "spellId": 6041,
+          "description": "Casts a bolt of lightning at the target for 144 to 162 Nature damage.",
+          "school": "Nature",
+          "cost": "110 Mana",
+          "range": "30 yd range",
+          "castTime": "2.5 sec cast",
+          "cooldown": null,
+          "spellPower": "71.4% of spell power (direct)",
+          "icon": "spell_nature_lightning",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755, server hotfix 2026-11-03"
+        },
+        {
+          "rank": "Rank 7",
+          "level": 38,
+          "spellId": 10391,
+          "description": "Casts a bolt of lightning at the target for 188 to 210 Nature damage.",
+          "school": "Nature",
+          "cost": "135 Mana",
+          "range": "30 yd range",
+          "castTime": "2.5 sec cast",
+          "cooldown": null,
+          "spellPower": "71.4% of spell power (direct)",
+          "icon": "spell_nature_lightning",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755, server hotfix 2026-11-03"
+        },
+        {
+          "rank": "Rank 8",
+          "level": 44,
+          "spellId": 10392,
+          "description": "Casts a bolt of lightning at the target for 233 to 261 Nature damage.",
+          "school": "Nature",
+          "cost": "160 Mana",
+          "range": "30 yd range",
+          "castTime": "2.5 sec cast",
+          "cooldown": null,
+          "spellPower": "71.4% of spell power (direct)",
+          "icon": "spell_nature_lightning",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755, server hotfix 2026-11-03"
+        },
+        {
+          "rank": "Rank 9",
+          "level": 50,
+          "spellId": 15207,
+          "description": "Casts a bolt of lightning at the target for 286 to 320 Nature damage.",
+          "school": "Nature",
+          "cost": "190 Mana",
+          "range": "30 yd range",
+          "castTime": "2.5 sec cast",
+          "cooldown": null,
+          "spellPower": "71.4% of spell power (direct)",
+          "icon": "spell_nature_lightning",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755, server hotfix 2026-11-03"
+        },
+        {
+          "rank": "Rank 10",
+          "level": 56,
+          "spellId": 15208,
+          "description": "Casts a bolt of lightning at the target for 342 to 380 Nature damage.",
+          "school": "Nature",
+          "cost": "220 Mana",
+          "range": "30 yd range",
+          "castTime": "2.5 sec cast",
+          "cooldown": null,
+          "spellPower": "71.4% of spell power (direct)",
+          "icon": "spell_nature_lightning",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755, server hotfix 2026-11-03"
+        }
+      ]
+    },
+    {
+      "id": "lightning-mastery",
+      "name": "Lightning Mastery",
+      "line": "Elemental",
+      "talentGranted": true,
+      "ranks": [
+        {
+          "rank": null,
+          "level": 40,
+          "spellId": 16166,
+          "description": "Gain mastery over Lightning, reducing the cast time of your Lightning Bolt spell by 0.5 sec, and removing the cooldown from your Chain Lightning spell. Lasts 15 sec.",
+          "school": "Nature",
+          "cost": null,
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": "3 min cooldown",
+          "spellPower": null,
+          "icon": "spell_nature_unrelentingstorm",
+          "learnTag": "talent",
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755, server hotfix 2026-11-03"
+        }
+      ]
+    },
+    {
+      "id": "magma-totem",
+      "name": "Magma Totem",
+      "line": "Elemental",
+      "talentGranted": false,
+      "ranks": [
+        {
+          "rank": "Rank 1",
+          "level": 26,
+          "spellId": 8190,
+          "description": "Summons a Magma Totem with 5 health at the feet of the caster for 20 sec that causes 20 Fire damage to creatures within 8 yards every 2 seconds.",
+          "school": "Fire",
+          "cost": "230 Mana",
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": null,
+          "spellPower": "3.3% of spell power (per tick)",
+          "icon": "spell_fire_selfdestruct",
+          "learnTag": null,
+          "extra": [
+            "Tools: Fire Totem"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 2",
+          "level": 36,
+          "spellId": 10585,
+          "description": "Summons a Magma Totem with 5 health at the feet of the caster for 20 sec that causes 35 Fire damage to creatures within 8 yards every 2 seconds.",
+          "school": "Fire",
+          "cost": "360 Mana",
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": null,
+          "spellPower": "3.3% of spell power (per tick)",
+          "icon": "spell_fire_selfdestruct",
+          "learnTag": null,
+          "extra": [
+            "Tools: Fire Totem"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 3",
+          "level": 46,
+          "spellId": 10586,
+          "description": "Summons a Magma Totem with 5 health at the feet of the caster for 20 sec that causes 52 Fire damage to creatures within 8 yards every 2 seconds.",
+          "school": "Fire",
+          "cost": "500 Mana",
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": null,
+          "spellPower": "3.3% of spell power (per tick)",
+          "icon": "spell_fire_selfdestruct",
+          "learnTag": null,
+          "extra": [
+            "Tools: Fire Totem"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 4",
+          "level": 56,
+          "spellId": 10587,
+          "description": "Summons a Magma Totem with 5 health at the feet of the caster for 20 sec that causes 73 Fire damage to creatures within 8 yards every 2 seconds.",
+          "school": "Fire",
+          "cost": "650 Mana",
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": null,
+          "spellPower": "3.3% of spell power (per tick)",
+          "icon": "spell_fire_selfdestruct",
+          "learnTag": null,
+          "extra": [
+            "Tools: Fire Totem"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        }
+      ]
+    },
+    {
+      "id": "purge",
+      "name": "Purge",
+      "line": "Elemental",
+      "talentGranted": false,
+      "ranks": [
+        {
+          "rank": "Rank 1",
+          "level": 12,
+          "spellId": 370,
+          "description": "Purges the enemy target, removing 1 magic effect.",
+          "school": "Nature",
+          "cost": "10% of base mana",
+          "range": "30 yd range",
+          "castTime": "Instant",
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "spell_nature_purge",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 2",
+          "level": 32,
+          "spellId": 8012,
+          "description": "Purges the enemy target, removing 2 beneficial magic effects.",
+          "school": "Nature",
+          "cost": "10% of base mana",
+          "range": "30 yd range",
+          "castTime": "Instant",
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "spell_nature_purge",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755"
+        }
+      ]
+    },
+    {
+      "id": "searing-totem",
+      "name": "Searing Totem",
+      "line": "Elemental",
+      "talentGranted": false,
+      "ranks": [
+        {
+          "rank": "Rank 1",
+          "level": 10,
+          "spellId": 3599,
+          "description": "Summons a Searing Totem with 5 health at your feet for 30 sec that repeatedly attacks an enemy within 20 yards for 9 to 11 Fire damage.",
+          "school": "Fire",
+          "cost": "25 Mana",
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": null,
+          "spellPower": "1.7% of spell power (direct)",
+          "icon": "spell_fire_searingtotem",
+          "learnTag": null,
+          "extra": [
+            "Tools: Fire Totem"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 2",
+          "level": 20,
+          "spellId": 6363,
+          "description": "Summons a Searing Totem with 5 health at your feet for 35 sec that repeatedly attacks an enemy within 20 yards for 13 to 17 Fire damage.",
+          "school": "Fire",
+          "cost": "45 Mana",
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": null,
+          "spellPower": "1.7% of spell power (direct)",
+          "icon": "spell_fire_searingtotem",
+          "learnTag": null,
+          "extra": [
+            "Tools: Fire Totem"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 3",
+          "level": 30,
+          "spellId": 6364,
+          "description": "Summons a Searing Totem with 5 health at your feet for 40 sec that repeatedly attacks an enemy within 20 yards for 19 to 25 Fire damage.",
+          "school": "Fire",
+          "cost": "75 Mana",
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": null,
+          "spellPower": "1.7% of spell power (direct)",
+          "icon": "spell_fire_searingtotem",
+          "learnTag": null,
+          "extra": [
+            "Tools: Fire Totem"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 4",
+          "level": 40,
+          "spellId": 6365,
+          "description": "Summons a Searing Totem with 5 health at your feet for 45 sec that repeatedly attacks an enemy within 20 yards for 26 to 34 Fire damage.",
+          "school": "Fire",
+          "cost": "110 Mana",
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": null,
+          "spellPower": "1.7% of spell power (direct)",
+          "icon": "spell_fire_searingtotem",
+          "learnTag": null,
+          "extra": [
+            "Tools: Fire Totem"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 5",
+          "level": 50,
+          "spellId": 10437,
+          "description": "Summons a Searing Totem with 5 health at your feet for 50 sec that repeatedly attacks an enemy within 20 yards for 33 to 45 Fire damage.",
+          "school": "Fire",
+          "cost": "145 Mana",
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": null,
+          "spellPower": "1.7% of spell power (direct)",
+          "icon": "spell_fire_searingtotem",
+          "learnTag": null,
+          "extra": [
+            "Tools: Fire Totem"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 6",
+          "level": 60,
+          "spellId": 10438,
+          "description": "Summons a Searing Totem with 5 health at your feet for 55 sec that repeatedly attacks an enemy within 20 yards for 40 to 54 Fire damage.",
+          "school": "Fire",
+          "cost": "170 Mana",
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": null,
+          "spellPower": "1.7% of spell power (direct)",
+          "icon": "spell_fire_searingtotem",
+          "learnTag": null,
+          "extra": [
+            "Tools: Fire Totem"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        }
+      ]
+    },
+    {
+      "id": "stoneclaw-totem",
+      "name": "Stoneclaw Totem",
+      "line": "Elemental",
+      "talentGranted": false,
+      "ranks": [
+        {
+          "rank": "Rank 1",
+          "level": 8,
+          "spellId": 5730,
+          "description": "Summons a Stoneclaw Totem with 206 health at the feet of the caster for 15 sec that taunts creatures within 8 yards to attack it.",
+          "school": "Nature",
+          "cost": "15 Mana",
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": "30 sec cooldown",
+          "spellPower": null,
+          "icon": "spell_nature_stoneclawtotem",
+          "learnTag": null,
+          "extra": [
+            "Tools: Earth Totem"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 2",
+          "level": 18,
+          "spellId": 6390,
+          "description": "Summons a Stoneclaw Totem with 276 health at the feet of the caster for 15 sec that taunts creatures within 8 yards to attack it.",
+          "school": "Nature",
+          "cost": "30 Mana",
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": "30 sec cooldown",
+          "spellPower": null,
+          "icon": "spell_nature_stoneclawtotem",
+          "learnTag": null,
+          "extra": [
+            "Tools: Earth Totem"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 3",
+          "level": 28,
+          "spellId": 6391,
+          "description": "Summons a Stoneclaw Totem with 316 health at the feet of the caster for 15 sec that taunts creatures within 8 yards to attack it.",
+          "school": "Nature",
+          "cost": "55 Mana",
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": "30 sec cooldown",
+          "spellPower": null,
+          "icon": "spell_nature_stoneclawtotem",
+          "learnTag": null,
+          "extra": [
+            "Tools: Earth Totem"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 4",
+          "level": 38,
+          "spellId": 6392,
+          "description": "Summons a Stoneclaw Totem with 346 health at the feet of the caster for 15 sec that taunts creatures within 8 yards to attack it.",
+          "school": "Nature",
+          "cost": "75 Mana",
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": "30 sec cooldown",
+          "spellPower": null,
+          "icon": "spell_nature_stoneclawtotem",
+          "learnTag": null,
+          "extra": [
+            "Tools: Earth Totem"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 5",
+          "level": 48,
+          "spellId": 10427,
+          "description": "Summons a Stoneclaw Totem with 426 health at the feet of the caster for 15 sec that taunts creatures within 8 yards to attack it.",
+          "school": "Nature",
+          "cost": "105 Mana",
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": "30 sec cooldown",
+          "spellPower": null,
+          "icon": "spell_nature_stoneclawtotem",
+          "learnTag": null,
+          "extra": [
+            "Tools: Earth Totem"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 6",
+          "level": 58,
+          "spellId": 10428,
+          "description": "Summons a Stoneclaw Totem with 486 health at the feet of the caster for 15 sec that taunts creatures within 8 yards to attack it.",
+          "school": "Nature",
+          "cost": "140 Mana",
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": "30 sec cooldown",
+          "spellPower": null,
+          "icon": "spell_nature_stoneclawtotem",
+          "learnTag": null,
+          "extra": [
+            "Tools: Earth Totem"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        }
+      ]
+    },
+    {
+      "id": "totemic-recall",
+      "name": "Totemic Recall",
+      "line": "Elemental",
+      "talentGranted": false,
+      "ranks": [
+        {
+          "rank": null,
+          "level": 20,
+          "spellId": 36936,
+          "description": "Returns your totems to the earth, giving you 25% of the mana required to cast each totem destroyed by Totemic Recall.",
+          "school": "Nature",
+          "cost": null,
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "spell_shaman_totemrecall",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755"
+        }
+      ]
+    },
+    {
+      "id": "astral-recall",
+      "name": "Astral Recall",
+      "line": "Enhancement",
+      "talentGranted": false,
+      "ranks": [
+        {
+          "rank": null,
+          "level": 30,
+          "spellId": 556,
+          "description": "Yanks the caster through the twisting nether back to home. Speak to an Innkeeper in a different place to change your home location.",
+          "school": "Nature",
+          "cost": "150 Mana",
+          "range": null,
+          "castTime": "10 sec cast",
+          "cooldown": "15 min cooldown",
+          "spellPower": null,
+          "icon": "spell_nature_astralrecal",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755"
+        }
+      ]
+    },
+    {
+      "id": "far-sight",
+      "name": "Far Sight",
+      "line": "Enhancement",
+      "talentGranted": false,
+      "ranks": [
+        {
+          "rank": null,
+          "level": 26,
+          "spellId": 6196,
+          "description": "Changes the caster's viewpoint to the targeted location. Lasts 1 min. Only useable outdoors.",
+          "school": "Nature",
+          "cost": "80 Mana",
+          "range": "Unlimited range",
+          "castTime": "2 sec cast",
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "spell_nature_farsight",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755"
+        }
+      ]
+    },
+    {
+      "id": "fire-resistance-totem",
+      "name": "Fire Resistance Totem",
+      "line": "Enhancement",
+      "talentGranted": false,
+      "ranks": [
+        {
+          "rank": "Rank 1",
+          "level": 28,
+          "spellId": 8184,
+          "description": "Summons a Fire Resistance Totem with 5 health at the feet of the caster for 5 min that increases the fire resistance of party or raid members within 30 yards by 30.",
+          "school": "Frost",
+          "cost": "75 Mana",
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "spell_fireresistancetotem_01",
+          "learnTag": null,
+          "extra": [
+            "Tools: Water Totem"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 2",
+          "level": 42,
+          "spellId": 10537,
+          "description": "Summons a Fire Resistance Totem with 5 health at the feet of the caster for 5 min that increases the fire resistance of party or raid members within 30 yards by 45.",
+          "school": "Frost",
+          "cost": "120 Mana",
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "spell_fireresistancetotem_01",
+          "learnTag": null,
+          "extra": [
+            "Tools: Water Totem"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 3",
+          "level": 58,
+          "spellId": 10538,
+          "description": "Summons a Fire Resistance Totem with 5 health at the feet of the caster for 5 min that increases the fire resistance of party or raid members within 30 yards by 60.",
+          "school": "Frost",
+          "cost": "180 Mana",
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "spell_fireresistancetotem_01",
+          "learnTag": null,
+          "extra": [
+            "Tools: Water Totem"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        }
+      ]
+    },
+    {
+      "id": "flametongue-totem",
+      "name": "Flametongue Totem",
+      "line": "Enhancement",
+      "talentGranted": false,
+      "ranks": [
+        {
+          "rank": "Rank 1",
+          "level": 28,
+          "spellId": 8227,
+          "description": "Summons a Flametongue Totem with 5 health at the feet of the caster. The totem enchants all party or raid members' main-hand weapons with fire if they are within 30 yards. Each hit causes 6 to 22 additional Fire damage, based on the speed of the weapon. Slower weapons cause more fire damage per swing. Lasts 5 min.",
+          "school": "Fire",
+          "cost": "90 Mana",
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "spell_nature_guardianward",
+          "learnTag": null,
+          "extra": [
+            "Tools: Fire Totem"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 2",
+          "level": 38,
+          "spellId": 8249,
+          "description": "Summons a Flametongue Totem with 5 health at the feet of the caster. The totem enhances the melee attacks of all party or raid members within 30 yards. Each main hand hit causes 9 to 31 additional Fire damage, based on the speed of the weapon. Slower weapons cause more fire damage per swing. Lasts 5 min.",
+          "school": "Fire",
+          "cost": "140 Mana",
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "spell_nature_guardianward",
+          "learnTag": null,
+          "extra": [
+            "Tools: Fire Totem"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 3",
+          "level": 48,
+          "spellId": 10526,
+          "description": "Summons a Flametongue Totem with 5 health at the feet of the caster. The totem enhances the melee attacks of all party or raid members within 30 yards. Each main hand hit causes 13 to 42 additional Fire damage, based on the speed of the weapon. Slower weapons cause more fire damage per swing. Lasts 5 min.",
+          "school": "Fire",
+          "cost": "200 Mana",
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "spell_nature_guardianward",
+          "learnTag": null,
+          "extra": [
+            "Tools: Fire Totem"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 4",
+          "level": 58,
+          "spellId": 16387,
+          "description": "Summons a Flametongue Totem with 5 health at the feet of the caster. The totem enhances the melee attacks of all party or raid members within 30 yards. Each main hand hit causes 17 to 55 additional Fire damage, based on the speed of the weapon. Slower weapons cause more fire damage per swing. Lasts 5 min.",
+          "school": "Fire",
+          "cost": "275 Mana",
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "spell_nature_guardianward",
+          "learnTag": null,
+          "extra": [
+            "Tools: Fire Totem"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        }
+      ]
+    },
+    {
+      "id": "flametongue-weapon",
+      "name": "Flametongue Weapon",
+      "line": "Enhancement",
+      "talentGranted": false,
+      "ranks": [
+        {
+          "rank": "Rank 1",
+          "level": 10,
+          "spellId": 8024,
+          "description": "Imbue the Shaman's weapon with fire. Each hit causes 5 to 18 additional Fire damage, based on the speed of the weapon. Slower weapons cause more fire damage per swing. Lasts for 60 minutes.",
+          "school": "Fire",
+          "cost": "30 Mana",
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": null,
+          "spellPower": "10% of spell power (direct)",
+          "icon": "spell_fire_flametounge",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755, server hotfix 2026-11-17"
+        },
+        {
+          "rank": "Rank 2",
+          "level": 18,
+          "spellId": 8027,
+          "description": "Imbue the Shaman's weapon with fire. Each hit causes 7 to 26 additional Fire damage, based on the speed of the weapon. Slower weapons cause more fire damage per swing. Lasts for 60 minutes.",
+          "school": "Fire",
+          "cost": "55 Mana",
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": null,
+          "spellPower": "10% of spell power (direct)",
+          "icon": "spell_fire_flametounge",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755, server hotfix 2026-11-17"
+        },
+        {
+          "rank": "Rank 3",
+          "level": 26,
+          "spellId": 8030,
+          "description": "Imbue the Shaman's weapon with fire. Each hit causes 13 to 42 additional Fire damage, based on the speed of the weapon. Slower weapons cause more fire damage per swing. Lasts for 60 minutes.",
+          "school": "Fire",
+          "cost": "80 Mana",
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": null,
+          "spellPower": "10% of spell power (direct)",
+          "icon": "spell_fire_flametounge",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755, server hotfix 2026-11-17"
+        },
+        {
+          "rank": "Rank 4",
+          "level": 36,
+          "spellId": 16339,
+          "description": "Imbue the Shaman's weapon with fire. Each hit causes 21 to 69 additional Fire damage, based on the speed of the weapon. Slower weapons cause more fire damage per swing. Lasts for 60 minutes.",
+          "school": "Fire",
+          "cost": "105 Mana",
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": null,
+          "spellPower": "10% of spell power (direct)",
+          "icon": "spell_fire_flametounge",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755, server hotfix 2026-11-17"
+        },
+        {
+          "rank": "Rank 5",
+          "level": 46,
+          "spellId": 16341,
+          "description": "Imbue the Shaman's weapon with fire. Each hit causes 30 to 95 additional Fire damage, based on the speed of the weapon. Slower weapons cause more fire damage per swing. Lasts for 60 minutes.",
+          "school": "Fire",
+          "cost": "130 Mana",
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": null,
+          "spellPower": "10% of spell power (direct)",
+          "icon": "spell_fire_flametounge",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755, server hotfix 2026-11-17"
+        },
+        {
+          "rank": "Rank 6",
+          "level": 56,
+          "spellId": 16342,
+          "description": "Imbue the Shaman's weapon with fire. Each hit causes 35 to 112 additional Fire damage, based on the speed of the weapon. Slower weapons cause more fire damage per swing. Lasts for 60 minutes.",
+          "school": "Fire",
+          "cost": "155 Mana",
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": null,
+          "spellPower": "10% of spell power (direct)",
+          "icon": "spell_fire_flametounge",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755, server hotfix 2026-11-17"
+        }
+      ]
+    },
+    {
+      "id": "frost-resistance-totem",
+      "name": "Frost Resistance Totem",
+      "line": "Enhancement",
+      "talentGranted": false,
+      "ranks": [
+        {
+          "rank": "Rank 1",
+          "level": 24,
+          "spellId": 8181,
+          "description": "Summons a Frost Resistance Totem with 5 health at the feet of the caster for 5 min. The totem increases party and raid members' frost resistance by 30, if within 30 yards.",
+          "school": "Fire",
+          "cost": "75 Mana",
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "spell_frostresistancetotem_01",
+          "learnTag": null,
+          "extra": [
+            "Tools: Fire Totem"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 2",
+          "level": 38,
+          "spellId": 10478,
+          "description": "Summons a Frost Resistance Totem with 5 health at the feet of the caster for 5 min. The totem increases party and raid members' frost resistance by 45, if within 30 yards.",
+          "school": "Fire",
+          "cost": "120 Mana",
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "spell_frostresistancetotem_01",
+          "learnTag": null,
+          "extra": [
+            "Tools: Fire Totem"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 3",
+          "level": 54,
+          "spellId": 10479,
+          "description": "Summons a Frost Resistance Totem with 5 health at the feet of the caster for 5 min. The totem increases party and raid members' frost resistance by 60, if within 30 yards.",
+          "school": "Fire",
+          "cost": "180 Mana",
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "spell_frostresistancetotem_01",
+          "learnTag": null,
+          "extra": [
+            "Tools: Fire Totem"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        }
+      ]
+    },
+    {
+      "id": "frostbrand-weapon",
+      "name": "Frostbrand Weapon",
+      "line": "Enhancement",
+      "talentGranted": false,
+      "ranks": [
+        {
+          "rank": "Rank 1",
+          "level": 20,
+          "spellId": 8033,
+          "description": "Imbue the Shaman's weapon with frost. Each hit has a chance of causing 44 additional Frost damage and slowing the target's movement speed by 25% for 8 sec. Lasts for 60 minutes.",
+          "school": "Frost",
+          "cost": "60 Mana",
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": null,
+          "spellPower": "10% of spell power (direct)",
+          "icon": "spell_frost_frostbrand",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 2",
+          "level": 28,
+          "spellId": 8038,
+          "description": "Imbue the Shaman's weapon with frost. Each hit has a chance of causing 72 additional Frost damage and slowing the target's movement speed by 25% for 8 sec. Lasts for 60 minutes.",
+          "school": "Frost",
+          "cost": "85 Mana",
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": null,
+          "spellPower": "10% of spell power (direct)",
+          "icon": "spell_frost_frostbrand",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 3",
+          "level": 38,
+          "spellId": 10456,
+          "description": "Imbue the Shaman's weapon with frost. Each hit has a chance of causing 117 additional Frost damage and slowing the target's movement speed by 25% for 8 sec. Lasts for 60 minutes.",
+          "school": "Frost",
+          "cost": "110 Mana",
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": null,
+          "spellPower": "10% of spell power (direct)",
+          "icon": "spell_frost_frostbrand",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 4",
+          "level": 48,
+          "spellId": 16355,
+          "description": "Imbue the Shaman's weapon with frost. Each hit has a chance of causing 159 additional Frost damage and slowing the target's movement speed by 25% for 8 sec. Lasts for 60 minutes.",
+          "school": "Frost",
+          "cost": "135 Mana",
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": null,
+          "spellPower": "10% of spell power (direct)",
+          "icon": "spell_frost_frostbrand",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 5",
+          "level": 58,
+          "spellId": 16356,
+          "description": "Imbue the Shaman's weapon with frost. Each hit has a chance of causing 169 additional Frost damage and slowing the target's movement speed by 25% for 8 sec. Lasts for 60 minutes.",
+          "school": "Frost",
+          "cost": "160 Mana",
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": null,
+          "spellPower": "10% of spell power (direct)",
+          "icon": "spell_frost_frostbrand",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755"
+        }
+      ]
+    },
+    {
+      "id": "ghost-wolf",
+      "name": "Ghost Wolf",
+      "line": "Enhancement",
+      "talentGranted": false,
+      "ranks": [
+        {
+          "rank": null,
+          "level": 20,
+          "spellId": 2645,
+          "description": "Turns the Shaman into a Ghost Wolf, increasing speed by 40%. Only useable outdoors.",
+          "school": "Nature",
+          "cost": "100 Mana",
+          "range": null,
+          "castTime": "3 sec cast",
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "spell_nature_spiritwolf",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755"
+        }
+      ]
+    },
+    {
+      "id": "grace-of-air-totem",
+      "name": "Grace of Air Totem",
+      "line": "Enhancement",
+      "talentGranted": false,
+      "ranks": [
+        {
+          "rank": "Rank 1",
+          "level": 42,
+          "spellId": 8835,
+          "description": "Summons a Grace of Air Totem with 5 health at the feet of the caster. The totem increases the agility of party or raid members within 30 yards by 49. Lasts 5 min.",
+          "school": "Nature",
+          "cost": "155 Mana",
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "spell_nature_invisibilitytotem",
+          "learnTag": null,
+          "extra": [
+            "Tools: Air Totem"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 2",
+          "level": 56,
+          "spellId": 10627,
+          "description": "Summons a Grace of Air Totem with 5 health at the feet of the caster. The totem increases the agility of party or raid members within 30 yards by 77. Lasts 5 min.",
+          "school": "Nature",
+          "cost": "250 Mana",
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "spell_nature_invisibilitytotem",
+          "learnTag": null,
+          "extra": [
+            "Tools: Air Totem"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 3",
+          "level": 60,
+          "spellId": 25359,
+          "description": "Summons a Grace of Air Totem with 5 health at the feet of the caster. The totem increases the agility of party or raid members within 30 yards by 89. Lasts 5 min.",
+          "school": "Nature",
+          "cost": "310 Mana",
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "spell_nature_invisibilitytotem",
+          "learnTag": null,
+          "extra": [
+            "Tools: Air Totem"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        }
+      ]
+    },
+    {
+      "id": "grounding-totem",
+      "name": "Grounding Totem",
+      "line": "Enhancement",
+      "talentGranted": false,
+      "ranks": [
+        {
+          "rank": null,
+          "level": 30,
+          "spellId": 8177,
+          "description": "Summons a Grounding Totem with 5 health at the feet of the caster that will redirect one harmful spell cast on a nearby party member to itself every 10 seconds. Will not redirect area of effect spells. Lasts 45 sec.",
+          "school": "Nature",
+          "cost": "6% of base mana",
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": "15 sec cooldown",
+          "spellPower": null,
+          "icon": "spell_nature_groundingtotem",
+          "learnTag": null,
+          "extra": [
+            "Tools: Air Totem"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        }
+      ]
+    },
+    {
+      "id": "lightning-shield",
+      "name": "Lightning Shield",
+      "line": "Enhancement",
+      "talentGranted": false,
+      "ranks": [
+        {
+          "rank": "Rank 1",
+          "level": 8,
+          "spellId": 324,
+          "description": "The caster is surrounded by 3 balls of lightning. When a spell, melee or ranged attack hits the caster, the attacker will be struck for 13 Nature damage. This expends one lightning ball. Only one ball will fire every few seconds. Lasts 10 min.",
+          "school": "Nature",
+          "cost": "45 Mana",
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": null,
+          "spellPower": "26.7% of spell power (direct)",
+          "icon": "spell_nature_lightningshield",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 2",
+          "level": 16,
+          "spellId": 325,
+          "description": "The caster is surrounded by 3 balls of lightning. When a spell, melee or ranged attack hits the caster, the attacker will be struck for 24 Nature damage. This expends one lightning ball. Only one ball will fire every few seconds. Lasts 10 min.",
+          "school": "Nature",
+          "cost": "80 Mana",
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": null,
+          "spellPower": "26.7% of spell power (direct)",
+          "icon": "spell_nature_lightningshield",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 3",
+          "level": 24,
+          "spellId": 905,
+          "description": "The caster is surrounded by 3 balls of lightning. When a spell, melee or ranged attack hits the caster, the attacker will be struck for 40 Nature damage. This expends one lightning ball. Only one ball will fire every few seconds. Lasts 10 min.",
+          "school": "Nature",
+          "cost": "125 Mana",
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": null,
+          "spellPower": "26.7% of spell power (direct)",
+          "icon": "spell_nature_lightningshield",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 4",
+          "level": 32,
+          "spellId": 945,
+          "description": "The caster is surrounded by 3 balls of lightning. When a spell, melee or ranged attack hits the caster, the attacker will be struck for 64 Nature damage. This expends one lightning ball. Only one ball will fire every few seconds. Lasts 10 min.",
+          "school": "Nature",
+          "cost": "180 Mana",
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": null,
+          "spellPower": "26.7% of spell power (direct)",
+          "icon": "spell_nature_lightningshield",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 5",
+          "level": 40,
+          "spellId": 8134,
+          "description": "The caster is surrounded by 3 balls of lightning. When a spell, melee or ranged attack hits the caster, the attacker will be struck for 96 Nature damage. This expends one lightning ball. Only one ball will fire every few seconds. Lasts 10 min.",
+          "school": "Nature",
+          "cost": "240 Mana",
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": null,
+          "spellPower": "26.7% of spell power (direct)",
+          "icon": "spell_nature_lightningshield",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 6",
+          "level": 48,
+          "spellId": 10431,
+          "description": "The caster is surrounded by 3 balls of lightning. When a spell, melee or ranged attack hits the caster, the attacker will be struck for 134 Nature damage. This expends one lightning ball. Only one ball will fire every few seconds. Lasts 10 min.",
+          "school": "Nature",
+          "cost": "305 Mana",
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": null,
+          "spellPower": "26.7% of spell power (direct)",
+          "icon": "spell_nature_lightningshield",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 7",
+          "level": 56,
+          "spellId": 10432,
+          "description": "The caster is surrounded by 3 balls of lightning. When a spell, melee or ranged attack hits the caster, the attacker will be struck for 178 Nature damage. This expends one lightning ball. Only one ball will fire every few seconds. Lasts 10 min.",
+          "school": "Nature",
+          "cost": "370 Mana",
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": null,
+          "spellPower": "26.7% of spell power (direct)",
+          "icon": "spell_nature_lightningshield",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755"
+        }
+      ]
+    },
+    {
+      "id": "nature-resistance-totem",
+      "name": "Nature Resistance Totem",
+      "line": "Enhancement",
+      "talentGranted": false,
+      "ranks": [
+        {
+          "rank": "Rank 1",
+          "level": 30,
+          "spellId": 10595,
+          "description": "Summons a Nature Resistance Totem with 5 health at the feet of the caster for 5 min that increases the nature resistance of party and raid members within 30 yards by 30.",
+          "school": "Nature",
+          "cost": "75 Mana",
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "spell_nature_natureresistancetotem",
+          "learnTag": null,
+          "extra": [
+            "Tools: Air Totem"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 2",
+          "level": 44,
+          "spellId": 10600,
+          "description": "Summons a Nature Resistance Totem with 5 health at the feet of the caster for 5 min that increases the nature resistance of party and raid members within 30 yards by 45.",
+          "school": "Nature",
+          "cost": "120 Mana",
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "spell_nature_natureresistancetotem",
+          "learnTag": null,
+          "extra": [
+            "Tools: Air Totem"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 3",
+          "level": 60,
+          "spellId": 10601,
+          "description": "Summons a Nature Resistance Totem with 5 health at the feet of the caster for 5 min that increases the nature resistance of party and raid members within 30 yards by 60.",
+          "school": "Nature",
+          "cost": "180 Mana",
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "spell_nature_natureresistancetotem",
+          "learnTag": null,
+          "extra": [
+            "Tools: Air Totem"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        }
+      ]
+    },
+    {
+      "id": "rage-of-the-farseer",
+      "name": "Rage of the Farseer",
+      "line": "Enhancement",
+      "talentGranted": true,
+      "ranks": [
+        {
+          "rank": null,
+          "level": 40,
+          "spellId": 425336,
+          "description": "Increases your attack speed by 30% for 25 sec.",
+          "school": "Physical",
+          "cost": null,
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": "3 min cooldown",
+          "spellPower": null,
+          "icon": "spell_nature_bloodlust",
+          "learnTag": "talent",
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755"
+        }
+      ]
+    },
+    {
+      "id": "rockbiter-weapon",
+      "name": "Rockbiter Weapon",
+      "line": "Enhancement",
+      "talentGranted": false,
+      "ranks": [
+        {
+          "rank": "Rank 1",
+          "level": 1,
+          "spellId": 8017,
+          "description": "Imbue the Shaman's weapon, increasing melee attack power by 49 and allowing melee attacks to cause additional threat when using that weapon. Lasts for 60 minutes.",
+          "school": "Nature",
+          "cost": "15 Mana",
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "spell_nature_rockbiter",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 2",
+          "level": 8,
+          "spellId": 8018,
+          "description": "Imbue the Shaman's weapon, increasing melee attack power by 79 and allowing melee attacks to cause additional threat when using that weapon. Lasts for 60 minutes.",
+          "school": "Nature",
+          "cost": "25 Mana",
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "spell_nature_rockbiter",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 3",
+          "level": 16,
+          "spellId": 8019,
+          "description": "Imbue the Shaman's weapon, increasing melee attack power by 118 and allowing melee attacks to cause additional threat when using that weapon. Lasts for 60 minutes.",
+          "school": "Nature",
+          "cost": "50 Mana",
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "spell_nature_rockbiter",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 4",
+          "level": 24,
+          "spellId": 10399,
+          "description": "Imbue the Shaman's weapon, increasing melee attack power by 193 and allowing melee attacks to cause additional threat when using that weapon. Lasts for 60 minutes.",
+          "school": "Nature",
+          "cost": "75 Mana",
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "spell_nature_rockbiter",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 5",
+          "level": 34,
+          "spellId": 16314,
+          "description": "Imbue the Shaman's weapon, increasing melee attack power by 355 and allowing melee attacks to cause additional threat when using that weapon. Lasts for 60 minutes.",
+          "school": "Nature",
+          "cost": "100 Mana",
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "spell_nature_rockbiter",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 6",
+          "level": 44,
+          "spellId": 16315,
+          "description": "Imbue the Shaman's weapon, increasing melee attack power by 521 and allowing melee attacks to cause additional threat when using that weapon. Lasts for 60 minutes.",
+          "school": "Nature",
+          "cost": "125 Mana",
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "spell_nature_rockbiter",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 7",
+          "level": 54,
+          "spellId": 16316,
+          "description": "Imbue the Shaman's weapon, increasing melee attack power by 653 and allowing melee attacks to cause additional threat when using that weapon. Lasts for 60 minutes.",
+          "school": "Nature",
+          "cost": "150 Mana",
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "spell_nature_rockbiter",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755"
+        }
+      ]
+    },
+    {
+      "id": "sentry-totem",
+      "name": "Sentry Totem",
+      "line": "Enhancement",
+      "talentGranted": false,
+      "ranks": [
+        {
+          "rank": null,
+          "level": 34,
+          "spellId": 6495,
+          "description": "Summons an immobile Sentry Totem with 100 health at your feet for 5 min that allows vision of nearby area and warns of enemies that attack it. Right-Click on buff to switch back and forth between totem sight and Shaman sight.",
+          "school": "Nature",
+          "cost": "65 Mana",
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "spell_nature_removecurse",
+          "learnTag": null,
+          "extra": [
+            "Tools: Air Totem"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        }
+      ]
+    },
+    {
+      "id": "stoneskin-totem",
+      "name": "Stoneskin Totem",
+      "line": "Enhancement",
+      "talentGranted": false,
+      "ranks": [
+        {
+          "rank": "Rank 1",
+          "level": 4,
+          "spellId": 8071,
+          "description": "Summons a Stoneskin Totem with 5 health at the feet of the caster. The totem protects party members within 30 yards, reducing Physical damage taken by 4. Lasts 5 min.",
+          "school": "Nature",
+          "cost": "30 Mana",
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "spell_nature_stoneskintotem",
+          "learnTag": null,
+          "extra": [
+            "Tools: Earth Totem"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 2",
+          "level": 14,
+          "spellId": 8154,
+          "description": "Summons a Stoneskin Totem with 5 health at the feet of the caster. The totem protects party members within 30 yards, reducing Physical damage taken by 7. Lasts 5 min.",
+          "school": "Nature",
+          "cost": "60 Mana",
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "spell_nature_stoneskintotem",
+          "learnTag": null,
+          "extra": [
+            "Tools: Earth Totem"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 3",
+          "level": 24,
+          "spellId": 8155,
+          "description": "Summons a Stoneskin Totem with 5 health at the feet of the caster. The totem protects party members within 30 yards, reducing Physical damage taken by 11. Lasts 5 min.",
+          "school": "Nature",
+          "cost": "90 Mana",
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "spell_nature_stoneskintotem",
+          "learnTag": null,
+          "extra": [
+            "Tools: Earth Totem"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 4",
+          "level": 34,
+          "spellId": 10406,
+          "description": "Summons a Stoneskin Totem with 5 health at the feet of the caster. The totem protects party members within 30 yards, reducing Physical damage taken by 16. Lasts 5 min.",
+          "school": "Nature",
+          "cost": "115 Mana",
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "spell_nature_stoneskintotem",
+          "learnTag": null,
+          "extra": [
+            "Tools: Earth Totem"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 5",
+          "level": 44,
+          "spellId": 10407,
+          "description": "Summons a Stoneskin Totem with 5 health at the feet of the caster. The totem protects party members within 30 yards, reducing Physical damage taken by 22. Lasts 5 min.",
+          "school": "Nature",
+          "cost": "160 Mana",
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "spell_nature_stoneskintotem",
+          "learnTag": null,
+          "extra": [
+            "Tools: Earth Totem"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 6",
+          "level": 54,
+          "spellId": 10408,
+          "description": "Summons a Stoneskin Totem with 5 health at the feet of the caster. The totem protects party members within 30 yards, reducing Physical damage taken by 30. Lasts 5 min.",
+          "school": "Nature",
+          "cost": "210 Mana",
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "spell_nature_stoneskintotem",
+          "learnTag": null,
+          "extra": [
+            "Tools: Earth Totem"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        }
+      ]
+    },
+    {
+      "id": "stormstrike",
+      "name": "Stormstrike",
+      "line": "Enhancement",
+      "talentGranted": true,
+      "ranks": [
+        {
+          "rank": null,
+          "level": 25,
+          "spellId": 17364,
+          "description": "Instantly strike for 100% weapon damage and increase the damage you deal to the target with your next Lightning Bolt, Chain Lightning, or Earth Shock spell by 20% for 12 sec.",
+          "school": "Physical",
+          "cost": "8% of base mana",
+          "range": "Melee Range",
+          "castTime": "Instant",
+          "cooldown": "8 sec cooldown",
+          "spellPower": null,
+          "icon": "ability_shaman_stormstrike",
+          "learnTag": "talent",
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755, server hotfix 2026-11-10"
+        }
+      ]
+    },
+    {
+      "id": "strength-of-earth-totem",
+      "name": "Strength of Earth Totem",
+      "line": "Enhancement",
+      "talentGranted": false,
+      "ranks": [
+        {
+          "rank": "Rank 1",
+          "level": 10,
+          "spellId": 8075,
+          "description": "Summons a Strength of Earth Totem with 5 health at the feet of the caster. The totem increases the strength of party or raid members within 30 yards by 7. Lasts 5 min.",
+          "school": "Nature",
+          "cost": "25 Mana",
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "spell_nature_earthbindtotem",
+          "learnTag": null,
+          "extra": [
+            "Tools: Earth Totem"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 2",
+          "level": 24,
+          "spellId": 8160,
+          "description": "Summons a Strength of Earth Totem with 5 health at the feet of the caster. The totem increases the strength of party or raid members within 30 yards by 14. Lasts 5 min.",
+          "school": "Nature",
+          "cost": "65 Mana",
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "spell_nature_earthbindtotem",
+          "learnTag": null,
+          "extra": [
+            "Tools: Earth Totem"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 3",
+          "level": 38,
+          "spellId": 8161,
+          "description": "Summons a Strength of Earth Totem with 5 health at the feet of the caster. The totem increases the strength of party or raid members within 30 yards by 25. Lasts 5 min.",
+          "school": "Nature",
+          "cost": "125 Mana",
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "spell_nature_earthbindtotem",
+          "learnTag": null,
+          "extra": [
+            "Tools: Earth Totem"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 4",
+          "level": 52,
+          "spellId": 10442,
+          "description": "Summons a Strength of Earth Totem with 5 health at the feet of the caster. The totem increases the strength of party or raid members within 30 yards by 42. Lasts 5 min.",
+          "school": "Nature",
+          "cost": "225 Mana",
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "spell_nature_earthbindtotem",
+          "learnTag": null,
+          "extra": [
+            "Tools: Earth Totem"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 5",
+          "level": 60,
+          "spellId": 25361,
+          "description": "Summons a Strength of Earth Totem with 5 health at the feet of the caster. The totem increases the strength of party or raid members within 30 yards by 53. Lasts 5 min.",
+          "school": "Nature",
+          "cost": "275 Mana",
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "spell_nature_earthbindtotem",
+          "learnTag": null,
+          "extra": [
+            "Tools: Earth Totem"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        }
+      ]
+    },
+    {
+      "id": "totemic-call",
+      "name": "Totemic Call",
+      "line": "Enhancement",
+      "talentGranted": false,
+      "ranks": [
+        {
+          "rank": null,
+          "level": 22,
+          "spellId": 437009,
+          "description": "Relocates your active totems to your location.",
+          "school": "Nature",
+          "cost": "25% of base mana",
+          "range": "30 yd range",
+          "castTime": "Instant",
+          "cooldown": "30 sec cooldown",
+          "spellPower": null,
+          "icon": "ability_shaman_totemrelocation",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755, server hotfix 2026-11-03"
+        }
+      ]
+    },
+    {
+      "id": "water-breathing",
+      "name": "Water Breathing",
+      "line": "Enhancement",
+      "talentGranted": false,
+      "ranks": [
+        {
+          "rank": null,
+          "level": 22,
+          "spellId": 131,
+          "description": "Allows the target to breathe underwater for 10 min.",
+          "school": "Nature",
+          "cost": "50 Mana",
+          "range": "30 yd range",
+          "castTime": "Instant",
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "spell_shadow_demonbreath",
+          "learnTag": null,
+          "extra": [
+            "Reagents: Shiny Fish Scales"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        }
+      ]
+    },
+    {
+      "id": "water-walking",
+      "name": "Water Walking",
+      "line": "Enhancement",
+      "talentGranted": false,
+      "ranks": [
+        {
+          "rank": null,
+          "level": 28,
+          "spellId": 546,
+          "description": "Allows the friendly target to walk across water for 10 min. Any damage will cancel the effect.",
+          "school": "Nature",
+          "cost": "95 Mana",
+          "range": "30 yd range",
+          "castTime": "Instant",
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "spell_frost_windwalkon",
+          "learnTag": null,
+          "extra": [
+            "Reagents: Fish Oil"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        }
+      ]
+    },
+    {
+      "id": "windfury-totem",
+      "name": "Windfury Totem",
+      "line": "Enhancement",
+      "talentGranted": false,
+      "ranks": [
+        {
+          "rank": "Rank 1",
+          "level": 32,
+          "spellId": 8512,
+          "description": "Summons a Windfury Totem with 5 health at the feet of the caster. The totem enhances the melee attacks of all party or raid members within 30 yards. Each main hand hit has a 20% chance of granting the attacker 1 extra attack with 95 extra melee attack power. Lasts 5 min.",
+          "school": "Nature",
+          "cost": "115 Mana",
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "spell_nature_windfury",
+          "learnTag": null,
+          "extra": [
+            "Tools: Air Totem"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 2",
+          "level": 42,
+          "spellId": 10613,
+          "description": "Summons a Windfury Totem with 5 health at the feet of the caster. The totem enhances the melee attacks of all party or raid members within 30 yards. Each main hand hit has a 20% chance of granting the attacker 1 extra attack with 179 extra melee attack power. Lasts 5 min.",
+          "school": "Nature",
+          "cost": "175 Mana",
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "spell_nature_windfury",
+          "learnTag": null,
+          "extra": [
+            "Tools: Air Totem"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 3",
+          "level": 52,
+          "spellId": 10614,
+          "description": "Summons a Windfury Totem with 5 health at the feet of the caster. The totem enhances the melee attacks of all party or raid members within 30 yards. Each main hand hit has a 20% chance of granting the attacker 1 extra attack with 246 extra melee attack power. Lasts 5 min.",
+          "school": "Nature",
+          "cost": "250 Mana",
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "spell_nature_windfury",
+          "learnTag": null,
+          "extra": [
+            "Tools: Air Totem"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        }
+      ]
+    },
+    {
+      "id": "windfury-weapon",
+      "name": "Windfury Weapon",
+      "line": "Enhancement",
+      "talentGranted": false,
+      "ranks": [
+        {
+          "rank": "Rank 1",
+          "level": 30,
+          "spellId": 8232,
+          "description": "Imbue the Shaman's weapon with wind. Each hit has a 20% chance of granting you 2 extra attacks with 103 extra melee attack power. Lasts for 60 minutes.",
+          "school": "Nature",
+          "cost": "90 Mana",
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "spell_nature_cyclone",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755, server hotfix 2026-11-17"
+        },
+        {
+          "rank": "Rank 2",
+          "level": 40,
+          "spellId": 8235,
+          "description": "Imbue the Shaman's weapon with wind. Each hit has a 20% chance of granting you 2 extra attacks with 221 extra melee attack power. Lasts for 60 minutes.",
+          "school": "Nature",
+          "cost": "115 Mana",
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "spell_nature_cyclone",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755, server hotfix 2026-11-17"
+        },
+        {
+          "rank": "Rank 3",
+          "level": 50,
+          "spellId": 10486,
+          "description": "Imbue the Shaman's weapon with wind. Each hit has a 20% chance of granting you 2 extra attacks with 315 extra melee attack power. Lasts for 60 minutes.",
+          "school": "Nature",
+          "cost": "140 Mana",
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "spell_nature_cyclone",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755, server hotfix 2026-11-17"
+        },
+        {
+          "rank": "Rank 4",
+          "level": 60,
+          "spellId": 16362,
+          "description": "Imbue the Shaman's weapon with wind. Each hit has a 20% chance of granting you 2 extra attacks with 333 extra melee attack power. Lasts for 60 minutes.",
+          "school": "Nature",
+          "cost": "165 Mana",
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "spell_nature_cyclone",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755, server hotfix 2026-11-17"
+        }
+      ]
+    },
+    {
+      "id": "windwall-totem",
+      "name": "Windwall Totem",
+      "line": "Enhancement",
+      "talentGranted": false,
+      "ranks": [
+        {
+          "rank": "Rank 1",
+          "level": 36,
+          "spellId": 15107,
+          "description": "Summons a Windwall Totem with 5 health at the feet of the caster. The totem protects party members within 30 yards, reducing ranged damage taken by 32. Lasts 5 min.",
+          "school": "Nature",
+          "cost": "115 Mana",
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "spell_nature_earthbind",
+          "learnTag": null,
+          "extra": [
+            "Tools: Air Totem"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 2",
+          "level": 46,
+          "spellId": 15111,
+          "description": "Summons a Windwall Totem with 5 health at the feet of the caster. The totem protects party members within 30 yards, reducing ranged damage taken by 50. Lasts 5 min.",
+          "school": "Nature",
+          "cost": "170 Mana",
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "spell_nature_earthbind",
+          "learnTag": null,
+          "extra": [
+            "Tools: Air Totem"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 3",
+          "level": 56,
+          "spellId": 15112,
+          "description": "Summons a Windwall Totem with 5 health at the feet of the caster. The totem protects party members within 30 yards, reducing ranged damage taken by 64. Lasts 5 min.",
+          "school": "Nature",
+          "cost": "225 Mana",
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "spell_nature_earthbind",
+          "learnTag": null,
+          "extra": [
+            "Tools: Air Totem"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        }
+      ]
+    },
+    {
+      "id": "ancestral-spirit",
+      "name": "Ancestral Spirit",
+      "line": "Restoration",
+      "talentGranted": false,
+      "ranks": [
+        {
+          "rank": "Rank 1",
+          "level": 12,
+          "spellId": 2008,
+          "description": "Returns the spirit to the body, restoring a dead target to life with 65 health and 120 mana. Cannot be cast when in combat.",
+          "school": "Nature",
+          "cost": "90% of base mana",
+          "range": "30 yd range",
+          "castTime": "10 sec cast",
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "spell_nature_regenerate",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 2",
+          "level": 24,
+          "spellId": 20609,
+          "description": "Returns the spirit to the body, restoring a dead target to life with 150 health and 260 mana. Cannot be cast when in combat.",
+          "school": "Nature",
+          "cost": "90% of base mana",
+          "range": "30 yd range",
+          "castTime": "10 sec cast",
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "spell_nature_regenerate",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 3",
+          "level": 36,
+          "spellId": 20610,
+          "description": "Returns the spirit to the body, restoring a dead target to life with 250 health and 420 mana. Cannot be cast when in combat.",
+          "school": "Nature",
+          "cost": "90% of base mana",
+          "range": "30 yd range",
+          "castTime": "10 sec cast",
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "spell_nature_regenerate",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 4",
+          "level": 48,
+          "spellId": 20776,
+          "description": "Returns the spirit to the body, restoring a dead target to life with 400 health and 600 mana. Cannot be cast when in combat.",
+          "school": "Nature",
+          "cost": "90% of base mana",
+          "range": "30 yd range",
+          "castTime": "10 sec cast",
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "spell_nature_regenerate",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 5",
+          "level": 60,
+          "spellId": 20777,
+          "description": "Returns the spirit to the body, restoring a dead target to life with 600 health and 800 mana. Cannot be cast when in combat.",
+          "school": "Nature",
+          "cost": "90% of base mana",
+          "range": "30 yd range",
+          "castTime": "10 sec cast",
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "spell_nature_regenerate",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755"
+        }
+      ]
+    },
+    {
+      "id": "chain-heal",
+      "name": "Chain Heal",
+      "line": "Restoration",
+      "talentGranted": false,
+      "ranks": [
+        {
+          "rank": "Rank 1",
+          "level": 40,
+          "spellId": 1064,
+          "description": "Heals the friendly target for 245 to 281, then jumps to heal additional nearby targets. If cast on a party member, the heal will only jump to other party members. Each jump is 50% as effective as the previous target. Heals 3 total targets.",
+          "school": "Nature",
+          "cost": "260 Mana",
+          "range": "40 yd range",
+          "castTime": "2.5 sec cast",
+          "cooldown": null,
+          "spellPower": "71.4% of spell power (heal)",
+          "icon": "spell_nature_healingwavegreater",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 2",
+          "level": 46,
+          "spellId": 10622,
+          "description": "Heals the friendly target for 326 to 372, then jumps to heal additional nearby targets. If cast on a party member, the heal will only jump to other party members. Each jump is 50% as effective as the previous target. Heals 3 total targets.",
+          "school": "Nature",
+          "cost": "315 Mana",
+          "range": "40 yd range",
+          "castTime": "2.5 sec cast",
+          "cooldown": null,
+          "spellPower": "71.4% of spell power (heal)",
+          "icon": "spell_nature_healingwavegreater",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 3",
+          "level": 54,
+          "spellId": 10623,
+          "description": "Heals the friendly target for 474 to 538, then jumps to heal additional nearby targets. If cast on a party member, the heal will only jump to other party members. Each jump is 50% as effective as the previous target. Heals 3 total targets.",
+          "school": "Nature",
+          "cost": "405 Mana",
+          "range": "40 yd range",
+          "castTime": "2.5 sec cast",
+          "cooldown": null,
+          "spellPower": "71.4% of spell power (heal)",
+          "icon": "spell_nature_healingwavegreater",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755"
+        }
+      ]
+    },
+    {
+      "id": "cure-disease",
+      "name": "Cure Disease",
+      "line": "Restoration",
+      "talentGranted": false,
+      "ranks": [
+        {
+          "rank": null,
+          "level": 22,
+          "spellId": 2870,
+          "description": "Cures 1 disease on the target.",
+          "school": "Nature",
+          "cost": "9% of base mana",
+          "range": "30 yd range",
+          "castTime": "Instant",
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "spell_nature_removedisease",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755"
+        }
+      ]
+    },
+    {
+      "id": "cure-poison",
+      "name": "Cure Poison",
+      "line": "Restoration",
+      "talentGranted": false,
+      "ranks": [
+        {
+          "rank": null,
+          "level": 16,
+          "spellId": 526,
+          "description": "Cures 1 poison effect on the target.",
+          "school": "Nature",
+          "cost": "9% of base mana",
+          "range": "30 yd range",
+          "castTime": "Instant",
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "spell_nature_nullifypoison",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755"
+        }
+      ]
+    },
+    {
+      "id": "disease-cleansing-totem",
+      "name": "Disease Cleansing Totem",
+      "line": "Restoration",
+      "talentGranted": false,
+      "ranks": [
+        {
+          "rank": null,
+          "level": 38,
+          "spellId": 8170,
+          "description": "Summons a Disease Cleansing Totem with 5 health at the feet of the caster that attempts to remove 1 disease effect from party members within 30 yards every 5 seconds. Lasts 5 min.",
+          "school": "Nature",
+          "cost": "10% of base mana",
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "spell_nature_diseasecleansingtotem",
+          "learnTag": null,
+          "extra": [
+            "Tools: Water Totem"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        }
+      ]
+    },
+    {
+      "id": "healing-stream-totem",
+      "name": "Healing Stream Totem",
+      "line": "Restoration",
+      "talentGranted": false,
+      "ranks": [
+        {
+          "rank": "Rank 1",
+          "level": 20,
+          "spellId": 5394,
+          "description": "Summons a Healing Stream Totem with 5 health at the feet of the caster for 5 min that heals group members within 30 yards for 5 every 2 seconds.",
+          "school": "Frost",
+          "cost": "40 Mana",
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "inv_spear_04",
+          "learnTag": null,
+          "extra": [
+            "Tools: Water Totem"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 2",
+          "level": 30,
+          "spellId": 6375,
+          "description": "Summons a Healing Stream Totem with 5 health at the feet of the caster for 5 min that heals group members within 30 yards for 6 every 2 seconds.",
+          "school": "Frost",
+          "cost": "50 Mana",
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "inv_spear_04",
+          "learnTag": null,
+          "extra": [
+            "Tools: Water Totem"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 3",
+          "level": 40,
+          "spellId": 6377,
+          "description": "Summons a Healing Stream Totem with 5 health at the feet of the caster for 5 min that heals group members within 30 yards for 7 every 2 seconds.",
+          "school": "Frost",
+          "cost": "60 Mana",
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "inv_spear_04",
+          "learnTag": null,
+          "extra": [
+            "Tools: Water Totem"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 4",
+          "level": 50,
+          "spellId": 10462,
+          "description": "Summons a Healing Stream Totem with 5 health at the feet of the caster for 5 min that heals group members within 30 yards for 9 every 2 seconds.",
+          "school": "Frost",
+          "cost": "70 Mana",
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "inv_spear_04",
+          "learnTag": null,
+          "extra": [
+            "Tools: Water Totem"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 5",
+          "level": 60,
+          "spellId": 10463,
+          "description": "Summons a Healing Stream Totem with 5 health at the feet of the caster for 5 min that heals group members within 30 yards for 11 every 2 seconds.",
+          "school": "Frost",
+          "cost": "80 Mana",
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "inv_spear_04",
+          "learnTag": null,
+          "extra": [
+            "Tools: Water Totem"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        }
+      ]
+    },
+    {
+      "id": "healing-wave",
+      "name": "Healing Wave",
+      "line": "Restoration",
+      "talentGranted": false,
+      "ranks": [
+        {
+          "rank": "Rank 1",
+          "level": 1,
+          "spellId": 331,
+          "description": "Heals a friendly target for 36 to 46.",
+          "school": "Nature",
+          "cost": "25 Mana",
+          "range": "40 yd range",
+          "castTime": "1.5 sec cast",
+          "cooldown": null,
+          "spellPower": "42.9% of spell power (heal)",
+          "icon": "spell_nature_magicimmunity",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 2",
+          "level": 6,
+          "spellId": 332,
+          "description": "Heals a friendly target for 69 to 83.",
+          "school": "Nature",
+          "cost": "45 Mana",
+          "range": "40 yd range",
+          "castTime": "2 sec cast",
+          "cooldown": null,
+          "spellPower": "57.1% of spell power (heal)",
+          "icon": "spell_nature_magicimmunity",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 3",
+          "level": 12,
+          "spellId": 547,
+          "description": "Heals a friendly target for 126 to 150.",
+          "school": "Nature",
+          "cost": "80 Mana",
+          "range": "40 yd range",
+          "castTime": "2.5 sec cast",
+          "cooldown": null,
+          "spellPower": "71.4% of spell power (heal)",
+          "icon": "spell_nature_magicimmunity",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 4",
+          "level": 18,
+          "spellId": 913,
+          "description": "Heals a friendly target for 246 to 288.",
+          "school": "Nature",
+          "cost": "155 Mana",
+          "range": "40 yd range",
+          "castTime": "3 sec cast",
+          "cooldown": null,
+          "spellPower": "85.7% of spell power (heal)",
+          "icon": "spell_nature_magicimmunity",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 5",
+          "level": 24,
+          "spellId": 939,
+          "description": "Heals a friendly target for 328 to 382.",
+          "school": "Nature",
+          "cost": "200 Mana",
+          "range": "40 yd range",
+          "castTime": "3 sec cast",
+          "cooldown": null,
+          "spellPower": "85.7% of spell power (heal)",
+          "icon": "spell_nature_magicimmunity",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 6",
+          "level": 32,
+          "spellId": 959,
+          "description": "Heals a friendly target for 464 to 536.",
+          "school": "Nature",
+          "cost": "265 Mana",
+          "range": "40 yd range",
+          "castTime": "3 sec cast",
+          "cooldown": null,
+          "spellPower": "85.7% of spell power (heal)",
+          "icon": "spell_nature_magicimmunity",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 7",
+          "level": 40,
+          "spellId": 8005,
+          "description": "Heals a friendly target for 655 to 753.",
+          "school": "Nature",
+          "cost": "340 Mana",
+          "range": "40 yd range",
+          "castTime": "3 sec cast",
+          "cooldown": null,
+          "spellPower": "85.7% of spell power (heal)",
+          "icon": "spell_nature_magicimmunity",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 8",
+          "level": 48,
+          "spellId": 10395,
+          "description": "Heals a friendly target for 928 to 1,062.",
+          "school": "Nature",
+          "cost": "440 Mana",
+          "range": "40 yd range",
+          "castTime": "3 sec cast",
+          "cooldown": null,
+          "spellPower": "85.7% of spell power (heal)",
+          "icon": "spell_nature_magicimmunity",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 9",
+          "level": 56,
+          "spellId": 10396,
+          "description": "Heals a friendly target for 1,277 to 1,455.",
+          "school": "Nature",
+          "cost": "560 Mana",
+          "range": "40 yd range",
+          "castTime": "3 sec cast",
+          "cooldown": null,
+          "spellPower": "85.7% of spell power (heal)",
+          "icon": "spell_nature_magicimmunity",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 10",
+          "level": 60,
+          "spellId": 25357,
+          "description": "Heals a friendly target for 1,508 to 1,722.",
+          "school": "Nature",
+          "cost": "620 Mana",
+          "range": "40 yd range",
+          "castTime": "3 sec cast",
+          "cooldown": null,
+          "spellPower": "85.7% of spell power (heal)",
+          "icon": "spell_nature_magicimmunity",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755"
+        }
+      ]
+    },
+    {
+      "id": "lesser-healing-wave",
+      "name": "Lesser Healing Wave",
+      "line": "Restoration",
+      "talentGranted": false,
+      "ranks": [
+        {
+          "rank": "Rank 1",
+          "level": 20,
+          "spellId": 8004,
+          "description": "Heals a friendly target for 150 to 172.",
+          "school": "Nature",
+          "cost": "105 Mana",
+          "range": "40 yd range",
+          "castTime": "1.5 sec cast",
+          "cooldown": null,
+          "spellPower": "42.9% of spell power (heal)",
+          "icon": "spell_nature_healingwavelesser",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 2",
+          "level": 28,
+          "spellId": 8008,
+          "description": "Heals a friendly target for 220 to 248.",
+          "school": "Nature",
+          "cost": "145 Mana",
+          "range": "40 yd range",
+          "castTime": "1.5 sec cast",
+          "cooldown": null,
+          "spellPower": "42.9% of spell power (heal)",
+          "icon": "spell_nature_healingwavelesser",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 3",
+          "level": 36,
+          "spellId": 8010,
+          "description": "Heals a friendly target for 297 to 335.",
+          "school": "Nature",
+          "cost": "185 Mana",
+          "range": "40 yd range",
+          "castTime": "1.5 sec cast",
+          "cooldown": null,
+          "spellPower": "42.9% of spell power (heal)",
+          "icon": "spell_nature_healingwavelesser",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 4",
+          "level": 44,
+          "spellId": 10466,
+          "description": "Heals a friendly target for 416 to 466.",
+          "school": "Nature",
+          "cost": "235 Mana",
+          "range": "40 yd range",
+          "castTime": "1.5 sec cast",
+          "cooldown": null,
+          "spellPower": "42.9% of spell power (heal)",
+          "icon": "spell_nature_healingwavelesser",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 5",
+          "level": 52,
+          "spellId": 10467,
+          "description": "Heals a friendly target for 592 to 660.",
+          "school": "Nature",
+          "cost": "305 Mana",
+          "range": "40 yd range",
+          "castTime": "1.5 sec cast",
+          "cooldown": null,
+          "spellPower": "42.9% of spell power (heal)",
+          "icon": "spell_nature_healingwavelesser",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 6",
+          "level": 60,
+          "spellId": 10468,
+          "description": "Heals a friendly target for 775 to 865.",
+          "school": "Nature",
+          "cost": "380 Mana",
+          "range": "40 yd range",
+          "castTime": "1.5 sec cast",
+          "cooldown": null,
+          "spellPower": "42.9% of spell power (heal)",
+          "icon": "spell_nature_healingwavelesser",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755"
+        }
+      ]
+    },
+    {
+      "id": "mana-spring-totem",
+      "name": "Mana Spring Totem",
+      "line": "Restoration",
+      "talentGranted": false,
+      "ranks": [
+        {
+          "rank": "Rank 1",
+          "level": 26,
+          "spellId": 5675,
+          "description": "Summons a Mana Spring Totem with 5 health at the feet of the caster for 5 min that restores 4 mana every 2 seconds to group members within 30 yards.",
+          "school": "Frost",
+          "cost": "40 Mana",
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "spell_nature_manaregentotem",
+          "learnTag": null,
+          "extra": [
+            "Tools: Water Totem"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 2",
+          "level": 36,
+          "spellId": 10495,
+          "description": "Summons a Mana Spring Totem with 5 health at the feet of the caster for 5 min that restores 6 mana every 2 seconds to group members within 30 yards.",
+          "school": "Frost",
+          "cost": "60 Mana",
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "spell_nature_manaregentotem",
+          "learnTag": null,
+          "extra": [
+            "Tools: Water Totem"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 3",
+          "level": 46,
+          "spellId": 10496,
+          "description": "Summons a Mana Spring Totem with 5 health at the feet of the caster for 5 min that restores 8 mana every 2 seconds to group members within 30 yards.",
+          "school": "Frost",
+          "cost": "80 Mana",
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "spell_nature_manaregentotem",
+          "learnTag": null,
+          "extra": [
+            "Tools: Water Totem"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 4",
+          "level": 56,
+          "spellId": 10497,
+          "description": "Summons a Mana Spring Totem with 5 health at the feet of the caster for 5 min that restores 10 mana every 2 seconds to group members within 30 yards.",
+          "school": "Frost",
+          "cost": "100 Mana",
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "spell_nature_manaregentotem",
+          "learnTag": null,
+          "extra": [
+            "Tools: Water Totem"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        }
+      ]
+    },
+    {
+      "id": "mana-tide-totem",
+      "name": "Mana Tide Totem",
+      "line": "Restoration",
+      "talentGranted": true,
+      "ranks": [
+        {
+          "rank": "Rank 1",
+          "level": 25,
+          "spellId": 16190,
+          "description": "Summons a Mana Tide Totem with 5 health at the feet of the caster for 12 sec that restores 88 mana every 3 seconds to group members within 30 yards.",
+          "school": "Frost",
+          "cost": "10 Mana",
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": "5 min cooldown",
+          "spellPower": null,
+          "icon": "spell_frost_summonwaterelemental",
+          "learnTag": "talent",
+          "extra": [
+            "Tools: Water Totem"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 2",
+          "level": 38,
+          "spellId": 17354,
+          "description": "Summons a Mana Tide Totem with 5 health at the feet of the caster for 12 sec that restores 133 mana every 3 seconds to group members within 30 yards.",
+          "school": "Frost",
+          "cost": "20 Mana",
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": "5 min cooldown",
+          "spellPower": null,
+          "icon": "spell_frost_summonwaterelemental",
+          "learnTag": null,
+          "extra": [
+            "Tools: Water Totem"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 3",
+          "level": 48,
+          "spellId": 17359,
+          "description": "Summons a Mana Tide Totem with 5 health at the feet of the caster for 12 sec that restores 197 mana every 3 seconds to group members within 30 yards.",
+          "school": "Frost",
+          "cost": "30 Mana",
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": "5 min cooldown",
+          "spellPower": null,
+          "icon": "spell_frost_summonwaterelemental",
+          "learnTag": null,
+          "extra": [
+            "Tools: Water Totem"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        },
+        {
+          "rank": "Rank 4",
+          "level": 58,
+          "spellId": 1325256,
+          "description": "Summons a Mana Tide Totem with 5 health at the feet of the caster for 12 sec that restores 290 mana every 3 seconds to group members within 30 yards.",
+          "school": "Frost",
+          "cost": "60 Mana",
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": "5 min cooldown",
+          "spellPower": null,
+          "icon": "spell_frost_summonwaterelemental",
+          "learnTag": null,
+          "extra": [
+            "Tools: Water Totem"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        }
+      ]
+    },
+    {
+      "id": "natures-swiftness",
+      "name": "Nature's Swiftness",
+      "line": "Restoration",
+      "talentGranted": true,
+      "ranks": [
+        {
+          "rank": null,
+          "level": 30,
+          "spellId": 16188,
+          "description": "When activated, your next Nature spell with a casting time less than 10 sec. becomes an instant cast spell.",
+          "school": "Physical",
+          "cost": null,
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": "3 min cooldown",
+          "spellPower": null,
+          "icon": "spell_nature_ravenform",
+          "learnTag": "talent",
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755"
+        }
+      ]
+    },
+    {
+      "id": "poison-cleansing-totem",
+      "name": "Poison Cleansing Totem",
+      "line": "Restoration",
+      "talentGranted": false,
+      "ranks": [
+        {
+          "rank": null,
+          "level": 22,
+          "spellId": 8166,
+          "description": "Summons a Poison Cleansing Totem with 5 health at the feet of the caster that attempts to remove 1 poison effect from party members within 30 yards every 5 seconds. Lasts 5 min.",
+          "school": "Nature",
+          "cost": "10% of base mana",
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "spell_nature_poisoncleansingtotem",
+          "learnTag": null,
+          "extra": [
+            "Tools: Water Totem"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        }
+      ]
+    },
+    {
+      "id": "reincarnation",
+      "name": "Reincarnation",
+      "line": "Restoration",
+      "talentGranted": false,
+      "ranks": [
+        {
+          "rank": "Passive",
+          "level": 30,
+          "spellId": 20608,
+          "description": "Allows you to resurrect yourself upon death with 20% health and mana.",
+          "school": "Nature",
+          "cost": null,
+          "range": null,
+          "castTime": null,
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "spell_nature_reincarnation",
+          "learnTag": null,
+          "extra": [
+            "1 hour cooldown",
+            "Reagents: Ankh"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        }
+      ]
+    },
+    {
+      "id": "riptide",
+      "name": "Riptide",
+      "line": "Restoration",
+      "talentGranted": true,
+      "ranks": [
+        {
+          "rank": "Rank 1",
+          "level": 40,
+          "spellId": 408521,
+          "description": "Heals a friendly target for 445 over 15 sec, and increases the effectiveness of your Chain Heal casts directly on that target by 25%.",
+          "school": "Nature",
+          "cost": "150 Mana",
+          "range": "40 yd range",
+          "castTime": "Instant",
+          "cooldown": "12 sec cooldown",
+          "spellPower": "10% of spell power (per tick)",
+          "icon": "spell_nature_riptide",
+          "learnTag": "talent",
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755, server hotfix 2026-11-03"
+        },
+        {
+          "rank": "Rank 2",
+          "level": 50,
+          "spellId": 1239242,
+          "description": "Heals a friendly target for 575 over 15 sec, and increases the effectiveness of your Chain Heal casts directly on that target by 25%.",
+          "school": "Nature",
+          "cost": "180 Mana",
+          "range": "40 yd range",
+          "castTime": "Instant",
+          "cooldown": "12 sec cooldown",
+          "spellPower": "10% of spell power (per tick)",
+          "icon": "spell_nature_riptide",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755, server hotfix 2026-11-03"
+        },
+        {
+          "rank": "Rank 3",
+          "level": 60,
+          "spellId": 1239243,
+          "description": "Heals a friendly target for 805 over 15 sec, and increases the effectiveness of your Chain Heal casts directly on that target by 25%.",
+          "school": "Nature",
+          "cost": "230 Mana",
+          "range": "40 yd range",
+          "castTime": "Instant",
+          "cooldown": "12 sec cooldown",
+          "spellPower": "10% of spell power (per tick)",
+          "icon": "spell_nature_riptide",
+          "learnTag": null,
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755, server hotfix 2026-11-03"
+        }
+      ]
+    },
+    {
+      "id": "tremor-totem",
+      "name": "Tremor Totem",
+      "line": "Restoration",
+      "talentGranted": false,
+      "ranks": [
+        {
+          "rank": null,
+          "level": 18,
+          "spellId": 8143,
+          "description": "Summons a Tremor Totem with 5 health at the feet of the caster that shakes the ground around it, removing Fear, Charm and Sleep effects from party members within 30 yards. Lasts 5 min.",
+          "school": "Nature",
+          "cost": "60 Mana",
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "spell_nature_tremortotem",
+          "learnTag": null,
+          "extra": [
+            "Tools: Earth Totem"
+          ],
+          "sourceNote": "game client 1.60.1.70755"
+        }
+      ]
+    },
+    {
+      "id": "water-shield",
+      "name": "Water Shield",
+      "line": "Restoration",
+      "talentGranted": true,
+      "ranks": [
+        {
+          "rank": null,
+          "level": 20,
+          "spellId": 408510,
+          "description": "The caster is surrounded by 3 globes of water. When a spell, melee, or ranged attack hits the caster or when one of the caster's spells gets a critical result, 2% of maximum mana is restored to the caster, expending one water globe. Only one globe will activate every few seconds. Lasts 10 min.\n\nOnly one Elemental Shield can be active on the Shaman at any one time.",
+          "school": "Nature",
+          "cost": null,
+          "range": null,
+          "castTime": "Instant",
+          "cooldown": null,
+          "spellPower": null,
+          "icon": "ability_shaman_watershield",
+          "learnTag": "talent",
+          "extra": null,
+          "sourceNote": "game client 1.60.1.70755"
+        }
+      ]
+    }
+  ]
+}

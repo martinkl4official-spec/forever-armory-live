@@ -11,6 +11,7 @@
 @import "./styles/intel-rebirth.css";
 @import "./styles/catalog.css";
 @import "./styles/armory-polish.css";
+@import "./styles/lodge.css";
 
 @custom-variant dark (&:is(.dark *));
 

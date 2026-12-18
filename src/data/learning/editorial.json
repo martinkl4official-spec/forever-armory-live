@@ -1,0 +1,74 @@
+{
+  "warrior": {
+    "role": "A melee fighter who builds rage. Arms, Fury, and Protection decide whether that rage goes into weapons, two weapons, or staying alive in a defensive stance.",
+    "whenUseful": {
+      "charge": "Use it to start a fight: it closes the gap, stuns briefly, and cannot be used once you are already in combat. It requires Battle Stance.",
+      "heroic-strike": "Spend rage to make your next melee swing hit harder once you are already in range.",
+      "taunt": "In Defensive Stance, use it to make a target attack you. It does nothing if that target is already attacking you."
+    }
+  },
+  "paladin": {
+    "role": "A melee hybrid with mana. Holy heals, Protection guards, and Retribution judges. Blessings and auras are how a paladin supports the group.",
+    "whenUseful": {
+      "flash-of-light": "A short heal for a friendly target. Use it when someone needs health before a longer cast would finish.",
+      "judgement": "Unleash the seal you already have active. On this ruleset it does not consume that seal.",
+      "blessing-of-might": "Put this on a melee ally before the fight to raise attack power. Each paladin can keep only one blessing on a player."
+    }
+  },
+  "hunter": {
+    "role": "A ranged fighter with a pet. Aspects handle movement and defense, and the pet has to be fed, revived, and mended.",
+    "whenUseful": {
+      "mend-pet": "Channel this when your pet is hurt. You have to stand and focus while the heal ticks.",
+      "arcane-shot": "An instant ranged hit. Use it for damage that does not wait on your next auto shot.",
+      "hunters-mark": "Mark the enemy you are killing so ranged attacks against it hit harder. You can still see that target if it stealths."
+    }
+  },
+  "rogue": {
+    "role": "A melee fighter who spends energy and builds combo points. Stealth opens fights, and poisons sit on the weapons.",
+    "whenUseful": {
+      "sinister-strike": "Use it in melee to deal weapon damage and build a combo point.",
+      "eviscerate": "Spend the combo points you have built. More points mean a harder finishing hit.",
+      "stealth": "Use it out of combat to sneak. It slows you and lasts until you cancel it."
+    }
+  },
+  "priest": {
+    "role": "A cloth caster with mana. Discipline and Holy keep people alive. Shadow spends that mana to damage.",
+    "whenUseful": {
+      "flash-heal": "A short heal when a friendly target needs health quickly.",
+      "power-word-shield": "Absorb a hit on an ally before the damage lands. That target cannot be shielded again immediately.",
+      "shadow-word-pain": "A damage spell that ticks over time. Put it on a target that will live through those ticks."
+    }
+  },
+  "shaman": {
+    "role": "A hybrid with mana and totems. Elemental deals spell damage, Enhancement fights in melee, and Restoration heals. Drop the totem you need before the pull.",
+    "whenUseful": {
+      "lightning-bolt": "A cast-time Nature hit. Use it when you can stand still.",
+      "healing-wave": "A direct heal with a cast. Use it when you have time to finish the cast.",
+      "earth-shock": "An instant shock that also interrupts spellcasting. Use it for damage or to stop a cast."
+    }
+  },
+  "mage": {
+    "role": "A cloth caster with mana. Arcane, Fire, and Frost are the damage schools, and portals move the group.",
+    "whenUseful": {
+      "fireball": "A cast-time fire hit that also burns afterward. Use it when the target will sit still.",
+      "frostbolt": "A cast-time frost hit that slows movement. Use it to keep an enemy from reaching you.",
+      "polymorph": "Turn an extra enemy into a critter so it stops attacking. Any damage turns it back."
+    }
+  },
+  "warlock": {
+    "role": "A cloth caster with mana, demons, and soul shards. Affliction wears targets down, Demonology works through the pet, and Destruction is direct damage.",
+    "whenUseful": {
+      "shadow-bolt": "A cast-time shadow hit. Use it when the target will stand still.",
+      "corruption": "A damage spell that ticks after a short cast. Put it on a target that will live through those ticks.",
+      "fear": "Send one enemy running. Damage can break it, and only one target can be feared at a time."
+    }
+  },
+  "druid": {
+    "role": "A hybrid who changes form. Balance casts, Feral fights as a cat or bear, and Restoration heals. Mana, energy, and rage depend on the form you are in.",
+    "whenUseful": {
+      "wrath": "A cast-time Nature hit. Use it when you can stand still.",
+      "rejuvenation": "A heal that ticks over time. Put it on someone who will take damage for several seconds.",
+      "maul": "In bear form, spend rage so your next melee hit deals more damage."
+    }
+  }
+}

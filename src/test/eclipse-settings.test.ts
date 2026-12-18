@@ -11,6 +11,7 @@ describe("eclipse settings", () => {
       "fa-eclipse-accent",
       "fa-eclipse-focus-mode",
       "fa-eclipse-hide-fab",
+      "fa-eclipse-theme",
     ]) {
       window.localStorage.removeItem(key);
     }
@@ -30,5 +31,13 @@ describe("eclipse settings", () => {
     expect(loadEclipseSettings().accent).toBe("frost");
     expect(document.documentElement.dataset["eclipseAccent"]).toBe("frost");
     expect(document.documentElement.dataset["eclipseFocus"]).toBe("on");
+  });
+  it("applies and persists the light palette and defaults to dark", () => {
+    expect(loadEclipseSettings().theme).toBe("dark");
+    expect(saveEclipseSettings({ theme: "light" }).theme).toBe("light");
+    expect(document.documentElement.dataset["eclipseTheme"]).toBe("light");
+    expect(loadEclipseSettings().theme).toBe("light");
+    saveEclipseSettings({ theme: "dark" });
+    expect(document.documentElement.dataset["eclipseTheme"]).toBe("dark");
   });
 });

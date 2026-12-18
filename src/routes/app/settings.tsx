@@ -1,4 +1,5 @@
-import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
+import { flushSync } from "react-dom";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -61,6 +62,34 @@ function SettingsPage() {
     setNotice(message);
   }
 
+  function changeTheme(dark: boolean, event: MouseEvent<HTMLButtonElement>) {
+    const patch = { theme: dark ? "dark" : "light" } as const;
+    const root = document.documentElement;
+    if (
+      settings.preferReducedMotion ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+      typeof document.startViewTransition !== "function" ||
+      root.dataset["themeWipe"] === "active"
+    ) {
+      update(patch);
+      return;
+    }
+    const bounds = event.currentTarget.getBoundingClientRect();
+    const x = bounds.left + bounds.width / 2;
+    const y = bounds.top + bounds.height / 2;
+    const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    root.style.setProperty("--theme-wipe-x", `${x}px`);
+    root.style.setProperty("--theme-wipe-y", `${y}px`);
+    root.style.setProperty("--theme-wipe-radius", `${radius}px`);
+    root.dataset["themeWipe"] = "active";
+    const transition = document.startViewTransition(() => flushSync(() => update(patch)));
+    void transition.finished
+      .catch(() => {})
+      .finally(() => {
+        delete root.dataset["themeWipe"];
+      });
+  }
+
   return (
     <AppShell profile={journey.profile} active="settings">
       <div className="personal-page">
@@ -85,6 +114,12 @@ function SettingsPage() {
             {section === "appearance" && (
               <>
                 <h2 className="personal-section-title">Appearance</h2>
+                <Toggle
+                  label="Dark mode"
+                  detail="Switch between the dark lodge and light parchment palettes."
+                  checked={settings.theme === "dark"}
+                  onChange={changeTheme}
+                />
                 <Setting label="Visual quality">
                   <select
                     aria-label="Visual quality"
@@ -244,7 +279,7 @@ function Toggle({
   label: string;
   detail: string;
   checked: boolean;
-  onChange: (value: boolean) => void;
+  onChange: (value: boolean, event: MouseEvent<HTMLButtonElement>) => void;
 }) {
   return (
     <Setting label={label} detail={detail}>
@@ -254,7 +289,7 @@ function Toggle({
         role="switch"
         aria-label={label}
         aria-checked={checked}
-        onClick={() => onChange(!checked)}
+        onClick={(event) => onChange(!checked, event)}
       >
         <span aria-hidden />
       </button>

@@ -136,8 +136,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
+        <script>{`try{if(localStorage.getItem("fa-eclipse-theme")==="light")document.documentElement.dataset.eclipseTheme="light"}catch{}`}</script>
         <HeadContent />
       </head>
       <body className="fa-app-body">

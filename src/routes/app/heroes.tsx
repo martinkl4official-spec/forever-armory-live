@@ -180,8 +180,8 @@ function MyHeroes() {
 
   return (
     <AppShell profile={journey.profile} active="heroes" wide>
-      <div className="heroes-page">
-        <header className="heroes-heading">
+      <div className="heroes-page lodge-armory">
+        <header className="heroes-heading lodge-armory-heading">
           <h1>Heroes</h1>
           <div className="hero-switcher">
             {rosterAll.length > 1 && (

@@ -1,20 +1,18 @@
-import {
-  persistVisualQuality,
-  resolveVisualQuality,
-  type VisualQuality,
-} from "@/lib/ascension";
+import { persistVisualQuality, resolveVisualQuality, type VisualQuality } from "@/lib/ascension";
 
 const REDUCE_MOTION_KEY = "fa-eclipse-reduce-motion";
 const COMPACT_HOME_KEY = "fa-eclipse-compact-home";
 const DENSITY_KEY = "fa-eclipse-density";
 const ACCENT_KEY = "fa-eclipse-accent";
 const FOCUS_MODE_KEY = "fa-eclipse-focus-mode";
+const THEME_KEY = "fa-eclipse-theme";
 const HIDE_FAB_KEY = "fa-eclipse-hide-fab";
 
 export type EclipseDensity = "comfortable" | "compact";
 export type EclipseAccent = "gold" | "ember" | "frost" | "verdant" | "violet" | "crimson";
 
 export type EclipseSettings = {
+  theme: "dark" | "light";
   visualQuality: VisualQuality;
   preferReducedMotion: boolean;
   compactHome: boolean;
@@ -25,6 +23,7 @@ export type EclipseSettings = {
 };
 
 export const DEFAULT_ECLIPSE_SETTINGS: EclipseSettings = {
+  theme: "dark",
   visualQuality: "medium",
   preferReducedMotion: false,
   compactHome: false,
@@ -63,11 +62,27 @@ function readDensity(): EclipseDensity {
 function readAccent(): EclipseAccent {
   try {
     const v = window.localStorage.getItem(ACCENT_KEY);
-    if (v === "ember" || v === "frost" || v === "verdant" || v === "gold" || v === "violet" || v === "crimson") return v;
+    if (
+      v === "ember" ||
+      v === "frost" ||
+      v === "verdant" ||
+      v === "gold" ||
+      v === "violet" ||
+      v === "crimson"
+    )
+      return v;
   } catch {
     /* private mode */
   }
   return "gold";
+}
+
+function readTheme(): EclipseSettings["theme"] {
+  try {
+    return window.localStorage.getItem(THEME_KEY) === "light" ? "light" : "dark";
+  } catch {
+    return "dark";
+  }
 }
 
 export function loadEclipseSettings(): EclipseSettings {
@@ -75,6 +90,7 @@ export function loadEclipseSettings(): EclipseSettings {
     return { ...DEFAULT_ECLIPSE_SETTINGS };
   }
   return {
+    theme: readTheme(),
     visualQuality: resolveVisualQuality(),
     preferReducedMotion: readFlag(REDUCE_MOTION_KEY),
     compactHome: readFlag(COMPACT_HOME_KEY),
@@ -88,6 +104,7 @@ export function loadEclipseSettings(): EclipseSettings {
 export function applyEclipseDom(settings: EclipseSettings) {
   if (typeof window === "undefined") return;
   const root = document.documentElement;
+  root.dataset["eclipseTheme"] = settings.theme;
   root.dataset["eclipseMotion"] = settings.preferReducedMotion ? "reduce" : "normal";
   root.dataset["visualQuality"] = settings.visualQuality;
   root.dataset["eclipseDensity"] = settings.density;
@@ -96,9 +113,11 @@ export function applyEclipseDom(settings: EclipseSettings) {
   root.dataset["eclipseFab"] = settings.hideFab ? "hidden" : "shown";
 
   const accent = ACCENT_CSS[settings.accent];
-  if (accent) {
-    root.style.setProperty("--primary", accent);
-    root.style.setProperty("--ring", accent);
+  const themeAccent =
+    settings.theme === "light" && accent ? `color-mix(in srgb, ${accent} 52%, #2c2016)` : accent;
+  if (themeAccent) {
+    root.style.setProperty("--primary", themeAccent);
+    root.style.setProperty("--ring", themeAccent);
   } else {
     root.style.removeProperty("--primary");
     root.style.removeProperty("--ring");
@@ -108,6 +127,7 @@ export function applyEclipseDom(settings: EclipseSettings) {
 export function saveEclipseSettings(next: Partial<EclipseSettings>): EclipseSettings {
   const current = loadEclipseSettings();
   const merged: EclipseSettings = {
+    theme: next.theme ?? current.theme,
     visualQuality: next.visualQuality ?? current.visualQuality,
     preferReducedMotion: next.preferReducedMotion ?? current.preferReducedMotion,
     compactHome: next.compactHome ?? current.compactHome,
@@ -118,6 +138,7 @@ export function saveEclipseSettings(next: Partial<EclipseSettings>): EclipseSett
   };
   if (typeof window !== "undefined") {
     try {
+      window.localStorage.setItem(THEME_KEY, merged.theme);
       persistVisualQuality(merged.visualQuality);
       window.localStorage.setItem(REDUCE_MOTION_KEY, merged.preferReducedMotion ? "1" : "0");
       window.localStorage.setItem(COMPACT_HOME_KEY, merged.compactHome ? "1" : "0");
@@ -125,10 +146,10 @@ export function saveEclipseSettings(next: Partial<EclipseSettings>): EclipseSett
       window.localStorage.setItem(ACCENT_KEY, merged.accent);
       window.localStorage.setItem(FOCUS_MODE_KEY, merged.focusMode ? "1" : "0");
       window.localStorage.setItem(HIDE_FAB_KEY, merged.hideFab ? "1" : "0");
-      applyEclipseDom(merged);
     } catch {
       /* ignore */
     }
+    applyEclipseDom(merged);
   }
   return merged;
 }

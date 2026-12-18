@@ -244,9 +244,14 @@ export function CharacterArmory({
                 className="armory-refresh"
                 title="Refresh character"
                 disabled={refreshing || fetching}
+                aria-busy={refreshing}
                 onClick={() => void refresh()}
               >
-                <RefreshCw size={16} aria-hidden />
+                <RefreshCw
+                  size={16}
+                  className={refreshing ? "lodge-progress" : undefined}
+                  aria-hidden
+                />
                 <span>Refresh</span>
               </button>
             )}

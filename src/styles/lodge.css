@@ -1,0 +1,679 @@
+.learning-room {
+  display: grid;
+  gap: 1rem;
+}
+.lodge-path {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1rem;
+}
+.lodge-path a,
+.map-pins header > a,
+.learning-share a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--primary);
+  font-size: 0.85rem;
+}
+.lodge-path a:hover,
+.learning-share a:hover {
+  text-decoration: underline;
+}
+.lodge-scene {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  min-height: clamp(14rem, 32vw, 25rem);
+  gap: 0.8rem;
+  padding: clamp(1rem, 4vw, 2.5rem);
+  isolation: isolate;
+  border: 1px solid var(--surface-edge);
+  border-radius: var(--radius-panel);
+  background-color: #222b23;
+  background-size: cover;
+  background-position: center 62%;
+  box-shadow: var(--surface-depth);
+}
+.learning-scene {
+  background-image:
+    linear-gradient(90deg, #121511e8, #12151148 65%, transparent),
+    linear-gradient(0deg, #121511bd, transparent 70%), url("/art/learning-study.webp");
+}
+.map-scene {
+  background-image:
+    linear-gradient(90deg, #191810eb, #19181053 72%, transparent), url("/art/map-table.webp");
+  animation: lodge-unfold 320ms ease-out both;
+}
+@keyframes lodge-unfold {
+  from {
+    clip-path: inset(14% 0 42% round 1rem);
+    opacity: 0.65;
+  }
+  to {
+    clip-path: inset(0 round 1rem);
+    opacity: 1;
+  }
+}
+.lodge-scene-copy h1 {
+  font: 400 clamp(2.4rem, 6vw, 5rem)/1 var(--font-display);
+  letter-spacing: -0.04em;
+  color: #fff3dc;
+}
+.lodge-scene-copy p {
+  margin-top: 0.65rem;
+  color: #eadfcf;
+}
+/* Keep the SVG in the same cover-sized coordinate space as learning-study.webp. */
+.learning-scene {
+  position: relative;
+  --map-position-x: 0.5;
+  --map-position-y: 0.62;
+}
+
+.learning-scene:has(.lodge-map-entrance) .lodge-scene-copy {
+  max-width: 56%;
+}
+
+.lodge-map-entrance {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  container-type: size;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.lodge-map-trace {
+  position: absolute;
+  width: max(100cqw, 150cqh);
+  height: auto;
+  max-width: none;
+  left: calc((100cqw - max(100cqw, 150cqh)) * var(--map-position-x));
+  top: calc((100cqh - max(66.666667cqw, 100cqh)) * var(--map-position-y));
+  overflow: visible;
+}
+
+.lodge-map-trace path {
+  fill: #ffda7c20;
+  stroke: #ffe3a2;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 4px #f4ba65);
+  pointer-events: visiblePainted;
+  cursor: pointer;
+}
+
+.lodge-map-entrance:is(:hover, :focus-visible) .lodge-map-trace path {
+  fill: #ffda7c49;
+  stroke: #fff3cc;
+  stroke-width: 2.5;
+}
+
+.learning-scene .lodge-map-entrance:focus-visible {
+  outline: none;
+}
+
+@media (max-width: 700px) {
+  .learning-scene {
+    align-items: start;
+    min-height: 16.25rem;
+    padding-bottom: 6rem;
+    background-position: 75% 65%;
+    --map-position-x: 0.75;
+    --map-position-y: 0.65;
+  }
+
+  .learning-scene:has(.lodge-map-entrance) .lodge-scene-copy {
+    max-width: 100%;
+  }
+}
+
+.learning-workspace {
+  display: grid;
+  gap: 0.9rem;
+  align-items: start;
+}
+.learning-reference,
+.learning-book {
+  min-width: 0;
+  border: 1px solid var(--surface-edge);
+  border-radius: var(--radius-panel);
+  padding: clamp(0.85rem, 2vw, 1.3rem);
+  background: var(--surface-soft);
+}
+.learning-reference {
+  display: grid;
+  gap: 0.75rem;
+}
+.learning-toolbar label,
+.learning-search {
+  display: grid;
+  gap: 0.35rem;
+  font-size: 0.8rem;
+  color: var(--muted-foreground);
+}
+.learning-toolbar select {
+  min-height: 44px;
+  padding: 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 0.65rem;
+  background: var(--background);
+  color: var(--foreground);
+  width: 100%;
+}
+.learning-reference button[aria-pressed="true"] {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+.learning-reference p,
+.learning-class-notes details {
+  font-size: 0.85rem;
+  color: var(--muted-foreground);
+}
+.learning-class-notes {
+  display: grid;
+  gap: 0.45rem;
+}
+.learning-class-notes summary {
+  cursor: pointer;
+  min-height: 44px;
+  align-content: center;
+}
+.learning-class-notes li {
+  margin-block: 0.35rem;
+}
+.learning-book h2,
+.learning-class-notes h2 {
+  font: 400 1.55rem var(--font-display);
+}
+.learning-book-header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+  align-items: end;
+  justify-content: space-between;
+  margin-bottom: 0.85rem;
+}
+.learning-book-header h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.learning-book-header h2 svg {
+  color: var(--primary);
+}
+.learning-search {
+  position: relative;
+  width: min(100%, 14rem);
+  transition: width 180ms ease-out;
+}
+.learning-search:focus-within {
+  width: min(100%, 18rem);
+}
+.learning-search svg {
+  position: absolute;
+  bottom: 14px;
+  left: 12px;
+  pointer-events: none;
+}
+.learning-search input {
+  min-height: 44px;
+  padding-inline-start: 2.25rem;
+}
+.learning-book .catalog-list-action[aria-expanded="true"] {
+  color: var(--primary);
+}
+.learning-book .catalog-list-action[aria-expanded="true"] > svg:last-child {
+  transform: rotate(180deg);
+}
+.learning-tip {
+  border-inline-start: 2px solid var(--primary);
+  padding-inline-start: 0.65rem;
+}
+.learning-share {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.learning-share button {
+  min-width: 44px;
+  min-height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 0.65rem;
+  border: 1px solid var(--border);
+}
+.learning-rank {
+  display: grid;
+  gap: 0.45rem;
+  padding: 0.7rem;
+  margin-block: 0.45rem;
+  background: var(--background);
+  border-radius: 0.7rem;
+  border: 1px solid var(--border);
+}
+.learning-rank[data-current="true"] {
+  border-color: var(--primary);
+}
+.learning-rank a {
+  color: var(--primary);
+}
+.learning-rank-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.7rem;
+  font-size: 0.8rem;
+  color: var(--muted-foreground);
+}
+.learning-book .catalog-note {
+  margin-top: 0.85rem;
+}
+.map-pins > p {
+  margin: 0.6rem 0;
+}
+.lodge-check {
+  stroke-dasharray: 1;
+  animation: lodge-check-draw 240ms ease-out both;
+}
+@keyframes lodge-check-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.personal-switch:active span {
+  scale: 1.13 0.82;
+}
+@media (min-width: 870px) {
+  .learning-workspace {
+    grid-template-columns: minmax(13rem, 1fr) minmax(0, 3fr);
+  }
+}
+@media (max-width: 600px) {
+  .learning-search,
+  .learning-search:focus-within {
+    width: 100%;
+  }
+}
+html[data-eclipse-motion="reduce"] :is(.map-scene, .lodge-check) {
+  animation: none;
+}
+html[data-eclipse-motion="reduce"] .learning-search {
+  transition: none;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(.map-scene, .lodge-check) {
+    animation: none;
+  }
+  .learning-search {
+    transition: none;
+    transform: none;
+  }
+}
+
+.lodge-progress {
+  animation: lodge-progress-spin 850ms linear infinite;
+}
+
+@keyframes lodge-progress-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+html[data-eclipse-motion="reduce"] .lodge-progress {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lodge-progress {
+    animation: none;
+  }
+}
+
+:root[data-eclipse-theme="light"] {
+  color-scheme: light;
+  --background: #f5efe3;
+  --foreground: #271f17;
+  --surface: #eee4d3;
+  --surface-raised: #f9f2e7;
+  --card: #fff8eb;
+  --card-foreground: #30251a;
+  --popover: #fffaf0;
+  --popover-foreground: #30251a;
+  --primary: #78501e;
+  --primary-glow: #f5dfac;
+  --primary-foreground: #231608;
+  --secondary: #e7dbc8;
+  --secondary-foreground: #30251a;
+  --muted: #eadfcf;
+  --muted-foreground: #655749;
+  --accent: #c7dfd1;
+  --accent-foreground: #263d32;
+  --destructive: #a32127;
+  --destructive-foreground: #fff4f3;
+  --border: #cbbba3;
+  --input: #a89175;
+  --ring: #875721;
+  --quality-common: #403831;
+  --quality-uncommon: #237318;
+  --quality-rare: #24559b;
+  --quality-epic: #743b9f;
+  --quality-legendary: #854619;
+  --sidebar: #eee4d3;
+  --sidebar-foreground: #271f17;
+  --sidebar-primary: #78501e;
+  --sidebar-primary-foreground: #fff8eb;
+  --sidebar-accent: #eadfcf;
+  --sidebar-accent-foreground: #271f17;
+  --sidebar-border: #cbbba3;
+  --sidebar-ring: #875721;
+  --gradient-gold: linear-gradient(135deg, #f8e3b2, #d6aa59);
+}
+
+:root[data-theme-wipe="active"]::view-transition-old(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+:root[data-theme-wipe="active"]::view-transition-new(root) {
+  animation: lodge-theme-wipe 420ms ease-out both;
+  mix-blend-mode: normal;
+}
+
+@keyframes lodge-theme-wipe {
+  from {
+    clip-path: circle(0 at var(--theme-wipe-x) var(--theme-wipe-y));
+  }
+  to {
+    clip-path: circle(var(--theme-wipe-radius) at var(--theme-wipe-x) var(--theme-wipe-y));
+  }
+}
+
+.hold-confirm {
+  position: relative;
+  min-height: 44px;
+  min-width: 10.5rem;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+}
+
+.hold-confirm::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, currentColor 28%, transparent);
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+
+.hold-confirm[data-holding="true"]::before {
+  animation: hold-confirm-fill var(--hold-duration) linear both;
+}
+
+.hold-confirm span {
+  position: relative;
+}
+
+@keyframes hold-confirm-fill {
+  to {
+    transform: scaleX(1);
+  }
+}
+
+html[data-eclipse-motion="reduce"] .hold-confirm[data-holding="true"]::before {
+  animation: none;
+  transform: scaleX(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hold-confirm[data-holding="true"]::before {
+    animation: none;
+    transform: scaleX(1);
+  }
+}
+
+.heroes-page .lodge-armory-heading,
+.warband-page .lodge-hearth {
+  border: 1px solid var(--surface-edge);
+  border-radius: var(--radius-panel);
+  box-shadow: var(--surface-depth);
+  padding: clamp(0.8rem, 3vw, 1.65rem);
+  background-color: #241e19;
+  background-size: cover;
+  background-position: right 55%;
+  color: #fff3dd;
+}
+
+.heroes-page .lodge-armory-heading {
+  background-image: linear-gradient(90deg, #181411ef, #18141149), url("/art/lodge-armory.webp");
+  min-height: clamp(5rem, 11vw, 9rem);
+}
+
+.warband-page .lodge-hearth {
+  background-image: linear-gradient(90deg, #181411ee, #18141175), url("/art/lodge-hearth.webp");
+  min-height: clamp(10rem, 19vw, 15rem);
+}
+
+.warband-page .lodge-hearth p {
+  color: #f0dfc8;
+}
+.lodge-armory .armory-display[data-layout="stage"] {
+  border-color: color-mix(in srgb, var(--primary) 36%, var(--border));
+}
+
+@media (max-width: 380px) {
+  .heroes-page .lodge-armory-heading {
+    padding-inline: 0.65rem;
+  }
+  .heroes-page .lodge-armory-heading h1 {
+    font-size: 1.55rem;
+  }
+}
+
+.pinboard-scene {
+  display: grid;
+  grid-template-columns: minmax(0, 0.75fr) minmax(0, 1fr);
+  align-content: end;
+  background-position: 76% 57%;
+}
+
+.pinboard-markers {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(44px, 1fr));
+  justify-items: center;
+  align-items: center;
+  gap: clamp(0.35rem, 1.8vw, 1.3rem);
+  margin: 0 0 0.25rem;
+  padding: clamp(0.35rem, 1vw, 0.75rem);
+  max-width: 24rem;
+  width: 100%;
+  justify-self: center;
+}
+
+.pinboard-markers button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 49px;
+  height: 49px;
+  border: 1px solid #d5ab64;
+  border-radius: 50%;
+  background: #2e2119ef;
+  color: #ffe4ae;
+  box-shadow: 0 3px 8px #2c160bd9;
+  cursor: pointer;
+}
+
+.pinboard-markers button svg {
+  grid-area: 1 / 1;
+  width: 27px;
+  height: 27px;
+}
+
+.pinboard-markers button svg circle {
+  display: none;
+}
+
+.pinboard-markers button span {
+  grid-area: 1 / 1;
+  margin-bottom: 5px;
+  background: #2e2119;
+  font-size: 0.66rem;
+  line-height: 1;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+
+.pinboard-markers button[aria-pressed="true"] {
+  outline: 2px solid #fff1bd;
+  outline-offset: 3px;
+  box-shadow: 0 0 23px #ffc96edd;
+}
+
+.pinboard-markers button:hover {
+  border-color: #fff3d4;
+  color: #fff3d4;
+}
+.pinboard-markers button:focus-visible {
+  outline: 2px dashed #fff3d4;
+  outline-offset: 5px;
+}
+
+.pinboard-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  align-items: start;
+  gap: 0.9rem;
+}
+
+.pinboard-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  text-align: start;
+}
+
+.pinboard-row[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--primary) 12%, var(--card));
+  box-shadow: inset 3px 0 var(--primary);
+}
+
+.pinboard-index {
+  display: grid;
+  width: 1.65rem;
+  height: 1.65rem;
+  place-items: center;
+  border: 1px solid var(--surface-edge);
+  border-radius: 50%;
+  color: var(--primary);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.pinboard-pagination,
+.pinboard-note > div {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin-top: 0.6rem;
+}
+
+.pinboard-pagination {
+  justify-content: space-between;
+}
+.pinboard-pagination button {
+  min-width: 44px;
+  min-height: 44px;
+}
+.pinboard-pagination span,
+.pinboard-note span {
+  color: var(--muted-foreground);
+  font-size: 0.82rem;
+}
+
+.pinboard-details {
+  display: grid;
+  gap: 0.65rem;
+  scroll-margin-block: 0.75rem 5.5rem;
+}
+
+.pinboard-item {
+  display: flex;
+  align-items: start;
+  gap: 0.75rem;
+  overflow-wrap: anywhere;
+}
+.pinboard-item img {
+  flex: 0 0 48px;
+  border-radius: 0.65rem;
+}
+.pinboard-item p {
+  color: var(--muted-foreground);
+  margin-top: 0.2rem;
+  font-size: 0.82rem;
+}
+.pinboard-item-link {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: 0.5rem;
+  min-height: 44px;
+  color: var(--primary);
+  font-size: 0.82rem;
+}
+
+.pinboard-note,
+.pinboard-plan-note {
+  display: grid;
+  gap: 0.4rem;
+  border-top: 1px solid var(--surface-edge);
+  padding-top: 0.75rem;
+}
+
+.pinboard-note label,
+.pinboard-plan-note h3 {
+  font-weight: 700;
+}
+.pinboard-plan-note p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.pinboard-note textarea {
+  width: 100%;
+  resize: vertical;
+  min-height: 5.5rem;
+  border: 1px solid var(--input);
+  background: var(--background);
+  color: var(--foreground);
+  border-radius: var(--radius-control);
+  padding: 0.65rem;
+}
+
+@media (max-width: 700px) {
+  .pinboard-scene {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: space-between;
+    min-height: 16rem;
+  }
+  .pinboard-markers {
+    max-width: min(14rem, 75%);
+    justify-self: end;
+  }
+  .pinboard-workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pinboard-details {
+    grid-row: 1;
+  }
+}
