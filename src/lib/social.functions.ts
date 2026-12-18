@@ -133,6 +133,7 @@ export const getSocialSnapshot = createServerFn({ method: "GET" }).handler(
         .from("friendships")
         .select("id, requester_id, addressee_id, status, created_at, responded_at")
         .or(`requester_id.eq.${user.id},addressee_id.eq.${user.id}`)
+        .in("status", ["accepted", "pending"])
         .returns<FriendshipRow[]>(),
       supabase
         .from("play_invites")
@@ -142,18 +143,28 @@ export const getSocialSnapshot = createServerFn({ method: "GET" }).handler(
         .returns<InviteRow[]>(),
     ]);
 
-    if (friendshipsRes.error) console.error("Friendships load failed", friendshipsRes.error);
-    if (invitesRes.error) console.error("Invites load failed", invitesRes.error);
+    if (friendshipsRes.error || invitesRes.error) {
+      console.error("Social snapshot load failed", friendshipsRes.error ?? invitesRes.error);
+      throw new Error("Could not load the warband.");
+    }
 
     const friendships = friendshipsRes.data ?? [];
     const invites = invitesRes.data ?? [];
-
     const otherIds = new Set<string>();
+    const acceptedIds = new Set<string>();
     for (const row of friendships) {
-      otherIds.add(row.requester_id === user.id ? row.addressee_id : row.requester_id);
+      const otherId = row.requester_id === user.id ? row.addressee_id : row.requester_id;
+      otherIds.add(otherId);
+      if (row.status === "accepted") acceptedIds.add(otherId);
     }
+    const inviteByFriend = new Map<string, InviteRow>();
     for (const row of invites) {
-      otherIds.add(row.from_user === user.id ? row.to_user : row.from_user);
+      const otherId = row.from_user === user.id ? row.to_user : row.from_user;
+      if (!acceptedIds.has(otherId)) continue;
+      const previous = inviteByFriend.get(otherId);
+      if (!previous || (row.status === "sent" && previous.status !== "sent")) {
+        inviteByFriend.set(otherId, row);
+      }
     }
 
     const idList = [...otherIds];
@@ -167,18 +178,22 @@ export const getSocialSnapshot = createServerFn({ method: "GET" }).handler(
           .select("id, username, player_id, onboarding_done, created_at")
           .in("id", idList)
           .returns<ProfileRow[]>(),
-        supabase
-          .from("heroes")
-          .select(
-            "user_id, first_name, last_name, class_name, level, faction, is_primary, avatar_url, render_url",
-          )
-          .in("user_id", idList)
-          .order("is_primary", { ascending: false })
-          .returns<HeroSummaryRow[]>(),
+        acceptedIds.size
+          ? supabase
+              .from("heroes")
+              .select(
+                "user_id, first_name, last_name, class_name, level, faction, is_primary, avatar_url, render_url",
+              )
+              .in("user_id", [...acceptedIds])
+              .order("is_primary", { ascending: false })
+              .returns<HeroSummaryRow[]>()
+          : { data: [], error: null },
       ]);
 
-      if (profilesRes.error) console.error("Friend profiles load failed", profilesRes.error);
-      if (heroesRes.error) console.error("Friend heroes load failed", heroesRes.error);
+      if (profilesRes.error || heroesRes.error) {
+        console.error("Warband profiles load failed", profilesRes.error ?? heroesRes.error);
+        throw new Error("Could not load warband profiles.");
+      }
 
       for (const row of profilesRes.data ?? []) {
         profilesById.set(row.id, toPublicProfile(row));
@@ -207,16 +222,12 @@ export const getSocialSnapshot = createServerFn({ method: "GET" }).handler(
       if (!profile) continue;
 
       if (row.status === "accepted") {
-        const related = invites.filter(
-          (inv) =>
-            (inv.from_user === user.id && inv.to_user === otherId) ||
-            (inv.from_user === otherId && inv.to_user === user.id),
-        );
+        const invite = inviteByFriend.get(otherId);
         friends.push({
           friendshipId: row.id,
           profile,
           heroes: heroesByUser.get(otherId) ?? [],
-          invite: related[0] ? toInvite(related[0]) : null,
+          invite: invite ? toInvite(invite) : null,
         });
       } else if (row.status === "pending") {
         requests.push({
@@ -231,7 +242,8 @@ export const getSocialSnapshot = createServerFn({ method: "GET" }).handler(
     friends.sort((a, b) => a.profile.username.localeCompare(b.profile.username));
     requests.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 
-    const incomingInvites = invites
+    const incomingInvites = [...inviteByFriend.values()]
+      .sort((a, b) => b.created_at.localeCompare(a.created_at))
       .filter((inv) => inv.to_user === user.id && inv.status === "sent")
       .flatMap((inv) => {
         const from = profilesById.get(inv.from_user);
@@ -360,19 +372,23 @@ export const respondToFriendRequest = createServerFn({ method: "POST" })
     if (row.status !== "pending")
       return { ok: false, message: "That request was already answered." };
 
-    const { error: updateError } = await supabase
+    const { data: updated, error: updateError } = await supabase
       .from("friendships")
       .update({
         status: parsed.data.accept ? "accepted" : "declined",
         responded_at: new Date().toISOString(),
       })
       .eq("id", row.id)
-      .eq("addressee_id", user.id);
+      .eq("addressee_id", user.id)
+      .eq("status", "pending")
+      .select("id")
+      .maybeSingle();
 
     if (updateError) {
       console.error("Friend respond failed", updateError);
       return { ok: false, message: "Could not update that request." };
     }
+    if (!updated) return { ok: false, message: "That request changed. Refresh your warband." };
     return { ok: true };
   });
 
@@ -422,15 +438,22 @@ export const sendPlayInvite = createServerFn({ method: "POST" })
       return { ok: false, message: "You cannot invite yourself." };
     }
 
-    const { data: openInvite } = await supabase
+    const { data: openInvites, error: inviteCheckError } = await supabase
       .from("play_invites")
       .select("id")
-      .eq("from_user", user.id)
-      .eq("to_user", parsed.data.toUserId)
+      .or(
+        `and(from_user.eq.${user.id},to_user.eq.${parsed.data.toUserId}),and(from_user.eq.${parsed.data.toUserId},to_user.eq.${user.id})`,
+      )
       .eq("status", "sent")
-      .maybeSingle<{ id: string }>();
+      .limit(1);
 
-    if (openInvite) return { ok: false, message: "Invite already sent. Waiting for their answer." };
+    if (inviteCheckError) {
+      console.error("Play invite lookup failed", inviteCheckError);
+      return { ok: false, message: "Could not check current invites. Try again." };
+    }
+    if (openInvites?.length) {
+      return { ok: false, message: "There’s already an open play invite with this friend." };
+    }
 
     const { error } = await supabase.from("play_invites").insert({
       from_user: user.id,
@@ -478,19 +501,23 @@ export const respondToPlayInvite = createServerFn({ method: "POST" })
       return { ok: false, message: "Only the invited player can respond." };
     if (row.status !== "sent") return { ok: false, message: "That invite was already answered." };
 
-    const { error } = await supabase
+    const { data: updated, error } = await supabase
       .from("play_invites")
       .update({
         status: parsed.data.ready ? "ready" : "maybe_later",
         responded_at: new Date().toISOString(),
       })
       .eq("id", row.id)
-      .eq("to_user", user.id);
+      .eq("to_user", user.id)
+      .eq("status", "sent")
+      .select("id")
+      .maybeSingle();
 
     if (error) {
       console.error("Invite respond failed", error);
       return { ok: false, message: "Could not update that invite." };
     }
+    if (!updated) return { ok: false, message: "That invite changed. Refresh your warband." };
     return { ok: true };
   });
 
@@ -509,16 +536,19 @@ export const cancelPlayInvite = createServerFn({ method: "POST" })
     if ("error" in auth) return auth.error;
     const { supabase, user } = auth;
 
-    const { error } = await supabase
+    const { data: cancelled, error } = await supabase
       .from("play_invites")
       .delete()
       .eq("id", parsed.data.inviteId)
       .eq("from_user", user.id)
-      .eq("status", "sent");
+      .eq("status", "sent")
+      .select("id")
+      .maybeSingle();
 
     if (error) {
       console.error("Cancel invite failed", error);
       return { ok: false, message: "Could not cancel that invite." };
     }
+    if (!cancelled) return { ok: false, message: "That invite changed. Refresh your warband." };
     return { ok: true };
   });

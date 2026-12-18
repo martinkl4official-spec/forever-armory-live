@@ -1,4 +1,4 @@
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { z } from "zod";
@@ -8,6 +8,10 @@ import {
   Clock3,
   Loader2,
   MoreHorizontal,
+  ArrowUpRight,
+  Inbox,
+  RefreshCw,
+  Search,
   Swords,
   UserPlus,
   UserRound,
@@ -24,9 +28,10 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { guardJourney } from "@/lib/journey-guard";
-import { formatPlayerId } from "@/lib/player-id";
+import { formatPlayerId, normalizePlayerId } from "@/lib/player-id";
 import {
   cancelPlayInvite,
   getSocialSnapshot,
@@ -63,6 +68,8 @@ function SocialPage() {
 
   const [playerIdInput, setPlayerIdInput] = useState("");
   const inbox = Route.useSearch().section === "invitations";
+  const [removing, setRemoving] = useState<FriendCard | null>(null);
+  const actionLock = useRef(false);
   const [friendFilter, setFriendFilter] = useState("");
   const [busyKey, setBusyKey] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
@@ -71,7 +78,8 @@ function SocialPage() {
   const social = useQuery({
     queryKey: ["social-snapshot"],
     queryFn: () => loadSocial(),
-    staleTime: 1000 * 15,
+    staleTime: 15_000,
+    refetchInterval: 30_000,
   });
 
   async function refresh() {
@@ -83,6 +91,8 @@ function SocialPage() {
     action: () => Promise<{ ok: boolean; message?: string }>,
     okMsg?: string,
   ): Promise<boolean> {
+    if (actionLock.current) return false;
+    actionLock.current = true;
     setBusyKey(key);
     setError(null);
     setMessage(null);
@@ -100,15 +110,22 @@ function SocialPage() {
       setError("Something went wrong. Please try again.");
       return false;
     } finally {
+      actionLock.current = false;
       setBusyKey(null);
     }
   }
 
   async function onAddFriend(e: FormEvent) {
     e.preventDefault();
+    const playerId = normalizePlayerId(playerIdInput);
+    if (!playerId) {
+      setMessage(null);
+      setError("Enter a valid 12-character Player ID.");
+      return;
+    }
     const ok = await runAction(
       "add-friend",
-      () => runSendFriend({ data: { playerId: playerIdInput } }),
+      () => runSendFriend({ data: { playerId } }),
       "Friend request sent.",
     );
     if (ok) setPlayerIdInput("");
@@ -119,13 +136,26 @@ function SocialPage() {
   const outgoing = snapshot?.requests.filter((r) => r.direction === "outgoing") ?? [];
   const friends = snapshot?.friends ?? [];
   const friendQ = friendFilter.trim().toLowerCase();
-  const visibleFriends = friendQ
-    ? friends.filter((f) => {
-        const blob = `${f.profile.username} ${f.profile.playerId}`.toLowerCase();
-        return blob.includes(friendQ);
-      })
-    : friends;
+  const visibleFriends = friends.filter(({ profile, heroes }) => {
+    const terms = [
+      profile.username,
+      profile.playerId,
+      formatPlayerId(profile.playerId),
+      ...heroes.map((hero) =>
+        [hero.firstName, hero.lastName, hero.className, hero.faction].join(" "),
+      ),
+    ];
+    return friendQ
+      .split(/\s+/)
+      .every((part) => terms.some((term) => term.toLowerCase().includes(part)));
+  });
   const incomingInvites = snapshot?.incomingInvites ?? [];
+  const sentInvites = friends.flatMap((friend) =>
+    friend.invite?.status === "sent" && friend.invite.fromUser === journey.user?.id
+      ? [{ friend, invite: friend.invite }]
+      : [],
+  );
+  const busy = busyKey !== null;
 
   const socialBadge = incoming.length + incomingInvites.length;
 
@@ -135,53 +165,46 @@ function SocialPage() {
         <header className="warband-header">
           <div>
             <h1>Your warband</h1>
+            <p>Find friends, inspect their heroes, and plan your next run.</p>
           </div>
           {journey.profile && (
-            <div>
+            <div className="warband-player-id">
               <small>Your Player ID</small>
               <CopyPlayerId playerId={journey.profile.playerId} />
             </div>
           )}
         </header>
-        <details className="warband-add">
-          <summary>
-            <UserPlus size={17} /> Add a friend
-          </summary>
-          <form onSubmit={onAddFriend} className="eclipse-panel flex flex-col gap-3">
-            <label htmlFor="social-player-id" className="eclipse-kicker">
-              Add by Player ID
-            </label>
-            <div className="flex gap-2">
-              <Input
-                id="social-player-id"
-                value={playerIdInput}
-                onChange={(e) => setPlayerIdInput(e.target.value)}
-                placeholder="ABCD-EFGH-JK23"
-                autoComplete="off"
-                spellCheck={false}
-                maxLength={14}
-                className="h-11 min-w-0 bg-background/65 font-mono text-base tracking-wider"
-              />
-              <Button
-                type="submit"
-                variant="hero"
-                disabled={busyKey === "add-friend" || !playerIdInput.trim()}
-                className="h-11 shrink-0"
-              >
-                {busyKey === "add-friend" ? <Loader2 className="animate-spin" /> : <UserPlus />}
-                Add
-              </Button>
-            </div>
-          </form>
-        </details>
-        <nav className="warband-nav" aria-label="Warband views">
-          <Link to="/app/social" search={{ section: "friends" }} data-selected={!inbox}>
-            Friends
-          </Link>
-          <Link to="/app/social" search={{ section: "invitations" }} data-selected={inbox}>
-            Invitations {socialBadge > 0 && <span>({socialBadge})</span>}
-          </Link>
-        </nav>
+        <div className="warband-toolbar">
+          <nav className="warband-nav" aria-label="Warband views">
+            <Link
+              to="/app/social"
+              search={{ section: "friends" }}
+              aria-current={!inbox ? "page" : undefined}
+            >
+              <Users size={16} aria-hidden /> Friends
+              {snapshot && <span>{friends.length}</span>}
+            </Link>
+            <Link
+              to="/app/social"
+              search={{ section: "invitations" }}
+              aria-current={inbox ? "page" : undefined}
+            >
+              <Inbox size={16} aria-hidden /> Invitations
+              {socialBadge > 0 && <span className="warband-unread">{socialBadge}</span>}
+            </Link>
+          </nav>
+          <Button
+            type="button"
+            variant="outline"
+            size="icon"
+            aria-label="Refresh warband"
+            title="Refresh warband"
+            disabled={social.isFetching}
+            onClick={() => void social.refetch()}
+          >
+            <RefreshCw className={cn(social.isFetching && "animate-spin")} aria-hidden />
+          </Button>
+        </div>
 
         <div aria-live="polite" className="empty:hidden space-y-2">
           {error && (
@@ -196,6 +219,38 @@ function SocialPage() {
           )}
         </div>
 
+        {!inbox && (
+          <details className="warband-add">
+            <summary>
+              <UserPlus size={17} aria-hidden /> Add a friend
+            </summary>
+            <form onSubmit={onAddFriend}>
+              <label htmlFor="social-player-id">Friend’s Player ID</label>
+              <div className="warband-add-fields">
+                <Input
+                  id="social-player-id"
+                  value={playerIdInput}
+                  onChange={(event) => setPlayerIdInput(event.target.value)}
+                  placeholder="ABCD-EFGH-JK23"
+                  autoComplete="off"
+                  autoCapitalize="characters"
+                  spellCheck={false}
+                  maxLength={24}
+                  className="min-w-0 font-mono"
+                />
+                <Button type="submit" variant="hero" disabled={busy || !playerIdInput.trim()}>
+                  {busyKey === "add-friend" ? <Loader2 className="animate-spin" /> : <UserPlus />}
+                  Send request
+                </Button>
+              </div>
+            </form>
+          </details>
+        )}
+        {social.isRefetchError && snapshot && (
+          <p role="status" className="warband-empty">
+            Couldn’t refresh. Showing your last loaded warband.
+          </p>
+        )}
         {social.isLoading && (
           <p
             role="status"
@@ -214,7 +269,7 @@ function SocialPage() {
             </button>
           </p>
         )}
-        {inbox && snapshot && socialBadge + outgoing.length === 0 && (
+        {inbox && snapshot && socialBadge + outgoing.length + sentInvites.length === 0 && (
           <p className="warband-empty">No pending invitations.</p>
         )}
         {inbox && incomingInvites.length > 0 && (
@@ -235,7 +290,7 @@ function SocialPage() {
                   <Button
                     size="sm"
                     variant="hero"
-                    disabled={busyKey === `invite-ready-${invite.id}`}
+                    disabled={busyKey !== null}
                     onClick={() =>
                       runAction(`invite-ready-${invite.id}`, () =>
                         runRespondInvite({ data: { inviteId: invite.id, ready: true } }),
@@ -252,7 +307,7 @@ function SocialPage() {
                   <Button
                     size="sm"
                     variant="outline"
-                    disabled={busyKey === `invite-later-${invite.id}`}
+                    disabled={busyKey !== null}
                     onClick={() =>
                       runAction(`invite-later-${invite.id}`, () =>
                         runRespondInvite({ data: { inviteId: invite.id, ready: false } }),
@@ -289,6 +344,34 @@ function SocialPage() {
           </Section>
         )}
 
+        {inbox && sentInvites.length > 0 && (
+          <Section title="Sent play invites" icon={Clock3}>
+            {sentInvites.map(({ friend, invite }) => (
+              <div key={invite.id} className="eclipse-list-item warband-inbox-row">
+                <AvatarMark name={friend.profile.username} />
+                <div className="min-w-0 flex-1">
+                  <p className="truncate font-semibold">{friend.profile.username}</p>
+                  <p className="text-xs text-muted-foreground">Waiting for a response</p>
+                </div>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={busy}
+                  onClick={() =>
+                    void runAction(
+                      `cancel-play-${invite.id}`,
+                      () => runCancelInvite({ data: { inviteId: invite.id } }),
+                      "Play invite cancelled.",
+                    )
+                  }
+                >
+                  Cancel invite
+                </Button>
+              </div>
+            ))}
+          </Section>
+        )}
+
         {inbox && outgoing.length > 0 && (
           <Section title="Outgoing requests" icon={Clock3}>
             {outgoing.map((req) => (
@@ -304,7 +387,7 @@ function SocialPage() {
                 <Button
                   size="sm"
                   variant="ghost"
-                  disabled={busyKey === `friend-cancel-${req.friendshipId}`}
+                  disabled={busyKey !== null}
                   onClick={() =>
                     runAction(`friend-cancel-${req.friendshipId}`, () =>
                       runRemoveFriendship({ data: { friendshipId: req.friendshipId } }),
@@ -325,14 +408,15 @@ function SocialPage() {
 
         {!inbox && (
           <Section title="Friends" icon={Users}>
-            {friends.length > 3 && (
-              <div className="px-1 pb-2">
+            {friends.length > 0 && (
+              <div className="warband-search">
+                <Search size={17} aria-hidden />
                 <Input
                   value={friendFilter}
                   onChange={(e) => setFriendFilter(e.target.value)}
-                  placeholder="Filter friends…"
-                  aria-label="Filter friends"
-                  className="h-9"
+                  placeholder="Search players, heroes or classes"
+                  aria-label="Search friends"
+                  type="search"
                 />
               </div>
             )}
@@ -354,8 +438,10 @@ function SocialPage() {
                 selfId={journey.user?.id}
                 busyKey={busyKey}
                 onPlay={() =>
-                  runAction(`play-${friend.profile.id}`, () =>
-                    runSendInvite({ data: { toUserId: friend.profile.id } }),
+                  runAction(
+                    `play-${friend.profile.id}`,
+                    () => runSendInvite({ data: { toUserId: friend.profile.id } }),
+                    "Play invite sent.",
                   )
                 }
                 onCancelInvite={() =>
@@ -372,15 +458,55 @@ function SocialPage() {
                       )
                     : Promise.resolve()
                 }
-                onRemove={() =>
-                  runAction(`unfriend-${friend.friendshipId}`, () =>
-                    runRemoveFriendship({ data: { friendshipId: friend.friendshipId } }),
-                  )
-                }
+                onRemove={() => {
+                  setError(null);
+                  setRemoving(friend);
+                }}
               />
             ))}
           </Section>
         )}
+        <Dialog
+          open={removing !== null}
+          onOpenChange={(open) => {
+            if (!open && !busy) setRemoving(null);
+          }}
+        >
+          <DialogContent>
+            <DialogTitle>Remove {removing?.profile.username}?</DialogTitle>
+            <DialogDescription>
+              You’ll need to send a new friend request to reconnect.
+            </DialogDescription>
+            {error && (
+              <p role="alert" className="text-sm text-destructive">
+                {error}
+              </p>
+            )}
+            <div className="flex flex-wrap justify-end gap-2">
+              <Button variant="outline" disabled={busy} onClick={() => setRemoving(null)}>
+                Keep friend
+              </Button>
+              <Button
+                variant="destructive"
+                disabled={busy}
+                onClick={async () => {
+                  if (
+                    removing &&
+                    (await runAction(
+                      "remove-friend",
+                      () => runRemoveFriendship({ data: { friendshipId: removing.friendshipId } }),
+                      "Friend removed.",
+                    ))
+                  ) {
+                    setRemoving(null);
+                  }
+                }}
+              >
+                Remove friend
+              </Button>
+            </div>
+          </DialogContent>
+        </Dialog>
       </div>
     </AppShell>
   );
@@ -396,7 +522,7 @@ function Section({
   children: ReactNode;
 }) {
   return (
-    <section className="eclipse-panel flex flex-col gap-3 [&_button]:min-h-11">
+    <section className="warband-panel">
       <h2 className="flex items-center gap-2 font-display text-lg text-foreground">
         <Icon className="size-4 text-primary" aria-hidden />
         {title}
@@ -437,12 +563,7 @@ function RequestRow({
         </div>
       </div>
       <div className="flex gap-2">
-        <Button
-          size="sm"
-          variant="hero"
-          disabled={busyKey === `friend-accept-${request.friendshipId}`}
-          onClick={onAccept}
-        >
+        <Button size="sm" variant="hero" disabled={busyKey !== null} onClick={onAccept}>
           {busyKey === `friend-accept-${request.friendshipId}` ? (
             <Loader2 className="animate-spin" />
           ) : (
@@ -450,12 +571,7 @@ function RequestRow({
           )}
           Accept
         </Button>
-        <Button
-          size="sm"
-          variant="outline"
-          disabled={busyKey === `friend-decline-${request.friendshipId}`}
-          onClick={onDecline}
-        >
+        <Button size="sm" variant="outline" disabled={busyKey !== null} onClick={onDecline}>
           Decline
         </Button>
       </div>
@@ -516,6 +632,8 @@ function FriendRow({
   const canSend = invite?.status !== "sent";
 
   const primary = friend.heroes.find((h) => h.isPrimary) ?? friend.heroes[0];
+  const [showHeroes, setShowHeroes] = useState(false);
+  const heroLink = useRef<HTMLButtonElement>(null);
 
   return (
     <div className="eclipse-list-item warband-friend p-3">
@@ -543,12 +661,25 @@ function FriendRow({
             {formatPlayerId(friend.profile.playerId)}
           </p>
           {primary ? (
-            <p className="mt-1 truncate text-xs text-muted-foreground">
-              {primary.firstName} {primary.lastName} ·{" "}
-              {primary.level != null ? `Level ${primary.level}` : "Level —"}{" "}
-              {primary.className ?? `${primary.firstName} ${primary.lastName}`}
-              {friend.heroes.length > 1 ? ` · +${friend.heroes.length - 1} more` : ""}
-            </p>
+            <button
+              ref={heroLink}
+              type="button"
+              className="warband-hero-link"
+              onClick={() => setShowHeroes(true)}
+            >
+              <span>
+                {primary.firstName} {primary.lastName}
+              </span>
+              <span className="text-muted-foreground">
+                {[
+                  primary.level != null && `Level ${primary.level}`,
+                  primary.className,
+                  friend.heroes.length > 1 && `+${friend.heroes.length - 1} more`,
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </span>
+            </button>
           ) : (
             <p className="mt-1 text-xs text-muted-foreground">No heroes shared yet</p>
           )}
@@ -561,7 +692,7 @@ function FriendRow({
             <Button
               size="sm"
               variant="hero"
-              disabled={busyKey === `respond-play-${invite!.id}`}
+              disabled={busyKey !== null}
               onClick={() => onRespondInvite(true)}
             >
               Ready
@@ -569,29 +700,19 @@ function FriendRow({
             <Button
               size="sm"
               variant="outline"
-              disabled={busyKey === `respond-play-${invite!.id}`}
+              disabled={busyKey !== null}
               onClick={() => onRespondInvite(false)}
             >
               Maybe later
             </Button>
           </>
         ) : outbound && invite?.status === "sent" ? (
-          <Button
-            size="sm"
-            variant="outline"
-            disabled={busyKey === `cancel-play-${invite.id}`}
-            onClick={onCancelInvite}
-          >
+          <Button size="sm" variant="outline" disabled={busyKey !== null} onClick={onCancelInvite}>
             {busyKey === `cancel-play-${invite.id}` ? <Loader2 className="animate-spin" /> : null}
             Cancel invite
           </Button>
         ) : (
-          <Button
-            size="sm"
-            variant="hero"
-            disabled={!canSend || busyKey === `play-${friend.profile.id}`}
-            onClick={onPlay}
-          >
+          <Button size="sm" variant="hero" disabled={!canSend || busyKey !== null} onClick={onPlay}>
             {busyKey === `play-${friend.profile.id}` ? (
               <Loader2 className="animate-spin" />
             ) : (
@@ -601,6 +722,45 @@ function FriendRow({
           </Button>
         )}
       </div>
+      <Dialog open={showHeroes} onOpenChange={setShowHeroes}>
+        <DialogContent
+          variant="sheet"
+          className="warband-hero-sheet"
+          onCloseAutoFocus={(event) => {
+            if (heroLink.current) {
+              event.preventDefault();
+              heroLink.current.focus();
+            }
+          }}
+        >
+          <DialogTitle>{friend.profile.username}’s heroes</DialogTitle>
+          <DialogDescription>Open a hero to inspect their character and gear.</DialogDescription>
+          <ul className="warband-hero-list">
+            {friend.heroes.map((hero) => (
+              <li key={JSON.stringify([hero.firstName, hero.lastName, hero.faction])}>
+                <Link to="/lookup" search={{ first: hero.firstName, last: hero.lastName }}>
+                  <AvatarMark name={hero.firstName} />
+                  <span>
+                    <strong>
+                      {hero.firstName} {hero.lastName}
+                    </strong>
+                    <small>
+                      {[
+                        hero.level != null && `Level ${hero.level}`,
+                        hero.className,
+                        hero.isPrimary && "Primary",
+                      ]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </small>
+                  </span>
+                  <ArrowUpRight size={17} aria-hidden />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </DialogContent>
+      </Dialog>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button
@@ -608,7 +768,7 @@ function FriendRow({
             variant="ghost"
             className="warband-friend-menu"
             aria-label={`More actions for ${friend.profile.username}`}
-            disabled={busyKey === `unfriend-${friend.friendshipId}`}
+            disabled={busyKey !== null}
           >
             {busyKey === `unfriend-${friend.friendshipId}` ? (
               <Loader2 className="animate-spin" aria-hidden />
@@ -618,6 +778,9 @@ function FriendRow({
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
+          {primary && (
+            <DropdownMenuItem onSelect={() => setShowHeroes(true)}>Inspect heroes</DropdownMenuItem>
+          )}
           <DropdownMenuItem onSelect={onRemove} className="text-destructive">
             Remove friend
           </DropdownMenuItem>
