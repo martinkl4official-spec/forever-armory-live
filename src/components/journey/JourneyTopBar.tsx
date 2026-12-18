@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { Link } from "@tanstack/react-router";
-import { ChevronDown, Compass, Search, Settings, UserRound } from "lucide-react";
+import { Link, useRouterState } from "@tanstack/react-router";
+import { ChevronDown, Compass, GraduationCap, Search, Settings, UserRound } from "lucide-react";
 
 import { BrandMark } from "@/components/eclipse/BrandMark";
 import {
@@ -20,11 +20,20 @@ export function JourneyTopBar({
   profile,
   active,
   socialBadge = 0,
+  hero,
 }: {
   profile: Profile | null;
   active?: AppArea;
   socialBadge?: number;
+  hero?: string | undefined;
 }) {
+  const routeHero = useRouterState({
+    select: ({ location }) => {
+      const value: unknown = Reflect.get(location.search, "hero");
+      return typeof value === "string" ? value : undefined;
+    },
+  });
+  const learningHero = hero ?? routeHero;
   const [accountOpen, setAccountOpen] = useState(false);
   return (
     <header className="rb-bar">
@@ -32,8 +41,21 @@ export function JourneyTopBar({
         <Link to="/app" viewTransition aria-label="Forever Armory home">
           <BrandMark />
         </Link>
-        {active && <AppTabs active={active} socialBadge={socialBadge} />}
+        {active && <AppTabs active={active} socialBadge={socialBadge} hero={learningHero} />}
         <div className="rb-bar-actions">
+          {active && (
+            <Link
+              to="/app/learning"
+              search={{ hero: learningHero }}
+              viewTransition
+              className="rb-learning-compact"
+              aria-label="Learning Room"
+              aria-current={active === "learning" ? "page" : undefined}
+            >
+              <GraduationCap size={19} aria-hidden />
+              <span>Learn</span>
+            </Link>
+          )}
           <button
             type="button"
             className="rb-icon-button"

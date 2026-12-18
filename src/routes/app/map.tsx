@@ -56,8 +56,38 @@ function MapTable() {
   const [wishlist, setWishlist] = useState<WishlistEntry[] | null>(null);
   useEffect(() => setWishlist(loadWishlist()), []);
 
+  const localKey = JSON.stringify(["fa-map-goals", journey.user?.id, hero]);
+  const [local, setLocal] = useState<GearPin[]>([]);
+  const [localError, setLocalError] = useState("");
+  useEffect(() => {
+    try {
+      const value: unknown = JSON.parse(localStorage.getItem(localKey) ?? "[]");
+      setLocal(
+        Array.isArray(value)
+          ? value.filter(
+              (pin) => pin && typeof pin.name === "string" && Number.isSafeInteger(pin.itemId),
+            )
+          : [],
+      );
+    } catch {
+      setLocal([]);
+    }
+    setLocalError("");
+  }, [localKey]);
+
+  function updateLocal(next: GearPin[]) {
+    try {
+      localStorage.setItem(localKey, JSON.stringify(next));
+      setLocal(next);
+      setLocalError("");
+    } catch {
+      setLocalError("Couldn’t save this goal on your device.");
+    }
+  }
+
   const sets = query.data?.sets.filter((set) => !hero || !set.heroId || set.heroId === hero) ?? [];
   const pins: GearPin[] = [
+    ...local,
     ...sets.flatMap((set) =>
       Object.entries(set.slots)
         .filter(([, item]) => !item.obtained)
@@ -84,8 +114,8 @@ function MapTable() {
   ];
 
   return (
-    <AppShell profile={journey.profile} active="home" wide>
-      <div className="learning-room">
+    <AppShell profile={journey.profile} active="learning" wide className="map-room-shell">
+      <div className="map-room">
         <nav className="lodge-path" aria-label="Room navigation">
           <Link to="/app/learning" search={{ hero }}>
             <ArrowLeft size={16} aria-hidden /> Learning Room
@@ -94,6 +124,34 @@ function MapTable() {
             Campsite
           </Link>
         </nav>
+        <details className="map-add-goal">
+          <summary>Add gear goal</summary>
+          <form
+            onSubmit={(event) => {
+              event.preventDefault();
+              const form = event.currentTarget;
+              const data = new FormData(form);
+              const itemId = Number(data.get("itemId"));
+              const name = String(data.get("name") ?? "").trim();
+              if (!name || !Number.isSafeInteger(itemId) || itemId < 1) return;
+              updateLocal([
+                { key: `local:${itemId}`, itemId, name, source: "Personal goal" },
+                ...local.filter((pin) => pin.itemId !== itemId),
+              ]);
+            }}
+          >
+            <label>
+              Item name
+              <input name="name" required maxLength={100} />
+            </label>
+            <label>
+              Item ID
+              <input name="itemId" required inputMode="numeric" pattern="[0-9]+" />
+            </label>
+            <Button type="submit">Pin item</Button>
+          </form>
+          {localError && <p role="alert">{localError}</p>}
+        </details>
         <Pinboard
           key={hero ?? ""}
           hero={hero}
@@ -102,6 +160,8 @@ function MapTable() {
           pins={pins}
           loading={query.isPending || wishlist === null}
           failed={query.isError || query.data?.ok === false}
+          onRemove={(key) => updateLocal(local.filter((pin) => pin.key !== key))}
+          failureMessage={query.data?.ok === false ? query.data.message : undefined}
           retry={() => void query.refetch()}
         />
       </div>
@@ -117,6 +177,8 @@ function Pinboard({
   loading,
   failed,
   retry,
+  failureMessage,
+  onRemove,
 }: {
   hero: string | undefined;
   heroName: string | undefined;
@@ -125,6 +187,8 @@ function Pinboard({
   loading: boolean;
   failed: boolean;
   retry: () => void;
+  failureMessage: string | undefined;
+  onRemove: (key: string) => void;
 }) {
   const [page, setPage] = useState(0);
   const [selectedKey, setSelectedKey] = useState<string>();
@@ -179,7 +243,8 @@ function Pinboard({
           </header>
           {failed && (
             <p role="status">
-              Gear sets couldn’t load.{" "}
+              {failureMessage ?? "Gear sets couldn’t load."} Personal goals and wishlist pins are
+              available on this device.{" "}
               <button className="underline" type="button" onClick={retry}>
                 Retry
               </button>
@@ -248,6 +313,11 @@ function Pinboard({
             ref={detail}
           >
             <PinDetails key={selected.key} pin={selected} hero={hero} owner={owner} />
+            {selected.key.startsWith("local:") && (
+              <Button variant="ghost" onClick={() => onRemove(selected.key)}>
+                Remove personal pin
+              </Button>
+            )}
           </section>
         )}
       </div>

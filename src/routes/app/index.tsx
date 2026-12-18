@@ -3,23 +3,10 @@ import { Link, createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { z } from "zod";
 import { useServerFn } from "@tanstack/react-start";
-import {
-  ArrowDownRight,
-  ArrowRight,
-  BookOpen,
-  ChevronRight,
-  Flag,
-  Mail,
-  Plus,
-  Search,
-  Shield,
-  Star,
-  UserRound,
-} from "lucide-react";
+import { ArrowDownRight, ArrowRight, BookOpen, Plus, Search, Star, UserRound } from "lucide-react";
 import { AppShell } from "@/components/eclipse/AppShell";
 import { loadEclipseSettings } from "@/lib/eclipse-settings";
 import { listMyHeroes } from "@/lib/heroes.functions";
-import { listMyGearSets } from "@/lib/intelligence.functions";
 import type { Hero } from "@/lib/journey-types";
 import { guardJourney } from "@/lib/journey-guard";
 import { getSocialSnapshot } from "@/lib/social.functions";
@@ -36,7 +23,6 @@ function Home() {
   const { hero: heroId } = Route.useSearch();
   const navigate = Route.useNavigate();
   const listHeroes = useServerFn(listMyHeroes);
-  const listGearSets = useServerFn(listMyGearSets);
   const loadSocial = useServerFn(getSocialSnapshot);
   const [settings, setSettings] = useState({ compact: false, hideShortcuts: false });
   useEffect(() => {
@@ -59,12 +45,6 @@ function Home() {
   function selectHero(hero: Hero) {
     void navigate({ search: { hero: hero.id }, replace: true, resetScroll: false });
   }
-  const sets = useQuery({
-    queryKey: ["intel-gear-sets"],
-    queryFn: () => listGearSets(),
-    staleTime: 60_000,
-    enabled: Boolean(selected),
-  });
   const social = useQuery({
     queryKey: ["social-snapshot"],
     queryFn: () => loadSocial(),
@@ -73,27 +53,29 @@ function Home() {
   const pending =
     (social.data?.requests.filter((request) => request.direction === "incoming").length ?? 0) +
     (social.data?.incomingInvites.length ?? 0);
-  const target = sets.data?.sets
-    .filter((set) => !set.heroId || set.heroId === selected?.id)
-    .map((set) => ({ id: set.id, name: set.name, items: Object.values(set.slots) }))
-    .find((set) => set.items.some((item) => !item.obtained));
-
   return (
-    <AppShell profile={journey.profile} active="home" wide socialBadge={pending}>
-      <div className="armory-home" data-compact={settings.compact || undefined}>
-        <header className="workspace-heading home-camp-heading">
-          <h1>Choose your hero</h1>
-          <Link className="home-camp-add" to="/onboarding/hero">
-            <Plus size={16} aria-hidden /> Add hero
-          </Link>
-        </header>
+    <AppShell
+      profile={journey.profile}
+      active="home"
+      className="home-lodge-shell"
+      wide
+      socialBadge={pending}
+      hero={selected?.id}
+    >
+      <div className="armory-home home-lodge" data-compact={settings.compact || undefined}>
+        <h1 className="sr-only">Home</h1>
         {selected ? (
           <div className="home-camp-layout">
             <HeroCamp roster={roster} selected={selected} onSelect={selectHero} />
             <section className="home-camp-roster" aria-labelledby="home-roster-heading">
-              <h2 id="home-roster-heading">
-                Your roster <span>{roster.length}</span>
-              </h2>
+              <div className="home-roster-heading">
+                <h2 id="home-roster-heading">
+                  Your roster <span>{roster.length}</span>
+                </h2>{" "}
+                <Link className="home-camp-add" to="/onboarding/hero">
+                  <Plus size={16} aria-hidden /> Add hero
+                </Link>
+              </div>
               <ul>
                 {roster.map((hero) => (
                   <li key={hero.id}>
@@ -138,41 +120,6 @@ function Home() {
                   Find a character <ArrowRight size={17} aria-hidden />
                 </Link>
               </>
-            )}
-          </section>
-        )}
-
-        {(selected || pending > 0) && (
-          <section className="home-next" aria-labelledby="home-next-heading">
-            <h2 id="home-next-heading">Continue</h2>
-            {pending > 0 && (
-              <Link to="/app/social" search={{ section: "invitations" }}>
-                <Mail size={18} aria-hidden />
-                <span>
-                  {pending} pending {pending === 1 ? "invitation" : "invitations"}
-                </span>
-                <ChevronRight size={16} aria-hidden />
-              </Link>
-            )}
-            {selected && target && (
-              <Link to="/app/intelligence" search={{ tab: "builds", hero: selected.id }}>
-                <Shield size={18} aria-hidden />
-                <span>
-                  {target.name}
-                  <small>
-                    {target.items.filter((item) => item.obtained).length} of {target.items.length}{" "}
-                    items collected
-                  </small>
-                </span>
-                <ChevronRight size={16} aria-hidden />
-              </Link>
-            )}
-            {selected && (
-              <Link to="/app/heroes" search={{ hero: selected.id, view: "journey" }}>
-                <Flag size={18} aria-hidden />
-                <span>Hero journey</span>
-                <ChevronRight size={16} aria-hidden />
-              </Link>
             )}
           </section>
         )}
@@ -281,14 +228,6 @@ function HeroCamp({
             {selected.firstName} {selected.lastName}
           </h2>
           <p>{[heroDetails(selected), selected.realm].filter(Boolean).join(" · ")}</p>
-          <p>
-            <Link to="/app/learning" search={{ hero: selected.id }}>
-              Learning Room
-            </Link>
-            <Link to="/app/map" search={{ hero: selected.id }} viewTransition>
-              Map Table
-            </Link>
-          </p>
         </div>
         <Link
           to="/app/heroes"

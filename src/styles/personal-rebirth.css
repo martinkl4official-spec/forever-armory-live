@@ -377,14 +377,6 @@
   }
 }
 
-.home-camp-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 0.6rem 1rem;
-}
-
 .home-camp-add {
   display: inline-flex;
   align-items: center;

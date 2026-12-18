@@ -78,7 +78,7 @@ function LearningPage() {
   }
 
   return (
-    <AppShell profile={journey.profile} active="home" wide>
+    <AppShell profile={journey.profile} active="learning" wide>
       <div className="space-y-4">
         <nav className="lodge-path" aria-label="Room navigation">
           <Link to="/app" search={{ hero: search.hero }}>

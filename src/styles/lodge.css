@@ -677,3 +677,231 @@ html[data-eclipse-motion="reduce"] .hold-confirm[data-holding="true"]::before {
     grid-row: 1;
   }
 }
+
+.home-lodge .home-camp-layout {
+  gap: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-panel);
+  background: #171d17;
+  box-shadow: var(--surface-depth);
+}
+.home-lodge :is(.home-camp, .home-camp-roster) {
+  border: 0;
+  border-radius: 0;
+}
+.home-lodge .home-camp-roster {
+  background: linear-gradient(160deg, #242b23, #151914);
+  color: #f3ead9;
+}
+.home-lodge .home-roster-details small,
+.home-lodge .home-camp-roster h2 span {
+  color: #c6c6b5;
+}
+.home-lodge .home-camp-roster button:hover {
+  background: #34372d;
+}
+.home-lodge .home-camp-roster button[aria-pressed="true"] {
+  border-color: #bda06a;
+  background: #383220;
+}
+.map-room-shell .rb-content.is-wide {
+  max-width: none;
+  padding: 0;
+}
+.map-room {
+  position: relative;
+  min-height: 100%;
+  display: grid;
+  align-content: start;
+  gap: 1rem;
+  padding: clamp(0.85rem, 3vw, 2rem);
+  padding-bottom: max(5.5rem, env(safe-area-inset-bottom));
+  background:
+    linear-gradient(180deg, #15120972, #15120918 40%, #151209e8 85%),
+    url("/art/map-table.webp") 70% top / cover no-repeat,
+    #17150f;
+}
+.map-room .lodge-path a {
+  color: #ffe4ad;
+}
+.map-room .pinboard-scene {
+  border: 0;
+  background: none;
+  box-shadow: none;
+  padding: 0;
+  min-height: clamp(12rem, 30vw, 25rem);
+}
+.map-room .pinboard-workspace {
+  margin-top: auto;
+}
+.map-room .pinboard-workspace > :only-child {
+  grid-column: 1 / -1;
+}
+.map-room .learning-book {
+  box-shadow: var(--surface-depth);
+}
+.map-add-goal {
+  justify-self: start;
+  color: #ffebc5;
+  background: #222018ef;
+  border: 1px solid #a68b56;
+  border-radius: 0.75rem;
+  padding-inline: 0.8rem;
+}
+.map-add-goal summary {
+  min-height: 44px;
+  align-content: center;
+  cursor: pointer;
+}
+.map-add-goal form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.55rem;
+  padding-bottom: 0.65rem;
+}
+.map-add-goal label {
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.8rem;
+}
+.map-add-goal input {
+  min-height: 44px;
+  max-width: 100%;
+  background: #17150f;
+  border: 1px solid #a68b56;
+  padding-inline: 0.55rem;
+  border-radius: 0.5rem;
+}
+.map-add-goal button {
+  min-height: 44px;
+}
+@media (max-width: 700px) {
+  .map-room .pinboard-scene {
+    min-height: 11rem;
+  }
+  .map-room .pinboard-markers {
+    justify-self: center;
+  }
+}
+
+.rb-bar .rb-nav .rb-learning-sidebar {
+  display: none;
+}
+.rb-learning-compact {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  min-width: 44px;
+  padding-inline: 0.6rem;
+  border: 1px solid color-mix(in srgb, var(--primary) 55%, var(--border));
+  border-radius: var(--radius-control);
+  background: color-mix(in srgb, var(--primary) 12%, var(--card));
+  color: var(--primary);
+  font-size: 0.8rem;
+  font-weight: 650;
+}
+.rb-learning-compact[aria-current="page"] {
+  background: color-mix(in srgb, var(--primary) 22%, var(--card));
+}
+.rb-learning-compact span {
+  display: none;
+}
+@media (min-width: 390px) and (max-width: 767px) {
+  .rb-learning-compact span {
+    display: inline;
+  }
+}
+@media (max-width: 380px) {
+  .rb-bar .rb-brand span {
+    display: none;
+  }
+}
+@media (min-width: 1000px) {
+  .rb-bar .rb-nav .rb-learning-sidebar {
+    display: flex;
+  }
+  .rb-learning-compact {
+    display: none;
+  }
+}
+
+.home-lodge .home-camp-layout {
+  background:
+    var(--camp-roster-shade, linear-gradient(0deg, #172018dd, transparent 53%)),
+    linear-gradient(0deg, #121812fa 0%, #161e17df 15%, #18241a29 52%, #101a141c),
+    url("/art/hero-camp.webp") center 48% / cover no-repeat,
+    #202d24;
+}
+.home-lodge .home-camp {
+  background: transparent;
+}
+.home-lodge .home-camp-lineup {
+  min-height: clamp(18rem, 48vw, 39rem);
+}
+.home-lodge .home-camp-selection {
+  border-top: 0;
+  background: transparent;
+}
+.home-lodge .home-camp-selection .home-feature-action {
+  min-height: 48px;
+  justify-content: center;
+  background: linear-gradient(135deg, #f8dfa7, #cbaa65);
+  color: #281d10;
+  box-shadow:
+    inset 0 1px #fff3cc,
+    0 6px 20px #0005;
+}
+.home-lodge .home-camp-selection .home-feature-action:hover {
+  filter: brightness(1.09);
+}
+.home-lodge .home-camp-roster {
+  background: transparent;
+}
+.home-roster-heading {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.15rem 0.2rem 0.65rem;
+  border-bottom: 1px solid #e8cf952b;
+  margin-bottom: 0.55rem;
+}
+.home-lodge .home-roster-heading h2 {
+  gap: 0.55rem;
+  margin: 0;
+}
+.home-roster-heading .home-camp-add {
+  color: #f0d7a1;
+  background: #e4c78c13;
+  border-color: #e4c78c5c;
+}
+.home-roster-heading .home-camp-add:hover {
+  background: #e4c78c26;
+}
+@media (min-width: 850px) {
+  .home-lodge .home-camp-layout {
+    grid-template-columns: minmax(0, 3.2fr) minmax(16rem, 1fr);
+    --camp-roster-shade: linear-gradient(90deg, transparent 53%, #19241b88 70%, #19221af5 91%);
+  }
+}
+@media (max-width: 849px) {
+  .home-lodge .home-camp-layout {
+    background-position: 61% center;
+  }
+}
+
+@media (min-width: 1000px) {
+  .home-lodge-shell .rb-content.is-wide {
+    max-width: 100rem;
+  }
+
+  .home-lodge[data-compact="true"] .home-camp-lineup {
+    min-height: clamp(19rem, 46vh, 29rem);
+  }
+}
