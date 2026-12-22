@@ -103,7 +103,6 @@ export const Route = createFileRoute("/app/intelligence")({
 
 type IntelTab = (typeof toolIds)[number];
 type Tool = { id: IntelTab; label: string };
-const quickToolIds: IntelTab[] = ["items", "dungeons", "bis"];
 const groups: { name: string; tools: Tool[] }[] = [
   { name: "Discover", tools: [
     { id: "items", label: "Item explorer" },
@@ -355,7 +354,7 @@ function IntelligencePage() {
   return (
     <AppShell profile={journey.profile} active="intelligence" socialBadge={socialBadge} wide>
       <div className={cn("archive intel-root", focusMode && "archive-focus")}>
-        <header className="workspace-heading intelligence-heading">
+        <header className="workspace-heading intelligence-heading workspace-masthead">
           <h1>Intelligence</h1>
           <div className="intelligence-controls">
             <label className="intelligence-select">
@@ -372,14 +371,31 @@ function IntelligencePage() {
             </button>
           </div>
         </header>
-        <div className="intel-quick-tools" role="group" aria-label="Loot tools">
-          {groups.flatMap((group) => group.tools).filter(({ id }) => quickToolIds.includes(id)).map(({ id, label }) => (
-            <button type="button" key={id} aria-pressed={tab === id} onClick={() => setTab(id)}>
-              {label}
-            </button>
-          ))}
-        </div>
-        <div className="archive-layout">
+        <div className="archive-layout archive-workspace">
+          <nav className="archive-tool-index" aria-label="Intelligence tools">
+            {groups.map(({ name, tools }) => (
+              <section key={name} aria-label={name}>
+                <p>{name}</p>
+                <ul>
+                  {tools.map(({ id, label }) => (
+                    <li key={id}>
+                      <Link
+                        to="/app/intelligence"
+                        search={(previous) => ({
+                          ...previous,
+                          tab: id,
+                          q: undefined,
+                        })}
+                        aria-current={tab === id ? "page" : undefined}
+                      >
+                        {label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ))}
+          </nav>
           <div className="archive-tool">
             <div className="archive-tool-heading">
               <h2>{activeTool.label}</h2>

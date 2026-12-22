@@ -28,7 +28,13 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import { HoldToConfirm } from "@/components/ui/hold-to-confirm";
 import { Input } from "@/components/ui/input";
 import { guardJourney } from "@/lib/journey-guard";
@@ -67,6 +73,7 @@ function SocialPage() {
   const runRespondInvite = useServerFn(respondToPlayInvite);
   const runCancelInvite = useServerFn(cancelPlayInvite);
 
+  const [addingFriend, setAddingFriend] = useState(false);
   const [playerIdInput, setPlayerIdInput] = useState("");
   const inbox = Route.useSearch().section === "invitations";
   const [removing, setRemoving] = useState<FriendCard | null>(null);
@@ -129,7 +136,10 @@ function SocialPage() {
       () => runSendFriend({ data: { playerId } }),
       "Friend request sent.",
     );
-    if (ok) setPlayerIdInput("");
+    if (ok) {
+      setPlayerIdInput("");
+      setAddingFriend(false);
+    }
   }
 
   const snapshot = social.data;
@@ -163,10 +173,9 @@ function SocialPage() {
   return (
     <AppShell profile={journey.profile} active="social" socialBadge={socialBadge}>
       <div className="warband-page">
-        <header className="warband-header lodge-hearth">
+        <header className="warband-header lodge-hearth workspace-masthead">
           <div>
             <h1>Warband Hearth</h1>
-            <p>Find friends, inspect their heroes, and plan your next run.</p>
           </div>
           {journey.profile && (
             <div className="warband-player-id">
@@ -194,6 +203,57 @@ function SocialPage() {
               {socialBadge > 0 && <span className="warband-unread">{socialBadge}</span>}
             </Link>
           </nav>
+          {!inbox && (
+            <Dialog
+              open={addingFriend}
+              onOpenChange={(open) => {
+                if (busy) return;
+                setError(null);
+                setAddingFriend(open);
+              }}
+            >
+              <DialogTrigger asChild>
+                <Button type="button" variant="hero" className="warband-add-trigger">
+                  <UserPlus size={17} aria-hidden /> Add a friend
+                </Button>
+              </DialogTrigger>
+              <DialogContent variant="sheet" className="warband-add-dialog">
+                <DialogTitle>Add a friend</DialogTitle>
+                <DialogDescription>
+                  Ask your friend for the Player ID on their Warband page.
+                </DialogDescription>
+                <form onSubmit={onAddFriend}>
+                  <label htmlFor="social-player-id">Friend’s Player ID</label>
+                  <div className="warband-add-fields">
+                    <Input
+                      id="social-player-id"
+                      value={playerIdInput}
+                      onChange={(event) => setPlayerIdInput(event.target.value)}
+                      placeholder="ABCD-EFGH-JK23"
+                      autoComplete="off"
+                      autoCapitalize="characters"
+                      spellCheck={false}
+                      maxLength={24}
+                      className="min-w-0 font-mono"
+                    />
+                    <Button type="submit" variant="hero" disabled={busy || !playerIdInput.trim()}>
+                      {busyKey === "add-friend" ? (
+                        <Loader2 className="animate-spin" />
+                      ) : (
+                        <UserPlus />
+                      )}
+                      Send request
+                    </Button>
+                  </div>
+                  {error && (
+                    <p role="alert" className="text-sm text-destructive">
+                      {error}
+                    </p>
+                  )}
+                </form>
+              </DialogContent>
+            </Dialog>
+          )}
           <Button
             type="button"
             variant="outline"
@@ -208,7 +268,7 @@ function SocialPage() {
         </div>
 
         <div aria-live="polite" className="empty:hidden space-y-2">
-          {error && (
+          {error && !addingFriend && (
             <p className="animate-rise-in rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2.5 text-sm text-destructive">
               {error}
             </p>
@@ -220,33 +280,6 @@ function SocialPage() {
           )}
         </div>
 
-        {!inbox && (
-          <details className="warband-add">
-            <summary>
-              <UserPlus size={17} aria-hidden /> Add a friend
-            </summary>
-            <form onSubmit={onAddFriend}>
-              <label htmlFor="social-player-id">Friend’s Player ID</label>
-              <div className="warband-add-fields">
-                <Input
-                  id="social-player-id"
-                  value={playerIdInput}
-                  onChange={(event) => setPlayerIdInput(event.target.value)}
-                  placeholder="ABCD-EFGH-JK23"
-                  autoComplete="off"
-                  autoCapitalize="characters"
-                  spellCheck={false}
-                  maxLength={24}
-                  className="min-w-0 font-mono"
-                />
-                <Button type="submit" variant="hero" disabled={busy || !playerIdInput.trim()}>
-                  {busyKey === "add-friend" ? <Loader2 className="animate-spin" /> : <UserPlus />}
-                  Send request
-                </Button>
-              </div>
-            </form>
-          </details>
-        )}
         {social.isRefetchError && snapshot && (
           <p role="status" className="warband-empty">
             Couldn’t refresh. Showing your last loaded warband.

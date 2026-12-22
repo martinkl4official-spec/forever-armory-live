@@ -282,6 +282,19 @@ export function CharacterArmory({
         <p className={refreshStatus ? "armory-refresh-status" : "sr-only"} role="status">
           {refreshStatus}
         </p>
+        {layout === "stage" && (
+          <div className="armory-readout armory-slot-context">
+            {previewed && previewedSlot ? (
+              <>
+                <span>{SLOT_LABELS[previewedSlot]}</span>
+                <strong>{previewed.name}</strong>
+                {previewed.itemLevel != null && <small>Item level {previewed.itemLevel}</small>}
+              </>
+            ) : (
+              <span>Choose an item to inspect</span>
+            )}
+          </div>
+        )}
         <div className="armory-display" data-layout={layout}>
           {layout === "stage" && (
             <CharacterStage
@@ -314,19 +327,6 @@ export function CharacterArmory({
             </section>
           ))}
         </div>
-        {layout === "stage" && (
-          <div className="armory-readout">
-            {previewed && previewedSlot ? (
-              <>
-                <span>{SLOT_LABELS[previewedSlot]}</span>
-                <strong>{previewed.name}</strong>
-                {previewed.itemLevel != null && <small>Item level {previewed.itemLevel}</small>}
-              </>
-            ) : (
-              <span>Choose an item to inspect</span>
-            )}
-          </div>
-        )}
       </section>
       {source === "blizzard" && <CharacterProfessions professions={character.professions} />}
       {character.itemLevelsFromForeverDb && (

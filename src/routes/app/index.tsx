@@ -53,6 +53,21 @@ function Home() {
   const pending =
     (social.data?.requests.filter((request) => request.direction === "incoming").length ?? 0) +
     (social.data?.incomingInvites.length ?? 0);
+  const shortcuts = !settings.hideShortcuts && (
+    <nav className="home-shortcuts" aria-label="Home shortcuts">
+      <Link to="/lookup">
+        <Search size={16} aria-hidden />
+        Character lookup
+        <ArrowDownRight size={14} aria-hidden />
+      </Link>
+      <Link to="/app/intelligence" search={{ tab: "items" }}>
+        <BookOpen size={16} aria-hidden />
+        Item explorer
+        <ArrowDownRight size={14} aria-hidden />
+      </Link>
+    </nav>
+  );
+
   return (
     <AppShell
       profile={journey.profile}
@@ -67,11 +82,14 @@ function Home() {
         {selected ? (
           <div className="home-camp-layout">
             <HeroCamp roster={roster} selected={selected} onSelect={selectHero} />
-            <section className="home-camp-roster" aria-labelledby="home-roster-heading">
+            <section
+              className="home-camp-roster"
+              id="home-roster"
+              tabIndex={-1}
+              aria-labelledby="home-roster-heading"
+            >
               <div className="home-roster-heading">
-                <h2 id="home-roster-heading">
-                  Your roster <span>{roster.length}</span>
-                </h2>{" "}
+                <h2 id="home-roster-heading">Your roster</h2>
                 <Link className="home-camp-add" to="/onboarding/hero">
                   <Plus size={16} aria-hidden /> Add hero
                 </Link>
@@ -97,6 +115,7 @@ function Home() {
                 ))}
               </ul>
             </section>
+            {shortcuts}
           </div>
         ) : (
           <section className="home-camp-empty">
@@ -124,20 +143,7 @@ function Home() {
           </section>
         )}
 
-        {!settings.hideShortcuts && (
-          <nav className="home-shortcuts" aria-label="Home shortcuts">
-            <Link to="/lookup">
-              <Search size={16} aria-hidden />
-              Character lookup
-              <ArrowDownRight size={14} aria-hidden />
-            </Link>
-            <Link to="/app/intelligence" search={{ tab: "items" }}>
-              <BookOpen size={16} aria-hidden />
-              Item explorer
-              <ArrowDownRight size={14} aria-hidden />
-            </Link>
-          </nav>
-        )}
+        {!selected && shortcuts}
       </div>
     </AppShell>
   );
@@ -229,13 +235,18 @@ function HeroCamp({
           </h2>
           <p>{[heroDetails(selected), selected.realm].filter(Boolean).join(" · ")}</p>
         </div>
-        <Link
-          to="/app/heroes"
-          search={{ hero: selected.id, view: "armory" }}
-          className="home-feature-action"
-        >
-          Open Armory <ArrowRight size={17} aria-hidden />
-        </Link>
+        <div className="home-camp-actions">
+          <a className="home-roster-jump" href="#home-roster">
+            Your roster
+          </a>
+          <Link
+            to="/app/heroes"
+            search={{ hero: selected.id, view: "armory" }}
+            className="home-feature-action"
+          >
+            Open Armory <ArrowRight size={17} aria-hidden />
+          </Link>
+        </div>
       </div>
     </section>
   );
