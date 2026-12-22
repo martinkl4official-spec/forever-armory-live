@@ -13,14 +13,22 @@ export function SignOutButton() {
   const navigate = useNavigate();
   const run = useServerFn(signOut);
   const [pending, setPending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   async function handleClick() {
     setPending(true);
+    setError(null);
     try {
-      await run();
+      const result = await run();
+      if (!result.ok) {
+        setError(result.message);
+        return;
+      }
       queryClient.clear();
       await router.invalidate();
       await navigate({ to: "/welcome", viewTransition: true });
+    } catch {
+      setError("Could not sign out. Try again.");
     } finally {
       setPending(false);
     }
@@ -37,6 +45,11 @@ export function SignOutButton() {
     >
       {pending ? <Loader2 className="animate-spin" /> : <LogOut />}
       <span className="hidden sm:inline">Sign out</span>
+      {error && (
+        <span role="alert" className="sr-only">
+          {error}
+        </span>
+      )}
     </Button>
   );
 }

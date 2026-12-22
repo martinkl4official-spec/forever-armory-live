@@ -11,11 +11,15 @@ import { getJourneyState } from "./journey.functions";
 export async function guardJourney(allowed: readonly JourneyStep[]) {
   const journey = await getJourneyState();
   if (!journey.configured) throw redirect({ to: "/lookup" });
+  if (journey.unavailable && !journey.user) {
+    throw new Error("Account status is temporarily unavailable. Try again.");
+  }
 
   const step = resolveJourneyStep({
     welcomeSeen: journey.welcomeSeen,
     signedIn: journey.user !== null,
     heroCount: journey.heroCount,
+    unavailable: journey.unavailable === true,
   });
   if (!allowed.includes(step)) throw redirect({ to: JOURNEY_PATHS[step] });
 

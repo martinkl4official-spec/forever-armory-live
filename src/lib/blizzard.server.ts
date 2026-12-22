@@ -24,9 +24,18 @@ export const NAMESPACES = {
 };
 
 let cachedToken: { value: string; expiresAt: number } | null = null;
+let tokenRequest: Promise<string> | null = null;
 
 export async function getAccessToken(clientId: string, clientSecret: string): Promise<string> {
   if (cachedToken && cachedToken.expiresAt > Date.now() + 60_000) return cachedToken.value;
+  if (tokenRequest) return tokenRequest;
+  tokenRequest = requestAccessToken(clientId, clientSecret).finally(() => {
+    tokenRequest = null;
+  });
+  return tokenRequest;
+}
+
+async function requestAccessToken(clientId: string, clientSecret: string): Promise<string> {
   const res = await fetch("https://oauth.battle.net/token", {
     method: "POST",
     headers: {
@@ -34,6 +43,7 @@ export async function getAccessToken(clientId: string, clientSecret: string): Pr
       "Content-Type": "application/x-www-form-urlencoded",
     },
     body: "grant_type=client_credentials",
+    signal: AbortSignal.timeout(10_000),
   });
   if (!res.ok) {
     console.error("Blizzard token request failed", res.status, await res.text());

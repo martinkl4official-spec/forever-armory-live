@@ -21,6 +21,8 @@ describe("Learning Room corpus", () => {
   it("keeps the room off ForeverDB and off the full talent export at runtime", () => {
     for (const file of [
       "src/lib/learning/corpus.ts",
+      "src/lib/learning/load-class.ts",
+      "src/lib/learning/normalize.ts",
       "src/lib/learning/room.ts",
       "src/components/eclipse/LearningRoom.tsx",
       "src/routes/app/learning.tsx",

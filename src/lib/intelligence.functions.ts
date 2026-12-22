@@ -263,13 +263,48 @@ export const getSharedTalentBuild = createServerFn({ method: "GET" })
   .validator((input: { token: string }) => input)
   .handler(async ({ data }) => {
     if (!isSupabaseConfigured()) return { ok: false as const, message: "Unavailable." };
+    const token = data.token.trim();
+    if (token.length < 16 || token.length > 128) {
+      return { ok: false as const, message: "Shared build not found." };
+    }
     const supabase = getSupabaseServerClient();
+    const user = await getAuthUser(supabase);
+    if (!user) return { ok: false as const, message: "Sign in required." };
+
+    const rpc = await supabase.rpc("get_shared_talent_build", { p_token: token });
+    if (!rpc.error && rpc.data && typeof rpc.data === "object") {
+      const row = rpc.data as Record<string, unknown>;
+      return {
+        ok: true as const,
+        build: {
+          id: "",
+          name: String(row["name"] ?? ""),
+          description: (row["description"] as string | null) ?? null,
+          notes: null,
+          activity: row["activity"] as IntelActivity,
+          classSlug: String(row["class_slug"] ?? ""),
+          levelCap: Number(row["level_cap"] ?? 60),
+          allocation: (row["allocation"] as TalentAllocation) ?? {},
+          pointsSpent: Number(row["points_spent"] ?? 0),
+          heroId: null,
+          shareEnabled: true,
+          shareToken: null,
+          updatedAt: String(row["updated_at"] ?? ""),
+        } satisfies TalentBuildDto,
+      };
+    }
+    if (rpc.error && !/could not find the function|schema cache/i.test(rpc.error.message)) {
+      return { ok: false as const, message: "Shared build not found." };
+    }
+
+    // Before the token RPC is applied, keep the previous owner-checked lookup.
+    // The broad shared-read policy is removed by the sharing migration.
     const { data: row, error } = await supabase
       .from("intel_talent_builds")
       .select(
         "id, name, description, notes, activity, class_slug, level_cap, allocation, points_spent, hero_id, share_enabled, share_token, updated_at",
       )
-      .eq("share_token", data.token)
+      .eq("share_token", token)
       .eq("share_enabled", true)
       .maybeSingle();
     if (error || !row) return { ok: false as const, message: "Shared build not found." };

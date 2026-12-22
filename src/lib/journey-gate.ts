@@ -17,7 +17,10 @@ export function resolveJourneyStep(input: {
   welcomeSeen: boolean;
   signedIn: boolean;
   heroCount: number;
+  unavailable?: boolean;
 }): JourneyStep {
+  // A failed roster or auth read must not look like a new account or a signed-out visit.
+  if (input.unavailable && input.signedIn) return "app";
   if (input.signedIn) return input.heroCount > 0 ? "app" : "choose-hero";
   return input.welcomeSeen ? "auth" : "welcome";
 }

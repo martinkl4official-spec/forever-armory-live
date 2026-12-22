@@ -325,6 +325,11 @@ function HeroDungeonPicks({ hero }: { hero: DungeonHero }) {
           </button>
         </p>
       )}
+      {picks.data?.ok && picks.data.truncated && (
+        <p className="catalog-note" role="status">
+          Dungeon checks stopped at the time limit. Results below cover the instances checked so far.
+        </p>
+      )}
       {picks.data?.ok && picks.data.unavailable > 0 && (
         <p className="catalog-note" role="status">
           {picks.data.unavailable} instance loot tables could not be checked.{" "}
