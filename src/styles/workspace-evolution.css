@@ -1,0 +1,370 @@
+/* Shared workspace hierarchy. The feature styles own their specialized content. */
+.workspace-masthead {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.65rem 1rem;
+  padding: clamp(0.75rem, 2vw, 1.15rem) 0;
+}
+
+.rb-content :is(a, button, select, summary):focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+}
+
+.home-lodge .home-camp-layout {
+  grid-template-areas: "scene" "roster" "shortcuts";
+  background-position:
+    center,
+    center,
+    43% 35%;
+}
+
+.home-lodge .home-camp {
+  grid-area: scene;
+}
+
+.home-lodge .home-camp-roster {
+  grid-area: roster;
+  scroll-margin-block: 0.8rem;
+  padding: clamp(0.85rem, 2vw, 1.4rem);
+  background: linear-gradient(180deg, #161d1690, #151b17e8 28%, #151b17f8);
+}
+
+.home-lodge .home-roster-heading {
+  padding: 0 0 0.65rem;
+  border-color: #e8cf951c;
+}
+
+.home-lodge .home-camp-roster button {
+  min-height: 3.25rem;
+  border-color: transparent;
+}
+
+.home-lodge .home-camp-roster button[aria-pressed="true"] {
+  border-color: #d7bc7e81;
+  background: linear-gradient(100deg, #80664252, #2e2f24c9);
+}
+
+.home-camp-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.home-roster-jump {
+  display: inline-flex;
+  align-items: center;
+  min-height: 3rem;
+  padding-inline: 0.75rem;
+  border: 1px solid #e8cf9554;
+  border-radius: var(--radius-control);
+  color: #f3ead9;
+  background: #191c18b3;
+  font-size: 0.8rem;
+  font-weight: 650;
+}
+
+.home-lodge .home-camp-layout .home-shortcuts {
+  grid-area: shortcuts;
+  margin: 0;
+  padding: 0.15rem clamp(0.6rem, 2vw, 1.35rem) 0.35rem;
+  background: #121813de;
+}
+
+.home-lodge .home-camp-layout .home-shortcuts a {
+  min-height: 44px;
+  color: #e6dfce;
+}
+
+.home-lodge .home-camp-layout :is(a, button):focus-visible {
+  outline-color: #f4d893;
+}
+
+.hero-workspace-header .heroes-heading.lodge-armory-heading {
+  min-height: 0;
+  padding: clamp(0.65rem, 2vw, 1.05rem);
+  border: 0;
+  border-radius: var(--radius-panel) var(--radius-panel) 0 0;
+  box-shadow: none;
+  background-position: center 54%;
+}
+
+.hero-workspace-header {
+  min-width: 0;
+  overflow: clip;
+  border: 1px solid var(--surface-edge);
+  border-radius: var(--radius-panel);
+  background: var(--surface-soft);
+}
+
+.hero-workspace-header .hero-views {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: var(--surface-soft);
+  box-shadow: none;
+}
+
+.hero-workspace-header .hero-views a:focus-visible {
+  outline-offset: -2px;
+}
+
+.rebirth-roster-sheet .roster-body {
+  scrollbar-gutter: stable;
+}
+
+.intel-root .intelligence-heading {
+  margin: 0 0 1rem;
+  padding-bottom: 0.7rem;
+}
+
+.archive-tool-index {
+  display: none;
+}
+
+.archive-workspace .archive-tool-heading {
+  min-height: 3.75rem;
+  margin: 0 0 1rem;
+  padding: 0.6rem 0 0.75rem;
+  border-bottom: 1px solid var(--surface-edge);
+}
+
+.archive-workspace .archive-tool-heading h2 {
+  font-size: clamp(1.45rem, 3vw, 2.15rem);
+}
+
+.intelligence-controls .archive-focus-toggle,
+.intelligence-controls .intelligence-select select,
+.archive-workspace .archive-context select {
+  border-radius: var(--radius-control);
+}
+
+.warband-page .warband-header.lodge-hearth {
+  display: flex;
+  min-height: 0;
+  padding: clamp(0.8rem, 2.8vw, 1.35rem);
+  background-position: center 57%;
+}
+
+.warband-header.lodge-hearth h1 {
+  margin: 0;
+  font-size: clamp(1.8rem, 4vw, 3rem);
+}
+
+.warband-header .warband-player-id {
+  background: var(--surface-soft);
+  color: var(--foreground);
+}
+
+.warband-toolbar {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.warband-toolbar .warband-nav a {
+  min-height: 44px;
+}
+
+.warband-toolbar .warband-add-trigger {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  justify-self: start;
+  padding-inline: 0.9rem;
+}
+
+.warband-toolbar > button[aria-label="Refresh warband"] {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.warband-add-dialog :is(h2, p) {
+  padding-inline-end: 2.8rem;
+}
+.warband-add-dialog form {
+  display: grid;
+  gap: 0.5rem;
+}
+.warband-add-dialog label {
+  font-size: 0.875rem;
+}
+.warband-add-dialog input {
+  font-size: 1rem;
+}
+
+.personal-settings-content .preference-group {
+  padding-block: 0.85rem 0.4rem;
+  border-top: 1px solid var(--surface-edge);
+}
+
+.preference-group > h3 {
+  font-family: var(--font-sans);
+  margin-block-end: 0.55rem;
+  color: var(--primary);
+  font-size: 0.85rem;
+  font-weight: 680;
+}
+
+.preference-group .personal-setting:last-child {
+  border-bottom: 0;
+}
+
+@media (min-width: 850px) {
+  .home-lodge .home-camp-layout {
+    grid-template-areas: "scene roster" "shortcuts roster";
+    background-position:
+      center,
+      center,
+      center 46%;
+  }
+  .home-lodge .home-camp-roster {
+    background: linear-gradient(90deg, transparent, #19201991 40%, #171e18c9);
+  }
+  .home-lodge .home-camp-lineup {
+    min-height: clamp(22rem, 54svh, 42rem);
+  }
+  .home-roster-jump {
+    display: none;
+  }
+  .home-lodge .home-camp-layout .home-shortcuts {
+    background: transparent;
+  }
+
+  .intel-root .intelligence-select {
+    display: none;
+  }
+  .archive-workspace {
+    grid-template-columns: minmax(11.25rem, 0.26fr) minmax(0, 1fr);
+    gap: clamp(1rem, 2.8vw, 2rem);
+  }
+  .archive-tool-index {
+    display: block;
+    padding: 0.6rem 0.65rem;
+    align-self: start;
+    border: 1px solid var(--surface-edge);
+    border-radius: var(--radius-panel);
+    background: var(--surface-soft);
+  }
+  .archive-tool-index section + section {
+    border-top: 1px solid var(--surface-edge);
+    margin-top: 0.4rem;
+    padding-top: 0.4rem;
+  }
+  .archive-tool-index p {
+    margin: 0.4rem 0.65rem 0.25rem;
+    color: var(--muted-foreground);
+    font-size: 0.75rem;
+    font-weight: 650;
+  }
+  .archive-tool-index a {
+    display: flex;
+    align-items: center;
+    min-height: 2.55rem;
+    padding: 0.28rem 0.65rem;
+    border-radius: 0.55rem;
+    color: var(--foreground);
+    font-size: 0.85rem;
+  }
+  .archive-tool-index a:hover,
+  .archive-tool-index a[aria-current="page"] {
+    background: color-mix(in srgb, var(--primary) 12%, transparent);
+  }
+  .archive-tool-index a[aria-current="page"] {
+    color: var(--primary);
+    box-shadow: inset 2px 0 var(--primary);
+  }
+}
+
+@media (min-width: 630px) {
+  .warband-toolbar:has(.warband-add-trigger) {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+  }
+  .warband-toolbar .warband-add-trigger {
+    grid-area: 1 / 2;
+  }
+  .warband-toolbar:has(.warband-add-trigger) > button[aria-label="Refresh warband"] {
+    grid-column: 3;
+  }
+}
+
+@media (max-width: 849px) {
+  .home-lodge .home-camp-lineup {
+    min-height: clamp(13rem, 36svh, 20rem);
+  }
+  .home-lodge .home-camp-selection {
+    padding: 0.9rem;
+  }
+  .home-lodge .home-camp-selection h2 {
+    font-size: clamp(1.5rem, 5vw, 2.4rem);
+  }
+  .intel-root .intelligence-controls {
+    width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .home-lodge .home-camp-selection {
+    display: grid;
+    gap: 0.55rem;
+  }
+  .home-camp-actions .home-feature-action {
+    order: -1;
+  }
+  .warband-add-fields {
+    flex-direction: column;
+  }
+  .warband-toolbar .warband-nav a {
+    font-size: 0.76rem;
+  }
+  .rb-content {
+    scroll-padding-bottom: max(5.5rem, calc(var(--safe-bottom) + 4.75rem));
+  }
+}
+
+.armory-inventory .armory-slot-context {
+  align-items: baseline;
+  justify-content: flex-start;
+  border: 0;
+  background: transparent;
+  padding: 0 0.15rem;
+  min-height: 1.65rem;
+  margin: 0 0 0.4rem;
+  text-align: start;
+  flex-wrap: nowrap;
+}
+.armory-slot-context :is(span, small) {
+  flex: 0 0 auto;
+}
+.armory-slot-context strong {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 575px) {
+  .personal-page {
+    gap: 0.65rem;
+  }
+  .personal-settings-layout {
+    gap: 0.7rem;
+  }
+  .personal-settings-layout .personal-settings-nav {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .personal-settings-layout .personal-settings-nav a {
+    display: flex;
+    justify-content: center;
+    min-height: 44px;
+    text-align: center;
+    white-space: normal;
+    padding: 0.3rem;
+    font-size: 0.75rem;
+  }
+  .personal-settings-layout .personal-settings-nav a svg {
+    display: none;
+  }
+}

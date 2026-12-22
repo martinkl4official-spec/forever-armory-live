@@ -93,7 +93,7 @@ function SettingsPage() {
   return (
     <AppShell profile={journey.profile} active="settings">
       <div className="personal-page">
-        <header className="personal-heading">
+        <header className="personal-heading workspace-masthead">
           <h1>Settings</h1>
         </header>
         <div className="personal-settings-layout">
@@ -114,82 +114,93 @@ function SettingsPage() {
             {section === "appearance" && (
               <>
                 <h2 className="personal-section-title">Appearance</h2>
-                <Toggle
-                  label="Dark mode"
-                  detail="Switch between the dark lodge and light parchment palettes."
-                  checked={settings.theme === "dark"}
-                  onChange={changeTheme}
-                />
-                <Setting label="Visual quality">
-                  <select
-                    aria-label="Visual quality"
-                    value={settings.visualQuality}
-                    onChange={(e) =>
-                      update({ visualQuality: e.target.value as EclipseSettings["visualQuality"] })
-                    }
-                  >
-                    <option value="high">High</option>
-                    <option value="medium">Balanced</option>
-                    <option value="low">Battery saver</option>
-                  </select>
-                </Setting>
-                <Setting label="Accent color">
-                  <div className="personal-colors" role="radiogroup" aria-label="Accent color">
-                    {(Object.keys(accentColors) as EclipseAccent[]).map((color) => (
-                      <label className="personal-color" key={color} title={color}>
-                        <input
-                          type="radio"
-                          name="accent"
-                          value={color}
-                          aria-label={color}
-                          checked={settings.accent === color}
-                          onChange={() => update({ accent: color })}
-                        />
-                        <span style={{ "--swatch": accentColors[color] } as CSSProperties}>
-                          {settings.accent === color && (
-                            <Check size={15} strokeWidth={3} aria-hidden />
-                          )}
-                        </span>
-                      </label>
-                    ))}
-                  </div>
-                </Setting>
-                <Setting label="Layout density">
-                  <select
-                    aria-label="Layout density"
-                    value={settings.density}
-                    onChange={(e) =>
-                      update({ density: e.target.value as EclipseSettings["density"] })
-                    }
-                  >
-                    <option value="comfortable">Comfortable</option>
-                    <option value="compact">Compact</option>
-                  </select>
-                </Setting>
-                <Toggle
-                  label="Reduce motion"
-                  detail="Soften transitions and turn off decorative animation."
-                  checked={settings.preferReducedMotion}
-                  onChange={(v) => update({ preferReducedMotion: v })}
-                />
-                <Toggle
-                  label="Compact Home"
-                  detail="Use tighter spacing in your personal overview."
-                  checked={settings.compactHome}
-                  onChange={(v) => update({ compactHome: v })}
-                />
-                <Toggle
-                  label="Intelligence focus mode"
-                  detail="Dim decorative elements around game tools."
-                  checked={settings.focusMode}
-                  onChange={(v) => update({ focusMode: v })}
-                />
-                <Toggle
-                  label="Home shortcuts"
-                  detail="Show quick links on Home."
-                  checked={!settings.hideFab}
-                  onChange={(v) => update({ hideFab: !v })}
-                />
+                <section className="preference-group" aria-labelledby="pref-theme">
+                  <h3 id="pref-theme">Theme &amp; motion</h3>
+                  <Toggle
+                    label="Dark mode"
+                    detail="Switch between the dark lodge and light parchment palettes."
+                    checked={settings.theme === "dark"}
+                    onChange={changeTheme}
+                  />
+                  <Toggle
+                    label="Reduce motion"
+                    detail="Soften transitions and turn off decorative animation."
+                    checked={settings.preferReducedMotion}
+                    onChange={(v) => update({ preferReducedMotion: v })}
+                  />
+                </section>
+                <section className="preference-group" aria-labelledby="pref-display">
+                  <h3 id="pref-display">Display</h3>
+                  <Setting label="Visual quality">
+                    <select
+                      aria-label="Visual quality"
+                      value={settings.visualQuality}
+                      onChange={(e) =>
+                        update({
+                          visualQuality: e.target.value as EclipseSettings["visualQuality"],
+                        })
+                      }
+                    >
+                      <option value="high">High</option>
+                      <option value="medium">Balanced</option>
+                      <option value="low">Battery saver</option>
+                    </select>
+                  </Setting>
+                  <Setting label="Accent color">
+                    <div className="personal-colors" role="radiogroup" aria-label="Accent color">
+                      {(Object.keys(accentColors) as EclipseAccent[]).map((color) => (
+                        <label className="personal-color" key={color} title={color}>
+                          <input
+                            type="radio"
+                            name="accent"
+                            value={color}
+                            aria-label={color}
+                            checked={settings.accent === color}
+                            onChange={() => update({ accent: color })}
+                          />
+                          <span style={{ "--swatch": accentColors[color] } as CSSProperties}>
+                            {settings.accent === color && (
+                              <Check size={15} strokeWidth={3} aria-hidden />
+                            )}
+                          </span>
+                        </label>
+                      ))}
+                    </div>
+                  </Setting>
+                  <Setting label="Layout density">
+                    <select
+                      aria-label="Layout density"
+                      value={settings.density}
+                      onChange={(e) =>
+                        update({ density: e.target.value as EclipseSettings["density"] })
+                      }
+                    >
+                      <option value="comfortable">Comfortable</option>
+                      <option value="compact">Compact</option>
+                    </select>
+                  </Setting>
+                </section>
+                <section className="preference-group" aria-labelledby="pref-workspace">
+                  <h3 id="pref-workspace">Workspace</h3>
+                  <Toggle
+                    label="Compact Home"
+                    detail="Use tighter spacing in your personal overview."
+                    checked={settings.compactHome}
+                    onChange={(v) => update({ compactHome: v })}
+                  />
+                  <Toggle
+                    label="Intelligence focus mode"
+                    detail="Dim decorative elements around game tools."
+                    checked={settings.focusMode}
+                    onChange={(v) => update({ focusMode: v })}
+                  />
+                  <Toggle
+                    label="Home shortcuts"
+                    detail="Show quick links on Home."
+                    checked={!settings.hideFab}
+                    onChange={(v) => update({ hideFab: !v })}
+                  />
+                </section>
                 <div className="personal-setting-actions">
                   <button
                     type="button"

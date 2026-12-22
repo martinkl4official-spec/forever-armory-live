@@ -12,6 +12,7 @@
 @import "./styles/catalog.css";
 @import "./styles/armory-polish.css";
 @import "./styles/lodge.css";
+@import "./styles/workspace-evolution.css";
 
 @custom-variant dark (&:is(.dark *));
 
