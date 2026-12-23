@@ -214,8 +214,15 @@ export const fdbGetDungeonPicksFn = createServerFn({ method: "GET" })
     );
     const checked: FdbDungeonDetail[] = [];
     let unavailable = 0;
+    let truncated = false;
     const batchSize = 5;
+    const deadline = Date.now() + 20_000;
     for (let offset = 0; offset < eligible.length; offset += batchSize) {
+      if (Date.now() >= deadline) {
+        truncated = true;
+        unavailable += eligible.length - offset;
+        break;
+      }
       const batch = await Promise.all(
         eligible.slice(offset, offset + batchSize).map((instance) => fdbGetDungeon(instance.id)),
       );
@@ -230,6 +237,7 @@ export const fdbGetDungeonPicksFn = createServerFn({ method: "GET" })
       sources: indexDungeonDrops(checked, rankedIds, ranks.bis.class, data.level),
       unavailable,
       checked: checked.length,
+      truncated,
     };
   });
 

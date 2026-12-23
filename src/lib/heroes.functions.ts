@@ -126,18 +126,26 @@ export const addHero = createServerFn({ method: "POST" })
       return { ok: false, message: "Could not update your roster. Try again.", code: "error" };
     }
 
-    const isFirst = (count ?? 0) === 0;
-    const { data: row, error: insertError } = await supabase
-      .from("heroes")
-      .insert({
-        user_id: user.id,
-        first_name: character.name,
-        last_name: lastName,
-        is_primary: isFirst,
-        ...cacheFields(character),
-      })
-      .select(HERO_SELECT)
-      .single<HeroRow>();
+    const insertHero = (isPrimary: boolean) =>
+      supabase
+        .from("heroes")
+        .insert({
+          user_id: user.id,
+          first_name: character.name,
+          last_name: lastName,
+          is_primary: isPrimary,
+          ...cacheFields(character),
+        })
+        .select(HERO_SELECT)
+        .single<HeroRow>();
+
+    let { data: row, error: insertError } = await insertHero((count ?? 0) === 0);
+
+    // A primary-index race is not a duplicate character. The roster trigger, when
+    // applied, still marks the first surviving hero as primary.
+    if (insertError?.code === "23505" && /heroes_one_primary_per_user/i.test(insertError.message)) {
+      ({ data: row, error: insertError } = await insertHero(false));
+    }
 
     if (insertError) {
       if (insertError.code === "23505") {
@@ -146,8 +154,9 @@ export const addHero = createServerFn({ method: "POST" })
       console.error("Hero insert failed", insertError);
       return { ok: false, message: "Could not add that hero. Try again.", code: "error" };
     }
+    if (!row) return { ok: false, message: "Could not add that hero. Try again.", code: "error" };
 
-    if (isFirst) {
+    if (row.is_primary) {
       const { error: profileError } = await supabase
         .from("profiles")
         .update({ onboarding_done: true })
@@ -158,7 +167,7 @@ export const addHero = createServerFn({ method: "POST" })
     return { ok: true, hero: toHero(row) };
   });
 
-/** Current player's roster, primary first. */
+/** Current player's roster, primary first. A storage failure throws instead of looking empty. */
 export const listMyHeroes = createServerFn({ method: "GET" }).handler(async (): Promise<Hero[]> => {
   if (!isSupabaseConfigured()) return [];
   const supabase = getSupabaseServerClient();
@@ -175,7 +184,7 @@ export const listMyHeroes = createServerFn({ method: "GET" }).handler(async (): 
 
   if (error) {
     console.error("List heroes failed", error);
-    return [];
+    throw new Error("Roster unavailable.");
   }
   return (data ?? []).map(toHero);
 });
@@ -199,6 +208,15 @@ export const removeHero = createServerFn({ method: "POST" })
     const supabase = getSupabaseServerClient();
     const user = await getAuthUser(supabase);
     if (!user) return { ok: false, message: "Sign in to manage heroes." };
+
+    const rpc = await supabase.rpc("remove_hero", { p_hero_id: parsed.data.heroId });
+    if (!rpc.error && typeof rpc.data === "number") {
+      return { ok: true, remainingCount: rpc.data };
+    }
+    if (rpc.error && !/could not find the function|schema cache/i.test(rpc.error.message)) {
+      console.error("Hero remove failed", rpc.error);
+      return { ok: false, message: "Could not remove that hero. Try again." };
+    }
 
     const { data: existing, error: loadError } = await supabase
       .from("heroes")
@@ -339,6 +357,15 @@ export const setPrimaryHero = createServerFn({ method: "POST" })
     const supabase = getSupabaseServerClient();
     const user = await getAuthUser(supabase);
     if (!user) return { ok: false, message: "Sign in to manage heroes." };
+
+    const rpc = await supabase.rpc("set_primary_hero", { p_hero_id: parsed.data.heroId });
+    if (!rpc.error && typeof rpc.data === "number") {
+      return { ok: true, remainingCount: rpc.data };
+    }
+    if (rpc.error && !/could not find the function|schema cache/i.test(rpc.error.message)) {
+      console.error("Set primary failed", rpc.error);
+      return { ok: false, message: "Could not update primary hero." };
+    }
 
     const { data: existing, error: loadError } = await supabase
       .from("heroes")

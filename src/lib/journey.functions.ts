@@ -85,17 +85,20 @@ export const getJourneyState = createServerFn({ method: "GET" }).handler(
       if (profileRes.error) console.error("Profile load failed", profileRes.error);
       if (heroesRes.error) console.error("Hero count failed", heroesRes.error);
 
+      const rosterUnavailable = Boolean(heroesRes.error);
       return {
         configured: true,
         welcomeSeen,
         user,
         profile: profileRes.data ? toProfile(profileRes.data) : null,
-        heroCount: heroesRes.count ?? 0,
+        heroCount: rosterUnavailable ? 0 : (heroesRes.count ?? 0),
+        unavailable: rosterUnavailable || Boolean(profileRes.error),
       };
     } catch (error) {
-      // Paused/unreachable Supabase must not leave `/` spinning forever.
+      // A timeout or outage is not a signed-out session. Callers must not send the
+      // visitor to Welcome or first-run onboarding while their account still exists.
       console.error("Journey state unavailable", error);
-      return { ...empty, configured: true };
+      return { ...empty, configured: true, unavailable: true };
     }
   },
 );
@@ -154,7 +157,15 @@ export const signIn = createServerFn({ method: "POST" })
   });
 
 export const signOut = createServerFn({ method: "POST" }).handler(async () => {
-  // Clear the welcome cookie so Sign out returns to the Start Journey screen.
+  if (isSupabaseConfigured()) {
+    const { error } = await getSupabaseServerClient().auth.signOut();
+    if (error) {
+      console.error("Sign out failed", error);
+      return { ok: false as const, message: "Could not sign out. Try again." };
+    }
+  }
+
+  // Clear the welcome cookie only after the session actually ended.
   setCookie(WELCOME_COOKIE, "", {
     path: "/",
     maxAge: 0,
@@ -162,10 +173,5 @@ export const signOut = createServerFn({ method: "POST" }).handler(async () => {
     httpOnly: true,
     secure: process.env["NODE_ENV"] === "production",
   });
-
-  if (isSupabaseConfigured()) {
-    const { error } = await getSupabaseServerClient().auth.signOut();
-    if (error) console.error("Sign out failed", error);
-  }
   return { ok: true as const };
 });

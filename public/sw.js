@@ -1,5 +1,7 @@
 /* Forever Armory service worker — keep the shell fast, keep character data fresh. */
-const SHELL_CACHE = "fa-shell-rebirth-3";
+const SHELL_CACHE = "fa-shell-rebirth-4";
+const ASSET_CACHE = "fa-assets-rebirth-4";
+const ASSET_LIMIT = 80;
 const SHELL_URLS = ["/offline.html", "/manifest.webmanifest", "/icons/rebirth-192.png", "/icons/rebirth-apple.png"];
 
 self.addEventListener("install", (event) => {
@@ -16,7 +18,11 @@ self.addEventListener("activate", (event) => {
   event.waitUntil(
     (async () => {
       const keys = await caches.keys();
-      await Promise.all(keys.filter((key) => key.startsWith("fa-") && key !== SHELL_CACHE).map((key) => caches.delete(key)));
+      await Promise.all(
+        keys
+          .filter((key) => key.startsWith("fa-") && key !== SHELL_CACHE && key !== ASSET_CACHE)
+          .map((key) => caches.delete(key)),
+      );
       await self.clients.claim();
     })(),
   );
@@ -80,13 +86,23 @@ async function networkFirstNavigation(request) {
   }
 }
 
+async function trimAssetCache(cache) {
+  const keys = await cache.keys();
+  const extra = keys.length - ASSET_LIMIT;
+  if (extra <= 0) return;
+  await Promise.all(keys.slice(0, extra).map((request) => cache.delete(request)));
+}
+
 async function cacheFirstAsset(request) {
-  const cache = await caches.open(SHELL_CACHE);
+  const cache = await caches.open(ASSET_CACHE);
   const cached = await cache.match(request);
   if (cached) return cached;
   try {
     const fresh = await fetch(request);
-    if (fresh.ok) cache.put(request, fresh.clone());
+    if (fresh.ok) {
+      await cache.put(request, fresh.clone());
+      await trimAssetCache(cache);
+    }
     return fresh;
   } catch {
     return cached || Response.error();

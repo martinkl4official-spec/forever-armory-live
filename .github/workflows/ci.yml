@@ -1,0 +1,23 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci
+      - run: npx tsc --noEmit --pretty false
+      - run: npx vitest run
+      - run: npx vite build
+      - name: Record artifact identity
+        run: |
+          echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
+          node -e "const fs=require('fs'); const dir='.output/public/assets'; if(!fs.existsSync(dir)) process.exit(0); for (const name of fs.readdirSync(dir).filter(n=>n.endsWith('.js')).sort()) { const size=fs.statSync(dir+'/'+name).size; if (size>200000) console.log(name, size); }"

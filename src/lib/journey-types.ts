@@ -63,4 +63,6 @@ export interface JourneyState {
   user: AuthUser | null;
   profile: Profile | null;
   heroCount: number;
+  /** True when auth or roster storage could not be read. Not the same as signed out or an empty roster. */
+  unavailable?: boolean;
 }

@@ -5,7 +5,8 @@ import { CopyToast, useCopyToast } from "@/components/eclipse/CopyToast";
 import { copyText } from "@/lib/eclipse-clipboard";
 import { Input } from "@/components/ui/input";
 import { CLASS_LABEL } from "@/components/intelligence/intel-utils";
-import { coveredLearningClasses, loadLearningClass } from "@/lib/learning/corpus";
+import { loadLearningClassAsync } from "@/lib/learning/load-class";
+import type { LearningClassData } from "@/lib/learning/types";
 import {
   filterLearningAbilities,
   findLearningTarget,
@@ -126,7 +127,21 @@ export function LearningRoom({
   const [manual, setManual] = useState<{ spell: string | undefined; id: string | null } | null>(
     null,
   );
-  const corpus = loadLearningClass(classSlug);
+  const [corpus, setCorpus] = useState<LearningClassData | null | undefined>(undefined);
+  useEffect(() => {
+    let cancelled = false;
+    setCorpus(undefined);
+    void loadLearningClassAsync(classSlug)
+      .then((loaded) => {
+        if (!cancelled) setCorpus(loaded);
+      })
+      .catch(() => {
+        if (!cancelled) setCorpus(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [classSlug]);
   const heroLevel = hero?.level ?? null;
   const canFilterLevel = heroLevel != null;
   const view = canFilterLevel ? levelView : "all";
@@ -135,9 +150,7 @@ export function LearningRoom({
   const items = filterLearningAbilities(abilities, { search, view, heroLevel, spell });
   const openId = manual && manual.spell === spell ? manual.id : (target?.ability.id ?? null);
   const heroClass = hero?.className ? classNameToSlug(hero.className) : null;
-  const covered = coveredLearningClasses()
-    .map((slug) => CLASS_LABEL[slug])
-    .join(", ");
+  const covered = FOREVER_CLASS_SLUGS.map((slug) => CLASS_LABEL[slug]).join(", ");
 
   useEffect(() => {
     if (!spell) return;
@@ -189,7 +202,6 @@ export function LearningRoom({
                 {FOREVER_CLASS_SLUGS.map((slug) => (
                   <option key={slug} value={slug}>
                     {CLASS_LABEL[slug]}
-                    {loadLearningClass(slug) ? "" : " — no local spells"}
                   </option>
                 ))}
               </select>
@@ -261,7 +273,8 @@ export function LearningRoom({
               />
             </label>
           </header>
-          {!corpus && (
+          {corpus === undefined && <p role="status">Loading the local spellbook…</p>}
+          {corpus === null && (
             <p role="status">
               No local spellbook for {CLASS_LABEL[classSlug]} yet. Checked-in spellbooks: {covered}.
             </p>

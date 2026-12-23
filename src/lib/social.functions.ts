@@ -462,6 +462,9 @@ export const sendPlayInvite = createServerFn({ method: "POST" })
     });
 
     if (error) {
+      if (error.code === "23505") {
+        return { ok: false, message: "There’s already an open play invite with this friend." };
+      }
       // RLS blocks non-friends with a policy violation.
       console.error("Play invite insert failed", error);
       return {
