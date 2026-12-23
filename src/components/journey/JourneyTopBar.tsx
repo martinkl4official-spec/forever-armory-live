@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { ChevronDown, Compass, GraduationCap, Search, Settings, UserRound } from "lucide-react";
 
@@ -21,11 +21,13 @@ export function JourneyTopBar({
   active,
   socialBadge = 0,
   hero,
+  accountPortrait,
 }: {
   profile: Profile | null;
   active?: AppArea;
   socialBadge?: number;
   hero?: string | undefined;
+  accountPortrait?: ReactNode;
 }) {
   const routeHero = useRouterState({
     select: ({ location }) => {
@@ -39,7 +41,7 @@ export function JourneyTopBar({
     <header className="rb-bar">
       <div className="rb-bar-inner">
         <Link to="/app" viewTransition aria-label="Forever Armory home">
-          <BrandMark />
+          <BrandMark subtitle={active === "home" ? "Project Azeroth" : undefined} />
         </Link>
         {active && <AppTabs active={active} socialBadge={socialBadge} hero={learningHero} />}
         <div className="rb-bar-actions">
@@ -70,6 +72,7 @@ export function JourneyTopBar({
             <DialogTrigger asChild>
               <button type="button" className="rb-account" aria-label="Open account menu">
                 <UserRound size={16} aria-hidden />
+                {accountPortrait && <span className="rb-account-art">{accountPortrait}</span>}
                 <span>{profile?.username ?? "Account"}</span>
                 <ChevronDown size={13} aria-hidden />
               </button>

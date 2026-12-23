@@ -12,6 +12,7 @@ export function AppShell({
   wide = false,
   className,
   hero,
+  accountPortrait,
 }: {
   profile: Profile | null;
   active: AppArea;
@@ -20,13 +21,20 @@ export function AppShell({
   wide?: boolean;
   className?: string;
   hero?: string | undefined;
+  accountPortrait?: ReactNode;
 }) {
   return (
     <div className={cn("rb-shell eclipse-root", className)}>
       <a href="#eclipse-main" className="eclipse-skip-link">
         Skip to content
       </a>
-      <JourneyTopBar profile={profile} active={active} socialBadge={socialBadge} hero={hero} />
+      <JourneyTopBar
+        profile={profile}
+        active={active}
+        socialBadge={socialBadge}
+        hero={hero}
+        accountPortrait={accountPortrait}
+      />
       <main className={cn("rb-content", wide && "is-wide")} id="eclipse-main" tabIndex={-1}>
         {children}
       </main>

@@ -16,10 +16,7 @@
 
 .home-lodge .home-camp-layout {
   grid-template-areas: "scene" "roster" "shortcuts";
-  background-position:
-    center,
-    center,
-    43% 35%;
+  background: radial-gradient(ellipse at 29% 15%, #27302d, #171d19 62%, #141815);
 }
 
 .home-lodge .home-camp {
@@ -214,16 +211,9 @@
 @media (min-width: 850px) {
   .home-lodge .home-camp-layout {
     grid-template-areas: "scene roster" "shortcuts roster";
-    background-position:
-      center,
-      center,
-      center 46%;
   }
   .home-lodge .home-camp-roster {
     background: linear-gradient(90deg, transparent, #19201991 40%, #171e18c9);
-  }
-  .home-lodge .home-camp-lineup {
-    min-height: clamp(22rem, 54svh, 42rem);
   }
   .home-roster-jump {
     display: none;
@@ -290,9 +280,6 @@
 }
 
 @media (max-width: 849px) {
-  .home-lodge .home-camp-lineup {
-    min-height: clamp(13rem, 36svh, 20rem);
-  }
   .home-lodge .home-camp-selection {
     padding: 0.9rem;
   }
@@ -366,5 +353,749 @@
   }
   .personal-settings-layout .personal-settings-nav a svg {
     display: none;
+  }
+}
+/* One selected figure, with the roster as the hero selector. */
+.home-showcase-art {
+  position: relative;
+  min-height: clamp(17rem, 55svh, 36rem);
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+}
+
+.home-archetype-scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 380ms ease;
+}
+
+.home-camp[data-archetype-background] .home-archetype-scene {
+  opacity: 1;
+}
+
+.home-archetype-background {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center bottom;
+  mask-image: linear-gradient(to bottom, #000 81%, transparent);
+}
+
+.home-archetype-character {
+  position: absolute;
+  width: 82%;
+  height: 84%;
+  inset: 4% 9% auto;
+  object-fit: contain;
+  object-position: center bottom;
+  filter: drop-shadow(0.35rem 0.6rem 0.7rem #0a110d85);
+  opacity: 0;
+  transition: opacity 330ms ease;
+}
+
+.home-camp[data-archetype] .home-archetype-character {
+  opacity: 1;
+}
+
+.home-showcase-fallback {
+  z-index: 1;
+  width: min(45%, 16rem);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 1.15rem;
+  color: #d3b47e;
+  background: #19221c;
+  box-shadow: inset 0 0 0 1px #d5b98352;
+}
+
+.home-showcase-fallback[data-full] {
+  position: absolute;
+  inset: 5% 10% 12%;
+  width: auto;
+  height: auto;
+  aspect-ratio: auto;
+  background: transparent;
+  box-shadow: none;
+}
+
+.home-showcase-fallback img {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: contain;
+  border-radius: inherit;
+}
+
+.home-showcase-fallback svg {
+  width: 35%;
+  height: auto;
+}
+
+.home-roster-avatar:has(img[data-artwork]) {
+  background: radial-gradient(at 55% 22%, #344f62, #1d2730 65%);
+}
+
+.home-roster-avatar img[data-artwork] {
+  object-position: center top;
+  transform: scale(2.5);
+  transform-origin: 55% 0%;
+}
+
+@media (min-width: 850px) {
+  .home-archetype-background {
+    mask-image:
+      linear-gradient(to bottom, #000 81%, transparent),
+      linear-gradient(to right, #000 81%, transparent);
+    mask-composite: intersect;
+  }
+}
+@media (max-width: 849px) {
+  .home-showcase-art {
+    min-height: clamp(14rem, 39svh, 24rem);
+  }
+}
+.home-lodge[data-compact="true"] .home-showcase-art {
+  min-height: clamp(13rem, 34svh, 20rem);
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(.home-archetype-scene, .home-archetype-character) {
+    transition: none;
+  }
+}
+:root[data-eclipse-motion="reduce"] :is(.home-archetype-scene, .home-archetype-character) {
+  transition: none;
+}
+.home-armory-shell {
+  --home-gold: #efc783;
+  --home-edge: #a18355;
+  --home-gold-highlight: #ffe4a8;
+  background: #070b0c;
+}
+.home-armory-shell .rb-content.is-wide {
+  max-width: 110rem;
+}
+.home-armory-shell .home-camp-layout {
+  grid-template-areas: "scene" "roster";
+  color: #f7ecdb;
+  background: radial-gradient(at 57% 35%, #142024, #05090b 80%);
+  border: 1px solid var(--home-edge);
+  border-radius: clamp(1rem, 2.4vw, 2.4rem);
+}
+.home-armory-shell .home-camp-selection {
+  display: grid;
+  align-content: center;
+  justify-content: stretch;
+  gap: clamp(0.85rem, 1.65vw, 1.5rem);
+  min-width: 0;
+  position: relative;
+  padding: clamp(1rem, 3vw, 3.2rem);
+}
+.home-armory-shell .home-camp-selection h2 {
+  color: var(--home-gold);
+  font-size: clamp(1.9rem, 3.05vw, 3.65rem);
+  font-variant: small-caps;
+  text-shadow: 0 2px 6px #000;
+  overflow-wrap: anywhere;
+}
+.home-hero-stats,
+.home-hero-actions {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(0.35rem, 0.85vw, 1rem);
+}
+.home-hero-stats > div,
+.home-hero-actions > a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: clamp(4.2rem, 7vw, 6.3rem);
+  text-align: center;
+  padding: 0.38rem 0.2rem;
+  gap: 0.28rem;
+  border: 1px solid #e8cba135;
+  border-radius: 0.85rem;
+  background: linear-gradient(155deg, #121b20ae, #080d0eea);
+  overflow-wrap: anywhere;
+}
+.home-hero-stats svg,
+.home-hero-actions svg,
+.home-next-steps svg {
+  color: var(--home-gold);
+  flex-shrink: 0;
+}
+.home-hero-stats dt {
+  order: 2;
+  font-size: 0.73rem;
+  color: #cec6bc;
+}
+.home-hero-stats dd {
+  font-weight: 700;
+  font-size: clamp(0.72rem, 1vw, 1rem);
+}
+.home-hero-actions > a {
+  min-height: clamp(4rem, 6.8vw, 6rem);
+  border-color: #b98d55a0;
+  background: linear-gradient(145deg, #62452041, #131819ef 76%);
+  font-size: 0.83rem;
+}
+.home-hero-actions > a:hover,
+.home-next-steps > a:hover {
+  border-color: var(--home-gold);
+  background-color: #39281d;
+}
+.home-armory-shell .home-camp-selection .home-feature-action {
+  width: min(100%, 16rem);
+  color: #fff7e7;
+  border: 1px solid #ffe2a0;
+  background:
+    radial-gradient(ellipse at 48% -15%, #e8ad57b0, transparent 70%),
+    linear-gradient(#a56a24, #5e3714 54%, #8d561d);
+  box-shadow:
+    inset 0 0 0.65rem #efb75c,
+    0 0 1rem #c380324f;
+}
+.home-armory-shell .home-camp-roster {
+  background:
+    radial-gradient(ellipse at 95% 100%, #131b21 0%, transparent 58%),
+    linear-gradient(150deg, #080d10, #05090b 72%);
+}
+.home-armory-shell .home-roster-heading h2 {
+  color: #f6dbac;
+  font-variant: small-caps;
+  font-size: clamp(1.18rem, 1.8vw, 1.75rem);
+}
+.home-armory-shell .home-camp-roster button {
+  min-height: 4.2rem;
+  border: 1px solid #dcbb8c36;
+  background: linear-gradient(145deg, #171c1c, #0d1112);
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  transition:
+    border-color 180ms ease,
+    background-color 180ms ease,
+    box-shadow 180ms ease;
+}
+.home-armory-shell .home-camp-roster button[aria-pressed="true"] {
+  border-color: #ffda92;
+  background:
+    radial-gradient(ellipse at 77% 110%, #a06a3761, transparent 68%),
+    linear-gradient(130deg, #2d2114, #151410 70%);
+  box-shadow:
+    inset 0 0 0 1px #ffd087a6,
+    inset 0 0 1.1rem #e3a04d9a,
+    0 0 0.85rem #b3723c77;
+}
+.home-armory-shell .home-roster-avatar {
+  width: clamp(2.5rem, 4.3vw, 4.65rem);
+}
+.home-armory-shell .home-roster-details strong {
+  font-size: clamp(0.86rem, 1.2vw, 1.1rem);
+}
+.home-next-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.85rem;
+  margin-top: 1rem;
+  padding: clamp(0.85rem, 1.4vw, 1.4rem);
+  border: 1px solid var(--home-edge);
+  border-radius: clamp(1rem, 2.4vw, 2rem);
+  background:
+    radial-gradient(ellipse at left top, #3023186b, transparent 36%),
+    linear-gradient(150deg, #14191a, #070a0c);
+  color: #f7ecdb;
+}
+.home-next-steps header,
+.home-next-steps > a {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+.home-next-steps header {
+  grid-column: 1 / -1;
+}
+.home-next-steps h2 {
+  font: 1.45rem var(--font-display);
+  color: #f6dbac;
+}
+.home-next-steps p,
+.home-next-steps small {
+  color: #cbc3b8;
+  font-size: 0.82rem;
+}
+.home-next-steps > a {
+  border: 1px solid #dcbb8c50;
+  border-radius: 0.85rem;
+  padding: 0.65rem;
+  min-height: 4rem;
+  background: #ffffff06;
+}
+.home-next-steps .home-step-copy {
+  flex: 1;
+  min-width: 0;
+}
+.home-next-steps strong,
+.home-next-steps small {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.home-armory-shell .home-shortcuts a {
+  color: #ddd0bc;
+}
+
+@media (min-width: 1000px) {
+  .home-armory-shell.rb-shell {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .home-armory-shell.rb-shell .rb-bar {
+    border-right: 0;
+    border-bottom: 1px solid #ad8b5655;
+    background: #080c0e;
+    color: #f7ecdb;
+  }
+  .home-armory-shell.rb-shell .rb-bar-inner {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    height: auto;
+    min-height: clamp(4.4rem, 5vw, 5.2rem);
+    padding: 0 clamp(0.85rem, 2.65vw, 2.8rem);
+  }
+  .home-armory-shell.rb-shell .rb-nav,
+  .home-armory-shell.rb-shell .rb-bar-actions {
+    display: flex;
+    align-items: center;
+    margin: 0;
+  }
+  .home-armory-shell.rb-shell .rb-nav a {
+    min-height: clamp(3.55rem, 4.35vw, 4.55rem);
+    padding-inline: clamp(0.55rem, 1.5vw, 1.65rem);
+    color: #d7d1c9;
+  }
+  .home-armory-shell.rb-shell .rb-nav a[data-selected="true"] {
+    color: #ffe2a5;
+    background: radial-gradient(ellipse at bottom, #af72265c, transparent 75%);
+    box-shadow: inset 0 -2px #eac280;
+  }
+  .home-armory-shell.rb-shell .rb-icon-button span {
+    display: none;
+  }
+  .home-armory-shell.rb-shell :is(.rb-icon-button, .rb-account) {
+    width: auto;
+    color: #f7ecdb;
+  }
+  .home-armory-shell .rb-content.is-wide {
+    padding: clamp(1rem, 1.8vw, 1.875rem) clamp(0.9rem, 1.2vw, 1.25rem);
+  }
+  .home-armory-shell .home-camp-layout {
+    grid-template-areas: "scene roster";
+    grid-template-columns: minmax(0, 2.82fr) minmax(14rem, 1fr);
+  }
+  .home-armory-shell .home-camp {
+    display: grid;
+    grid-template-columns: minmax(0, 0.94fr) minmax(0, 1.06fr);
+    min-height: clamp(30rem, 68vh, 46rem);
+  }
+  .home-armory-shell .home-showcase-art {
+    grid-area: 1 / 1 / 2 / 3;
+    min-height: 100%;
+  }
+  .home-armory-shell .home-camp-selection {
+    grid-area: 1 / 1;
+  }
+  .home-armory-shell .home-archetype-background {
+    mask-image: none;
+  }
+  .home-armory-shell .home-archetype-scene::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      90deg,
+      #070c0efb,
+      #070c0edc 26%,
+      transparent 52%,
+      transparent 88%,
+      #080d0e 100%
+    );
+    pointer-events: none;
+  }
+  .home-armory-shell .home-archetype-character {
+    width: 58%;
+    height: 96%;
+    inset: 2% 2% auto auto;
+  }
+  .home-armory-shell .home-showcase-fallback {
+    justify-self: end;
+    margin-inline-end: 9%;
+  }
+  .home-armory-shell .home-showcase-fallback[data-full] {
+    inset-inline-start: 44%;
+  }
+  .home-armory-shell .home-camp-roster {
+    border-inline-start: 1px solid #c5a67822;
+  }
+  .home-next-steps {
+    grid-template-columns: minmax(0, 0.8fr) repeat(3, minmax(0, 1fr));
+  }
+  .home-next-steps header {
+    grid-column: auto;
+  }
+}
+@media (max-width: 999px) {
+  .home-armory-shell .home-camp-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .home-armory-shell .home-roster-jump {
+    display: inline-flex;
+  }
+  .home-armory-shell .home-camp-selection {
+    margin-top: -0.5rem;
+  }
+}
+@media (max-width: 600px) {
+  .home-next-steps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.home-armory-shell .home-lodge {
+  gap: 0.9rem;
+}
+.home-armory-shell .home-next-steps {
+  margin-top: 0;
+}
+.home-armory-shell .home-roster-jump {
+  order: 2;
+}
+@media (min-width: 1000px) {
+  .home-armory-shell.rb-shell .rb-bar-inner {
+    max-width: none;
+  }
+  .home-armory-shell .home-camp {
+    align-content: stretch;
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .home-armory-shell .home-showcase-art {
+    align-self: stretch;
+  }
+  .home-armory-shell .home-archetype-character {
+    width: 61%;
+    height: 95%;
+  }
+  .home-armory-shell .home-archetype-background {
+    inset-inline-start: 18%;
+    width: 82%;
+    object-position: center 62%;
+    mask-image: linear-gradient(90deg, transparent, #000 18%);
+  }
+  .home-hero-actions svg {
+    width: 2rem;
+    height: 2rem;
+  }
+}
+@media (max-width: 600px) {
+  .home-armory-shell .home-showcase-art {
+    min-height: clamp(13.5rem, 32svh, 21rem);
+  }
+  .home-armory-shell .home-camp-selection .home-feature-action {
+    width: auto;
+  }
+}
+.home-armory-shell .rb-brand-name small {
+  display: none;
+}
+.home-armory-shell.rb-shell .rb-account .rb-account-art {
+  display: none;
+}
+.home-hero-identity {
+  position: relative;
+  min-width: 0;
+}
+.home-identity-crest {
+  display: none;
+}
+.home-hero-identity .home-hero-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.65rem;
+  color: #d2ccc3;
+}
+.home-hero-meta svg,
+.home-roster-details small svg {
+  color: var(--home-gold);
+  flex-shrink: 0;
+}
+.home-hero-meta span + span::before {
+  content: "•";
+  margin-right: 0.65rem;
+  color: #b59567;
+}
+.home-art-credit {
+  position: absolute;
+  z-index: 1;
+  inset: auto 0.8rem 0.35rem auto;
+  font-size: 0.69rem;
+  color: #d3c2a7;
+  background: #080d10d9;
+  padding: 0.1rem 0.35rem;
+  border-radius: 0.3rem;
+}
+.home-armory-shell .home-roster-details small {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  color: #d1c8b9;
+}
+.home-armory-shell .home-roster-heading .home-camp-add {
+  min-height: 2.85rem;
+  padding-inline: 1rem;
+  color: #ffe3af;
+  border-color: #b8945e;
+  background: radial-gradient(ellipse at bottom, #9a6b3446, #0b1014 70%);
+}
+.home-armory-shell .home-camp-roster .home-roster-avatar {
+  border-radius: 0.8rem;
+  border: 1px solid #b8945e91;
+}
+.home-armory-shell .home-camp-roster button:hover {
+  border-color: #b8945e;
+}
+.home-armory-shell .home-camp-roster button[aria-pressed="true"] > svg {
+  fill: #bd8644;
+  color: var(--home-gold-highlight);
+}
+.home-step-emblem,
+.home-step-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+}
+.home-step-emblem {
+  width: 3.4rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, #221910, #62432270 58%, transparent 72%);
+}
+.home-step-icon {
+  width: 3.2rem;
+  aspect-ratio: 1;
+  border: 1px solid #a1835570;
+  border-radius: 0.8rem;
+  background: radial-gradient(ellipse at bottom, #76512d57, #181c1d 68%);
+  background-position: center;
+  background-size: cover;
+  position: relative;
+  overflow: hidden;
+}
+.home-step-icon img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.home-armory-shell .home-camp-roster .home-roster-avatar img[data-artwork] {
+  transform: scale(3.2);
+}
+@media (max-width: 999px) {
+  .home-armory-shell .home-camp-roster ul {
+    max-height: none;
+    overflow: visible;
+  }
+}
+@media (min-width: 1000px) {
+  .home-armory-shell.rb-shell .rb-bar-inner {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+  .home-armory-shell.rb-shell .rb-nav {
+    justify-self: center;
+    width: min(100%, 51rem);
+  }
+  .home-armory-shell.rb-shell .rb-nav a {
+    flex: 1;
+    justify-content: center;
+    border-inline-start: 1px solid #a48a6220;
+  }
+  .home-armory-shell.rb-shell .rb-nav .rb-learning-sidebar {
+    display: none;
+  }
+  .home-armory-shell.rb-shell .rb-learning-compact {
+    display: inline-flex;
+  }
+  .home-armory-shell .rb-brand {
+    gap: clamp(0.65rem, 1.35vw, 1.4rem);
+    color: var(--home-gold-highlight);
+  }
+  .home-armory-shell .rb-brand img {
+    width: clamp(2.6rem, 3.55vw, 3.65rem);
+    height: auto;
+    border-radius: 50%;
+    border: 1px solid #e8b45a;
+    box-shadow:
+      inset 0 0 0 3px #8a693b,
+      0 0 0.6rem #9a69284a;
+  }
+  .home-armory-shell .rb-brand-name {
+    font-size: clamp(0.92rem, 1.3vw, 1.36rem);
+    text-transform: uppercase;
+    line-height: 1.12;
+  }
+  .home-armory-shell .rb-brand-name small {
+    display: block;
+    font: 400 0.64rem var(--font-sans);
+    letter-spacing: 0.12em;
+    color: #bdb1a3;
+  }
+  .home-armory-shell .rb-nav a > svg {
+    width: clamp(1rem, 1.55vw, 1.5rem);
+    height: auto;
+  }
+  .home-armory-shell .rb-nav a {
+    border-radius: 0 0 0.35rem 0.35rem;
+  }
+  .home-armory-shell.rb-shell .rb-nav a[data-selected="true"] {
+    box-shadow:
+      inset 0 -2px #efc783,
+      0 0.34rem 0.85rem -0.45rem #e4a957;
+  }
+  .home-armory-shell.rb-shell .rb-account {
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+  .home-armory-shell.rb-shell .rb-account:has(.rb-account-art) > svg:first-child {
+    display: none;
+  }
+  .home-armory-shell.rb-shell .rb-account .rb-account-art {
+    display: block;
+  }
+  .home-armory-shell .rb-account-art .home-roster-avatar {
+    display: grid;
+    width: clamp(2rem, 3vw, 3rem);
+    border-radius: 50%;
+    border: 1px solid #bb9459;
+  }
+  .home-armory-shell .home-camp-selection {
+    padding-inline: clamp(1.25rem, 3vw, 3.2rem) clamp(0.7rem, 1.4vw, 1.5rem);
+    padding-block-start: calc(clamp(1rem, 3vw, 3.2rem) + 1.45rem);
+    gap: clamp(1rem, 1.55vw, 1.65rem);
+  }
+  .home-hero-identity {
+    padding-inline-start: clamp(1rem, 3.45vw, 3.65rem);
+  }
+  .home-identity-crest {
+    display: block;
+    position: absolute;
+    inset: -2.35rem auto auto -1.25rem;
+    width: clamp(4rem, 8vw, 8.5rem);
+    height: auto;
+    color: #b98d52;
+    opacity: 0.16;
+    pointer-events: none;
+  }
+  .home-armory-shell .home-hero-identity h2 {
+    position: relative;
+    font-size: clamp(2rem, 3.38vw, 3.72rem);
+  }
+  .home-armory-shell .home-hero-identity .home-hero-meta {
+    font-size: clamp(0.92rem, 1.3vw, 1.35rem);
+    margin-top: 0.75rem;
+  }
+  .home-hero-stats,
+  .home-hero-actions {
+    max-width: 29.25rem;
+  }
+  .home-hero-stats > div {
+    min-height: clamp(5.15rem, 7.15vw, 7.5rem);
+  }
+  .home-hero-stats dt {
+    font-size: clamp(0.72rem, 0.9vw, 0.95rem);
+  }
+  .home-hero-stats dd {
+    font-size: clamp(0.84rem, 1.15vw, 1.25rem);
+  }
+  .home-hero-stats svg,
+  .home-hero-actions svg {
+    width: clamp(1.55rem, 2.4vw, 2.5rem);
+    height: auto;
+    margin-bottom: 0.15rem;
+    filter: drop-shadow(0 2px 3px #a9763442);
+  }
+  .home-hero-actions > a {
+    min-height: clamp(4.65rem, 6.85vw, 7.15rem);
+    font-size: clamp(0.85rem, 1.08vw, 1.16rem);
+    gap: 0.55rem;
+  }
+  .home-armory-shell .home-camp-selection .home-feature-action {
+    width: min(100%, 17.9rem);
+    min-height: clamp(3.1rem, 3.48vw, 3.6rem);
+    font-size: clamp(0.98rem, 1.29vw, 1.36rem);
+    justify-content: center;
+    position: relative;
+  }
+  .home-armory-shell .home-feature-action svg {
+    position: absolute;
+    inset-inline-end: 1.25rem;
+  }
+  .home-armory-shell .home-roster-heading {
+    padding-bottom: 0.75rem;
+    margin-bottom: 1.3rem;
+  }
+  .home-armory-shell .home-camp-roster ul {
+    gap: clamp(0.46rem, 0.83vw, 0.9rem);
+    max-height: calc(clamp(30rem, 68vh, 46rem) - 7.6rem);
+    scrollbar-gutter: stable;
+  }
+  .home-armory-shell .home-camp-roster button {
+    min-height: clamp(4.4rem, 5.65vw, 6rem);
+    padding: 0.5rem 0.7rem;
+    gap: clamp(0.65rem, 1.3vw, 1.4rem);
+  }
+  .home-armory-shell .home-camp-roster .home-roster-avatar {
+    width: clamp(3rem, 4.65vw, 4.9rem);
+  }
+  .home-armory-shell .home-roster-details strong {
+    font-size: clamp(0.94rem, 1.2vw, 1.25rem);
+  }
+  .home-armory-shell .home-roster-details small {
+    font-size: clamp(0.75rem, 0.93vw, 0.98rem);
+  }
+  .home-next-steps {
+    grid-template-columns: minmax(0, 0.9fr) repeat(3, minmax(0, 1fr));
+    min-height: clamp(6.7rem, 8.6vw, 9.1rem);
+    gap: clamp(0.65rem, 1.55vw, 1.7rem);
+  }
+  .home-next-steps > a {
+    min-height: clamp(4.65rem, 6vw, 6.35rem);
+    padding: 0.55rem 0.65rem;
+    gap: clamp(0.65rem, 1.1vw, 1.1rem);
+  }
+  .home-step-icon {
+    width: clamp(2.6rem, 4.8vw, 5rem);
+  }
+  .home-step-emblem {
+    width: clamp(3.25rem, 4.5vw, 4.75rem);
+  }
+  .home-next-steps h2 {
+    font-size: clamp(1.25rem, 1.75vw, 1.85rem);
+  }
+  .home-next-steps strong {
+    font-size: clamp(0.9rem, 1.05vw, 1.15rem);
+  }
+  .home-next-steps p,
+  .home-next-steps small {
+    font-size: clamp(0.76rem, 0.98vw, 1.02rem);
   }
 }
