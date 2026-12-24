@@ -8,6 +8,7 @@ import { ScrollText, Search as SearchIcon, UserX } from "lucide-react";
 import { PublicHeader } from "@/components/journey/PublicHeader";
 import { ArmoryLoading, CharacterArmory } from "@/components/wow/CharacterArmory";
 import { SearchBar } from "@/components/wow/SearchBar";
+import { withPreviousPortrait } from "@/lib/character-portrait";
 import { getArmoryStatus, lookupCharacter } from "@/lib/characters.functions";
 import { loadRecentLookups, pushRecentLookup, type RecentLookup } from "@/lib/eclipse-recents";
 import { SAMPLE_CHARACTERS } from "@/lib/sample-characters";
@@ -79,13 +80,10 @@ function Index() {
     queryClient.setQueryData<LookupResult>(queryKey, (previous) => ({
       ...next,
       character: {
-        ...next.character,
-        renderUrl:
-          next.character.renderUrl ??
-          (previous?.status === "ok" ? previous.character.renderUrl : undefined),
-        avatarUrl:
-          next.character.avatarUrl ??
-          (previous?.status === "ok" ? previous.character.avatarUrl : undefined),
+        ...withPreviousPortrait(
+          next.character,
+          previous?.status === "ok" ? previous.character : undefined,
+        ),
         professions:
           next.character.professions ??
           (previous?.status === "ok" ? previous.character.professions : undefined),

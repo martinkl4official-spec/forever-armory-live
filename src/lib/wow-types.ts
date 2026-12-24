@@ -120,6 +120,7 @@ export interface Character {
   /** Official Blizzard Forever render (main-raw), when character-media is available. */
   renderUrl?: string | undefined;
   avatarUrl?: string | undefined;
+  usesPreviousPortrait?: boolean | undefined;
   items: EquippedItem[];
 }
 

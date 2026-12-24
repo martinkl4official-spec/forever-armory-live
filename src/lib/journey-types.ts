@@ -15,6 +15,7 @@ export interface Hero {
   firstName: string;
   lastName: string;
   race: string | null;
+  gender?: "male" | "female" | null;
   className: string | null;
   spec: string | null;
   faction: Character["faction"] | null;

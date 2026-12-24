@@ -30,6 +30,7 @@ import { ProgressRing } from "@/components/eclipse/ProgressRing";
 import { ShareBuildCard } from "@/components/eclipse/ShareBuildCard";
 import { TipTone } from "@/components/eclipse/TipTone";
 import { AppShell } from "@/components/eclipse/AppShell";
+import { ArmoryMasthead } from "@/components/eclipse/ArmoryMasthead";
 import "@/styles/intel-rebirth.css";
 import { TalentCalculator } from "@/components/intelligence/TalentCalculator";
 import { WowheadItemLink } from "@/components/intelligence/WowheadItemLink";
@@ -354,8 +355,7 @@ function IntelligencePage() {
   return (
     <AppShell profile={journey.profile} active="intelligence" socialBadge={socialBadge} wide>
       <div className={cn("archive intel-root", focusMode && "archive-focus")}>
-        <header className="workspace-heading intelligence-heading workspace-masthead">
-          <h1>Intelligence</h1>
+        <ArmoryMasthead title="Intelligence" icon={SlidersHorizontal} scene="archive" className="intelligence-heading">
           <div className="intelligence-controls">
             <label className="intelligence-select">
               <span className="sr-only">Choose a tool</span>
@@ -370,7 +370,7 @@ function IntelligencePage() {
               <SlidersHorizontal size={15} aria-hidden /><span>Focus</span>
             </button>
           </div>
-        </header>
+        </ArmoryMasthead>
         <div className="archive-layout archive-workspace">
           <nav className="archive-tool-index" aria-label="Intelligence tools">
             {groups.map(({ name, tools }) => (

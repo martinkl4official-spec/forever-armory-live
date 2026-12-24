@@ -182,8 +182,13 @@ function MyHeroes() {
     <AppShell profile={journey.profile} active="heroes" wide>
       <div className="heroes-page lodge-armory">
         <header className="hero-workspace-header">
-          <div className="heroes-heading lodge-armory-heading workspace-masthead">
-            <h1>Heroes</h1>
+          <div className="armory-masthead heroes-heading" data-scene="armory">
+            <div className="armory-masthead-title">
+              <span className="armory-masthead-icon" aria-hidden="true">
+                <Shield />
+              </span>
+              <h1>Heroes</h1>
+            </div>
             <div className="hero-switcher">
               {rosterAll.length > 1 && (
                 <button

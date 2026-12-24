@@ -7,6 +7,7 @@ import { BookOpen, Check, Keyboard, SlidersHorizontal } from "lucide-react";
 import { z } from "zod";
 
 import { AppShell } from "@/components/eclipse/AppShell";
+import { ArmoryMasthead } from "@/components/eclipse/ArmoryMasthead";
 import { clearDismissedTips } from "@/lib/eclipse-dismissed-tips";
 import { KEYBOARD_SHORTCUTS } from "@/lib/keyboard-shortcuts";
 import {
@@ -91,11 +92,9 @@ function SettingsPage() {
   }
 
   return (
-    <AppShell profile={journey.profile} active="settings">
+    <AppShell profile={journey.profile} active="settings" wide>
       <div className="personal-page">
-        <header className="personal-heading workspace-masthead">
-          <h1>Settings</h1>
-        </header>
+        <ArmoryMasthead title="Settings" icon={SlidersHorizontal} scene="hearth" />
         <div className="personal-settings-layout">
           <nav className="personal-settings-nav" aria-label="Settings categories">
             {sections.map(({ id, label, icon: Icon }) => (

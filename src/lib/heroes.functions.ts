@@ -1,7 +1,13 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
+import { withPreviousPortrait } from "./character-portrait";
 import { resolveCharacterLookup } from "./character-lookup.server";
+import {
+  HERO_SELECT,
+  HERO_SELECT_WITHOUT_GENDER,
+  isMissingGenderColumn,
+} from "./hero-gender";
 import type { Hero } from "./journey-types";
 import { getAuthUser, getSupabaseServerClient, isSupabaseConfigured } from "./supabase.server";
 import type { Character } from "./wow-types";
@@ -22,6 +28,7 @@ interface HeroRow {
   first_name: string;
   last_name: string;
   race: string | null;
+  gender?: NonNullable<Hero["gender"]> | null;
   class_name: string | null;
   spec: string | null;
   faction: Character["faction"] | null;
@@ -42,6 +49,7 @@ export function toHero(row: HeroRow): Hero {
     firstName: row.first_name,
     lastName: row.last_name,
     race: row.race,
+    gender: row.gender ?? null,
     className: row.class_name,
     spec: row.spec,
     faction: row.faction,
@@ -54,6 +62,12 @@ export function toHero(row: HeroRow): Hero {
     lastSyncedAt: row.last_synced_at,
     createdAt: row.created_at,
   };
+}
+
+function blizzardGender(lookup: { source: "blizzard" | "sample"; character: Character }) {
+  if (lookup.source !== "blizzard") return null;
+  const gender = lookup.character.gender?.trim().toLowerCase();
+  return gender === "male" || gender === "female" ? gender : null;
 }
 
 function cacheFields(character: Character) {
@@ -74,9 +88,6 @@ function cacheFields(character: Character) {
 export type AddHeroResult =
   | { ok: true; hero: Hero }
   | { ok: false; message: string; code?: "not_found" | "duplicate" | "unauthorized" | "error" };
-
-const HERO_SELECT =
-  "id, user_id, first_name, last_name, race, class_name, spec, faction, level, item_level, realm, render_url, avatar_url, is_primary, last_synced_at, created_at";
 
 /**
  * Look up a Forever character on the server, then save it to the caller's roster.
@@ -126,7 +137,7 @@ export const addHero = createServerFn({ method: "POST" })
       return { ok: false, message: "Could not update your roster. Try again.", code: "error" };
     }
 
-    const insertHero = (isPrimary: boolean) =>
+    const insertHero = (isPrimary: boolean, includeGender: boolean) =>
       supabase
         .from("heroes")
         .insert({
@@ -135,16 +146,23 @@ export const addHero = createServerFn({ method: "POST" })
           last_name: lastName,
           is_primary: isPrimary,
           ...cacheFields(character),
+          ...(includeGender ? { gender: blizzardGender(lookup) } : {}),
         })
-        .select(HERO_SELECT)
+        .select(includeGender ? HERO_SELECT : HERO_SELECT_WITHOUT_GENDER as string)
         .single<HeroRow>();
 
-    let { data: row, error: insertError } = await insertHero((count ?? 0) === 0);
+    let { data: row, error: insertError } = await insertHero((count ?? 0) === 0, true);
+    if (isMissingGenderColumn(insertError)) {
+      ({ data: row, error: insertError } = await insertHero((count ?? 0) === 0, false));
+    }
 
     // A primary-index race is not a duplicate character. The roster trigger, when
     // applied, still marks the first surviving hero as primary.
     if (insertError?.code === "23505" && /heroes_one_primary_per_user/i.test(insertError.message)) {
-      ({ data: row, error: insertError } = await insertHero(false));
+      ({ data: row, error: insertError } = await insertHero(false, true));
+      if (isMissingGenderColumn(insertError)) {
+        ({ data: row, error: insertError } = await insertHero(false, false));
+      }
     }
 
     if (insertError) {
@@ -174,13 +192,23 @@ export const listMyHeroes = createServerFn({ method: "GET" }).handler(async (): 
   const user = await getAuthUser(supabase);
   if (!user) return [];
 
-  const { data, error } = await supabase
+  let { data, error } = await supabase
     .from("heroes")
     .select(HERO_SELECT)
     .eq("user_id", user.id)
     .order("is_primary", { ascending: false })
     .order("created_at", { ascending: true })
     .returns<HeroRow[]>();
+
+  if (isMissingGenderColumn(error)) {
+    ({ data, error } = await supabase
+      .from("heroes")
+      .select(HERO_SELECT_WITHOUT_GENDER)
+      .eq("user_id", user.id)
+      .order("is_primary", { ascending: false })
+      .order("created_at", { ascending: true })
+      .returns<HeroRow[]>());
+  }
 
   if (error) {
     console.error("List heroes failed", error);
@@ -291,12 +319,21 @@ export const refreshHero = createServerFn({ method: "POST" })
       const user = await getAuthUser(supabase);
       if (!user) return { ok: false, message: "Sign in to refresh heroes." };
 
-      const { data: row, error: loadError } = await supabase
+      let { data: row, error: loadError } = await supabase
         .from("heroes")
         .select(HERO_SELECT)
         .eq("id", parsed.data.heroId)
         .eq("user_id", user.id)
         .maybeSingle<HeroRow>();
+
+      if (isMissingGenderColumn(loadError)) {
+        ({ data: row, error: loadError } = await supabase
+          .from("heroes")
+          .select(HERO_SELECT_WITHOUT_GENDER)
+          .eq("id", parsed.data.heroId)
+          .eq("user_id", user.id)
+          .maybeSingle<HeroRow>());
+      }
 
       if (loadError) {
         console.error("Hero load for refresh failed", loadError);
@@ -310,15 +347,15 @@ export const refreshHero = createServerFn({ method: "POST" })
         return { ok: false, message: "That hero no longer appears in the Forever armory." };
       }
 
-      const character = {
-        ...lookup.character,
-        renderUrl: lookup.character.renderUrl ?? row.render_url ?? undefined,
-        avatarUrl: lookup.character.avatarUrl ?? row.avatar_url ?? undefined,
-      };
-      const { data: updated, error: updateError } = await supabase
+      const character = withPreviousPortrait(lookup.character, {
+        renderUrl: row.render_url ?? undefined,
+        avatarUrl: row.avatar_url ?? undefined,
+      });
+      let { data: updated, error: updateError } = await supabase
         .from("heroes")
         .update({
           ...cacheFields(character),
+          gender: blizzardGender(lookup) ?? row.gender ?? null,
           item_level: character.itemLevel ?? row.item_level,
         })
         .eq("id", row.id)
@@ -326,7 +363,20 @@ export const refreshHero = createServerFn({ method: "POST" })
         .select(HERO_SELECT)
         .single<HeroRow>();
 
-      if (updateError) {
+      if (isMissingGenderColumn(updateError)) {
+        ({ data: updated, error: updateError } = await supabase
+          .from("heroes")
+          .update({
+            ...cacheFields(character),
+            item_level: character.itemLevel ?? row.item_level,
+          })
+          .eq("id", row.id)
+          .eq("user_id", user.id)
+          .select(HERO_SELECT_WITHOUT_GENDER)
+          .single<HeroRow>());
+      }
+
+      if (updateError || !updated) {
         console.error("Hero cache update failed", updateError);
         // Still return live character so the armory works even if cache write fails.
         return {

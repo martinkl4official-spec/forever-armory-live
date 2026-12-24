@@ -124,6 +124,13 @@ export function ItemInspectPanel({
         {item.uniqueEquipped && <p className="text-sm text-foreground/90">{item.uniqueEquipped}</p>}
       </dl>
 
+      {item.transmog && (
+        <section className="item-inspect-section" aria-label="Transmog">
+          <h3 className="item-inspect-kicker">Transmog</h3>
+          <p className="text-sm text-foreground">{item.transmog}</p>
+        </section>
+      )}
+
       {hasCombatBlock && (
         <section className="item-inspect-section" aria-label="Combat stats">
           {item.weaponDamage && <p className="text-foreground">{item.weaponDamage}</p>}
@@ -247,7 +254,7 @@ export function ItemInspectPanel({
         </section>
       )}
 
-      {(item.levelRequirement || item.classRequirement || item.durability || item.transmog) && (
+      {(item.levelRequirement || item.classRequirement || item.durability) && (
         <section className="item-inspect-section item-inspect-footer" aria-label="Requirements">
           {item.levelRequirement && (
             <p className="text-sm text-foreground/85">{item.levelRequirement}</p>
@@ -256,9 +263,6 @@ export function ItemInspectPanel({
             <p className="text-sm text-foreground/85">{item.classRequirement}</p>
           )}
           {item.durability && <p className="text-sm text-muted-foreground">{item.durability}</p>}
-          {item.transmog && (
-            <p className="text-sm text-muted-foreground">Transmog: {item.transmog}</p>
-          )}
         </section>
       )}
 

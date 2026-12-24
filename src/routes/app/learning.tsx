@@ -82,7 +82,7 @@ function LearningPage() {
       <div className="space-y-4">
         <nav className="lodge-path" aria-label="Room navigation">
           <Link to="/app" search={{ hero: search.hero }}>
-            <ArrowLeft size={16} aria-hidden /> Campsite
+            <ArrowLeft size={16} aria-hidden /> Home
           </Link>
           <Link to="/app/map" search={{ hero: search.hero }} viewTransition>
             Map Table

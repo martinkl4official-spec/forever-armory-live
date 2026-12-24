@@ -1,0 +1,425 @@
+/* Shared armory frame and page surfaces. Home retains its full-height hero scene. */
+.armory-shell {
+  --armory-canvas: #070b0c;
+  --armory-chrome: #080c0e;
+  --armory-ink: #f7ecdb;
+  --armory-gold: #efc783;
+  --armory-gold-bright: #ffe4a8;
+  --armory-edge: #a18355;
+  --armory-rule: #c5a67838;
+  --armory-panel-top: #161b1c;
+  --armory-panel-bottom: #0a1012;
+  --armory-selected: #493219;
+  --armory-glow: #c9813752;
+  --armory-radius: clamp(0.95rem, 1.65vw, 1.7rem);
+  --home-gold-highlight: var(--armory-gold-bright);
+  background: radial-gradient(ellipse at 42% 0%, #1a1b16, transparent 56%), var(--armory-canvas);
+}
+
+:root[data-eclipse-theme="light"] .armory-shell {
+  --armory-canvas: #eee5d5;
+  --armory-chrome: #f7f0e2;
+  --armory-ink: #2a2016;
+  --armory-gold: #75491d;
+  --armory-gold-bright: #593511;
+  --armory-edge: #ad895a;
+  --armory-rule: #835c3545;
+  --armory-panel-top: #fbf5e9;
+  --armory-panel-bottom: #f0e5d3;
+  --armory-selected: #ead2ab;
+  --armory-glow: #a4753f36;
+  background: var(--armory-canvas);
+}
+
+.armory-shell.home-armory-shell {
+  background: #070b0c;
+}
+
+.armory-shell.rb-shell .rb-bar {
+  border-color: var(--armory-rule);
+  background: var(--armory-chrome);
+  color: var(--armory-ink);
+}
+
+.armory-shell.rb-shell .rb-bar :is(.rb-brand, .rb-icon-button, .rb-account, .rb-nav a) {
+  color: var(--armory-ink);
+}
+
+.armory-shell.rb-shell .rb-bar .rb-brand,
+.armory-shell.rb-shell .rb-bar .rb-learning-compact {
+  color: var(--armory-gold-bright);
+}
+
+.armory-shell.rb-shell .rb-bar .rb-nav a[data-selected="true"],
+.armory-shell .rb-learning-compact[aria-current="page"] {
+  color: var(--armory-gold-bright);
+  background: radial-gradient(ellipse at bottom, var(--armory-glow), transparent 78%);
+  box-shadow:
+    inset 0 -2px var(--armory-edge),
+    0 0.3rem 0.85rem -0.5rem var(--armory-glow);
+}
+
+.armory-shell .rb-bar .rb-nav {
+  min-width: 0;
+}
+
+.armory-shell .rb-bar .rb-account-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 8rem;
+}
+
+.armory-shell .rb-bar .rb-brand-name small {
+  color: var(--muted-foreground);
+}
+
+/* Dark artwork carries the gold heading in both color schemes. */
+.armory-shell .armory-masthead {
+  --masthead-backdrop: url("/art/lodge-armory.webp");
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.8rem 1.25rem;
+  min-height: clamp(5.2rem, 9.5vw, 8.6rem);
+  padding: clamp(0.85rem, 2.45vw, 2.25rem);
+  border: 1px solid var(--armory-edge);
+  border-radius: var(--armory-radius);
+  background:
+    linear-gradient(90deg, #090e10 3%, #0b1014e8 32%, #0b1115a1 65%, #0b111553),
+    var(--masthead-backdrop) center 55% / cover no-repeat,
+    #0b1014;
+  color: #f7ecd9;
+  box-shadow:
+    inset 0 1px #e4be7a28,
+    0 0.8rem 1.5rem #0002;
+}
+
+.armory-masthead[data-scene="archive"] {
+  --masthead-backdrop: url("/art/archive.webp");
+}
+.armory-masthead[data-scene="hearth"] {
+  --masthead-backdrop: url("/art/lodge-hearth.webp");
+}
+
+.armory-masthead-title {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: clamp(0.65rem, 1.4vw, 1.15rem);
+}
+
+.armory-shell .armory-masthead h1 {
+  margin: 0;
+  color: #f7d8a0;
+  font: 400 clamp(1.75rem, 4vw, 3.5rem)/1.07 var(--font-display);
+  font-variant: small-caps;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+  text-shadow: 0 2px 6px #000b;
+}
+
+.armory-masthead-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: clamp(2.45rem, 5vw, 4.15rem);
+  aspect-ratio: 1;
+  border: 1px solid #dcb27793;
+  border-radius: 0.85rem;
+  color: #f3cb82;
+  background: radial-gradient(ellipse at bottom, #8760308f, #131819 75%);
+  box-shadow: inset 0 1px #f4c98938;
+}
+
+.armory-masthead-icon svg {
+  width: 52%;
+  height: auto;
+}
+
+/* Frame only the major regions so equipment, friend rows and tools keep their hierarchy. */
+.armory-shell
+  :is(
+    .hero-workspace-header,
+    .armory-profile-details,
+    .armory-display,
+    .armory-professions,
+    .hero-secondary,
+    .archive-tool,
+    .archive-tool-index,
+    .warband-panel,
+    .personal-settings-content,
+    .personal-settings-nav,
+    .compare-pickers,
+    .compare-summary,
+    .compare-results,
+    .learning-reference,
+    .learning-book
+  ) {
+  min-width: 0;
+  border: 1px solid var(--armory-rule);
+  border-radius: var(--armory-radius);
+  background: linear-gradient(148deg, var(--armory-panel-top), var(--armory-panel-bottom));
+  box-shadow:
+    inset 0 1px #debb7d1a,
+    0 0.55rem 1.4rem #0001;
+}
+
+.armory-shell
+  :is(.hero-workspace-header, .archive-tool, .warband-panel, .personal-settings-content) {
+  border-color: color-mix(in srgb, var(--armory-edge) 66%, var(--armory-rule));
+}
+
+.armory-shell .hero-workspace-header .armory-masthead {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.armory-shell .hero-workspace-header .hero-views {
+  padding: 0.4rem;
+  border-top: 1px solid var(--armory-rule);
+  background: var(--armory-panel-bottom);
+}
+
+.armory-shell
+  :is(
+    .archive-tool-heading h2,
+    .personal-section-title,
+    .warband-panel h2,
+    .learning-book h2,
+    .armory-identity h2,
+    .armory-equipment-title h2
+  ) {
+  color: var(--armory-gold);
+}
+
+.armory-shell .armory-inventory {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.armory-shell .armory-layout-switch {
+  border-color: var(--armory-rule);
+  background: var(--armory-panel-bottom);
+}
+
+.armory-shell .archive-tool-index {
+  padding: 0.8rem;
+}
+
+.armory-shell :is(.archive-tool-index a, .hero-views a, .warband-nav a, .personal-settings-nav a) {
+  border: 1px solid transparent;
+}
+
+.armory-shell
+  :is(.archive-tool-index, .hero-views, .warband-nav, .personal-settings-nav)
+  a[aria-current="page"],
+.armory-shell .armory-layout-switch button[aria-pressed="true"] {
+  color: var(--armory-gold-bright);
+  border-color: var(--armory-edge);
+  background:
+    radial-gradient(ellipse at bottom, var(--armory-glow), transparent 85%), var(--armory-selected);
+  box-shadow: inset 0 1px color-mix(in srgb, var(--armory-edge) 50%, transparent);
+}
+
+.armory-shell .intelligence-heading {
+  margin-bottom: clamp(0.8rem, 1.6vw, 1.3rem);
+}
+
+.armory-shell .intelligence-heading .archive-focus-toggle {
+  background: #0b1115d9;
+  border-color: #b8935c87;
+  color: #f7d8a0;
+  padding-inline: 0.85rem;
+}
+
+.armory-shell .intelligence-heading .archive-focus-toggle[aria-pressed="true"] {
+  background: #43301a;
+}
+
+.armory-shell .warband-header .warband-player-id {
+  background: #0b1115eb;
+  border-color: #b8935c87;
+  color: #fff1d7;
+}
+
+.armory-shell .warband-player-id small,
+.armory-shell .warband-player-id button {
+  color: inherit;
+}
+
+.armory-shell .warband-panel .eclipse-list-item {
+  border-color: var(--armory-rule);
+}
+
+.armory-shell .personal-settings-nav {
+  align-self: start;
+  padding: 0.5rem;
+}
+
+.armory-shell .personal-setting {
+  padding: 0.85rem 0.1rem;
+}
+
+.armory-shell .compare-pickers {
+  padding: clamp(0.75rem, 1.6vw, 1.1rem);
+}
+
+.armory-shell .lodge-scene {
+  border: 1px solid var(--armory-edge);
+  border-radius: var(--armory-radius);
+}
+
+.armory-shell .map-room .pinboard-scene {
+  border-color: transparent;
+}
+
+.armory-shell .lodge-scene h1 {
+  color: #f7d8a0;
+}
+
+.armory-shell .rb-content :is(a, button, select, summary):focus-visible {
+  outline-color: var(--armory-gold);
+}
+
+@media (min-width: 1000px) {
+  .armory-shell .rb-content.is-wide {
+    max-width: 110rem;
+    padding: clamp(1rem, 1.8vw, 1.875rem) clamp(0.9rem, 1.2vw, 1.25rem);
+  }
+
+  .armory-shell:is([data-armory-area="social"], [data-armory-area="settings"]) .rb-content.is-wide {
+    max-width: 79rem;
+  }
+
+  .armory-shell .rb-account:not(:has(.rb-account-art)) > svg:first-child {
+    box-sizing: content-box;
+    padding: 0.66rem;
+    border: 1px solid var(--armory-edge);
+    border-radius: 50%;
+    color: var(--armory-gold);
+    background: var(--armory-panel-bottom);
+  }
+
+  .armory-shell .personal-settings-layout {
+    grid-template-columns: minmax(12.5rem, 0.29fr) minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 767px) {
+  .armory-shell.rb-shell .rb-bar .rb-nav {
+    background: var(--armory-chrome);
+    border-top-color: var(--armory-rule);
+  }
+
+  .armory-shell .armory-masthead {
+    background-position: 70% center;
+  }
+
+  .armory-shell .armory-masthead-title {
+    flex: 1 1 12rem;
+  }
+
+  .armory-shell .archive-tool {
+    padding: clamp(0.55rem, 2.2vw, 1rem);
+  }
+}
+
+.armory-shell.map-room-shell .rb-content.is-wide {
+  max-width: none;
+  padding: 0;
+}
+.armory-shell.home-armory-shell {
+  --home-gold-highlight: #ffe4a8;
+}
+
+.armory-shell.rb-shell .rb-account[data-selected="true"],
+.armory-shell .rb-account[data-selected="true"] > svg:first-child {
+  color: var(--armory-gold-bright);
+  border-color: var(--armory-edge);
+  box-shadow: inset 0 0 0.6rem var(--armory-glow);
+}
+
+.armory-shell [data-variant="hero"]:is(button, a) {
+  border-color: #e7bd77;
+  background:
+    radial-gradient(ellipse at top, #bd8a4c80, transparent 90%),
+    linear-gradient(180deg, #86541f, #4c2b13 60%, #784a20);
+  box-shadow:
+    inset 0 0 0.45rem #e2a9589c,
+    0 0.15rem 0.6rem #a970383d;
+  color: #fff3da;
+}
+
+.armory-shell [data-variant="hero"]:is(button, a):hover {
+  filter: brightness(1.13);
+}
+
+.armory-shell .learning-book .catalog-list-action[aria-expanded="true"] {
+  color: var(--armory-gold-bright);
+  background:
+    radial-gradient(ellipse at bottom, var(--armory-glow), transparent 90%), var(--armory-selected);
+}
+
+.armory-shell .armory-masthead .hero-switcher {
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+@media (min-width: 1000px) {
+  .armory-shell .heroes-page {
+    max-width: 78rem;
+  }
+
+  .armory-shell .armory-profile-details .armory-identity h2 {
+    font-size: clamp(2.35rem, 3.3vw, 3.65rem);
+  }
+}
+
+.armory-transmog {
+  min-width: 0;
+  padding-inline: clamp(0.8rem, 2vw, 1.25rem);
+  border: 1px solid var(--armory-rule, var(--border));
+  border-radius: var(--armory-radius, 1rem);
+  background: linear-gradient(
+    148deg,
+    var(--armory-panel-top, var(--card)),
+    var(--armory-panel-bottom, var(--background))
+  );
+}
+
+.armory-transmog summary {
+  min-height: 48px;
+  padding-block: 0.75rem;
+  color: var(--armory-gold, var(--primary));
+  cursor: pointer;
+  font: 1.15rem var(--font-display);
+}
+
+.armory-transmog summary span {
+  margin-inline-start: 0.45rem;
+  font: 0.8rem var(--font-sans);
+  color: var(--muted-foreground);
+}
+
+.armory-transmog > p {
+  margin-block-end: 0.85rem;
+  color: var(--muted-foreground);
+  font-size: 0.85rem;
+}
+
+.armory-transmog dl > div {
+  display: grid;
+  grid-template-columns: minmax(4.5rem, 0.3fr) minmax(0, 1fr);
+  gap: 0.6rem;
+  padding-block: 0.58rem;
+  border-top: 1px solid var(--armory-rule, var(--border));
+  font-size: 0.86rem;
+  overflow-wrap: anywhere;
+}
+
+.armory-transmog dt {
+  color: var(--muted-foreground);
+}

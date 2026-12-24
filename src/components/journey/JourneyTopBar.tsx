@@ -41,7 +41,7 @@ export function JourneyTopBar({
     <header className="rb-bar">
       <div className="rb-bar-inner">
         <Link to="/app" viewTransition aria-label="Forever Armory home">
-          <BrandMark subtitle={active === "home" ? "Project Azeroth" : undefined} />
+          <BrandMark subtitle={active ? "Project Azeroth" : undefined} />
         </Link>
         {active && <AppTabs active={active} socialBadge={socialBadge} hero={learningHero} />}
         <div className="rb-bar-actions">
@@ -70,10 +70,15 @@ export function JourneyTopBar({
           </button>
           <Dialog open={accountOpen} onOpenChange={setAccountOpen}>
             <DialogTrigger asChild>
-              <button type="button" className="rb-account" aria-label="Open account menu">
+              <button
+                type="button"
+                className="rb-account"
+                data-selected={active === "settings" || undefined}
+                aria-label="Open account menu"
+              >
                 <UserRound size={16} aria-hidden />
                 {accountPortrait && <span className="rb-account-art">{accountPortrait}</span>}
-                <span>{profile?.username ?? "Account"}</span>
+                <span className="rb-account-name">{profile?.username ?? "Account"}</span>
                 <ChevronDown size={13} aria-hidden />
               </button>
             </DialogTrigger>
@@ -85,7 +90,11 @@ export function JourneyTopBar({
                 </DialogDescription>
               </DialogHeader>
               {profile && <PlayerBadge profile={profile} />}
-              <Link to="/app/settings" onClick={() => setAccountOpen(false)}>
+              <Link
+                to="/app/settings"
+                aria-current={active === "settings" ? "page" : undefined}
+                onClick={() => setAccountOpen(false)}
+              >
                 <Settings size={17} />
                 Settings
               </Link>

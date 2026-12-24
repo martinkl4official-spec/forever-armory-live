@@ -5,6 +5,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { ArrowLeftRight } from "lucide-react";
 
 import { AppShell } from "@/components/eclipse/AppShell";
+import { ArmoryMasthead } from "@/components/eclipse/ArmoryMasthead";
 import { EmptyGuide } from "@/components/eclipse/EmptyGuide";
 import { LoadingLine } from "@/components/eclipse/LoadingLine";
 import { Button } from "@/components/ui/button";
@@ -58,9 +59,12 @@ function ComparePage() {
 
   return (
     <AppShell profile={journey.profile} active="heroes" wide>
-      <header className="workspace-heading mb-5">
-        <h1>Compare heroes</h1>
-      </header>
+      <ArmoryMasthead
+        title="Compare heroes"
+        icon={ArrowLeftRight}
+        scene="armory"
+        className="mb-5"
+      />
 
       {rosterQuery.isLoading ? (
         <LoadingLine label="Loading roster…" />

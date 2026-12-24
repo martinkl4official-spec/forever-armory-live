@@ -121,7 +121,7 @@ function MapTable() {
             <ArrowLeft size={16} aria-hidden /> Learning Room
           </Link>
           <Link to="/app" search={{ hero }}>
-            Campsite
+            Home
           </Link>
         </nav>
         <details className="map-add-goal">

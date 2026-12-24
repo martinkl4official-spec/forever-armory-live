@@ -24,7 +24,7 @@ export function AppShell({
   accountPortrait?: ReactNode;
 }) {
   return (
-    <div className={cn("rb-shell eclipse-root", className)}>
+    <div className={cn("rb-shell eclipse-root armory-shell", className)} data-armory-area={active}>
       <a href="#eclipse-main" className="eclipse-skip-link">
         Skip to content
       </a>

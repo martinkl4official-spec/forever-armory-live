@@ -198,6 +198,7 @@ export function CharacterArmory({
   const [refreshStatus, setRefreshStatus] = useState("");
   const [imageVersion, setImageVersion] = useState(0);
   const items = new Map(character.items.map((item) => [item.slot, item]));
+  const transmogs = character.items.filter((item) => item.transmog);
   const previewed = previewedSlot ? items.get(previewedSlot) : undefined;
   const slotCount = RACKS.reduce((count, rack) => count + rack.slots.length, 0);
   const equippedCount = RACKS.reduce(
@@ -216,7 +217,7 @@ export function CharacterArmory({
       } else {
         setImageVersion(Date.now());
         setRefreshStatus(
-          "Character refreshed. Blizzard may publish portrait changes later than gear.",
+          "Equipment and transmog refreshed. Blizzard updates the official portrait separately.",
         );
       }
     } catch {
@@ -282,6 +283,11 @@ export function CharacterArmory({
         <p className={refreshStatus ? "armory-refresh-status" : "sr-only"} role="status">
           {refreshStatus}
         </p>
+        {character.usesPreviousPortrait && (
+          <p className="armory-refresh-status">
+            Blizzard did not return a portrait. Showing the last available image.
+          </p>
+        )}
         {layout === "stage" && (
           <div className="armory-readout armory-slot-context">
             {previewed && previewedSlot ? (
@@ -294,6 +300,28 @@ export function CharacterArmory({
               <span>Choose an item to inspect</span>
             )}
           </div>
+        )}
+        {source === "blizzard" && (
+          <details className="armory-transmog">
+            <summary>
+              Transmog{" "}
+              <span>
+                {transmogs.length} {transmogs.length === 1 ? "slot" : "slots"}
+              </span>
+            </summary>
+            {transmogs.length ? (
+              <dl>
+                {transmogs.map((item) => (
+                  <div key={item.slot}>
+                    <dt>{SLOT_LABELS[item.slot]}</dt>
+                    <dd>{item.transmog}</dd>
+                  </div>
+                ))}
+              </dl>
+            ) : (
+              <p>Blizzard reports no transmog for the equipped items.</p>
+            )}
+          </details>
         )}
         <div className="armory-display" data-layout={layout}>
           {layout === "stage" && (

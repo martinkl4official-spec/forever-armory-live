@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 
 import { AppShell } from "@/components/eclipse/AppShell";
+import { ArmoryMasthead } from "@/components/eclipse/ArmoryMasthead";
 import { CopyPlayerId } from "@/components/eclipse/CopyPlayerId";
 import { Button } from "@/components/ui/button";
 import {
@@ -171,19 +172,21 @@ function SocialPage() {
   const socialBadge = incoming.length + incomingInvites.length;
 
   return (
-    <AppShell profile={journey.profile} active="social" socialBadge={socialBadge}>
+    <AppShell profile={journey.profile} active="social" socialBadge={socialBadge} wide>
       <div className="warband-page">
-        <header className="warband-header lodge-hearth workspace-masthead">
-          <div>
-            <h1>Warband Hearth</h1>
-          </div>
+        <ArmoryMasthead
+          title="Warband Hearth"
+          icon={Users}
+          scene="hearth"
+          className="warband-header"
+        >
           {journey.profile && (
             <div className="warband-player-id">
               <small>Your Player ID</small>
               <CopyPlayerId playerId={journey.profile.playerId} />
             </div>
           )}
-        </header>
+        </ArmoryMasthead>
         <div className="warband-toolbar">
           <nav className="warband-nav" aria-label="Warband views">
             <Link

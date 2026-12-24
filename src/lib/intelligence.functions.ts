@@ -2,6 +2,11 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
 import { resolveCharacterLookup } from "./character-lookup.server";
+import {
+  HERO_SELECT,
+  HERO_SELECT_WITHOUT_GENDER,
+  isMissingGenderColumn,
+} from "./hero-gender";
 import { toHero } from "./heroes.functions";
 import { foreverDbStatus } from "./intelligence/providers/foreverdb";
 import { fetchForeverSpecializations } from "./intelligence/providers/blizzard-talents";
@@ -345,14 +350,20 @@ export const getHeroIntelligenceContext = createServerFn({ method: "GET" })
     const user = await getAuthUser(supabase);
     if (!user) return { ok: false as const, message: "Sign in required." };
 
-    const { data: heroRow, error } = await supabase
+    let { data: heroRow, error } = await supabase
       .from("heroes")
-      .select(
-        "id, user_id, first_name, last_name, race, class_name, spec, faction, level, item_level, realm, render_url, avatar_url, is_primary, last_synced_at, created_at",
-      )
+      .select(HERO_SELECT)
       .eq("id", data.heroId)
       .eq("user_id", user.id)
       .maybeSingle();
+    if (isMissingGenderColumn(error)) {
+      ({ data: heroRow, error } = await supabase
+        .from("heroes")
+        .select(HERO_SELECT_WITHOUT_GENDER)
+        .eq("id", data.heroId)
+        .eq("user_id", user.id)
+        .maybeSingle());
+    }
     if (error || !heroRow) return { ok: false as const, message: "Hero not found." };
 
     const hero = toHero(heroRow);

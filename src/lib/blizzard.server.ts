@@ -62,7 +62,10 @@ async function bnet<T>(
 ): Promise<{ status: number; data?: T }> {
   const sep = path.includes("?") ? "&" : "?";
   const res = await fetch(`${API}${path}${sep}namespace=${namespace}&locale=${LOCALE}`, {
-    headers: { Authorization: `Bearer ${token}` },
+    headers: {
+      Authorization: `Bearer ${token}`,
+      ...(fresh ? { "Cache-Control": "no-cache" } : {}),
+    },
     cache: fresh ? "no-store" : "default",
     signal: AbortSignal.timeout(10_000),
   });
@@ -151,7 +154,11 @@ interface BnetEquipment {
         required_count?: number;
       }>;
     };
-    transmog?: { display_string?: string; item?: { name?: string } };
+    transmog?: {
+      display_string?: string;
+      item?: { name?: string };
+      second_item?: { name?: string };
+    };
   }>;
 }
 interface BnetMedia {
@@ -443,8 +450,20 @@ async function mapEquippedItem(i: BnetEquipped, token: string): Promise<Equipped
   if (sockets.length) mapped.sockets = sockets;
   if (spells.length) mapped.spells = spells;
   if (set) mapped.set = set;
-  const transmog = i.transmog?.display_string || i.transmog?.item?.name;
-  if (transmog) mapped.transmog = transmog;
+  if (i.transmog) {
+    const { item, second_item, display_string: display } = i.transmog;
+    const names = [item?.name, second_item?.name].flatMap((name) =>
+      name?.trim() ? [name.trim()] : [],
+    );
+    const displayNames =
+      display
+        ?.replace(/^Transmogrified to:\s*/i, "")
+        .split(/\r?\n/)
+        .map((name) => name.trim())
+        .filter(Boolean) ?? [];
+    const transmog = [...new Set([...names, ...displayNames])].join(" / ");
+    if (transmog) mapped.transmog = transmog;
+  }
   return mapped;
 }
 
